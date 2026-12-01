@@ -15,7 +15,17 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
     <!-- AUTHENTICATION SCREEN -->
-    <div class="space-y-4">
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 text-2xl mb-2">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
+                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase to unlock your local encrypted financial vault.</p>
+            </div>
+
+            <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
                     <div class="relative">
@@ -31,6 +41,7 @@
                 <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
                     Unlock Vault
                 </button>
+            </div>
 
                 <div class="pt-2 text-center">
                     <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline">
