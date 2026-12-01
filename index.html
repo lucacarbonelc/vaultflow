@@ -2,168 +2,172 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VaultFlow - Secure Personal Finance & Wealth Planner</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VaultFlow — Secure Personal Finance & Wealth Planner</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        vault: { 950: '#090d16', 900: '#0f1624', 850: '#151e30', 800: '#1c263b' },
+                        brand: { 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5' }
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        * { -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; overscroll-behavior-y: none; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
 
-    <!-- AUTHENTICATION / LOCKSCREEN OVERLAY -->
+    <!-- ===================================================================== -->
+    <!-- LOCKSCREEN / AUTHENTICATION OVERLAY                                   -->
+    <!-- ===================================================================== -->
     <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+        <div class="w-full max-w-md bg-vault-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div class="text-center space-y-2">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 text-2xl mb-2">
-                    <i class="fa-solid fa-vault"></i>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-500 text-white mx-auto flex items-center justify-center shadow-lg shadow-brand-500/25">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
                 </div>
-                <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
-                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase to unlock your local encrypted financial vault.</p>
+                <h1 id="auth-title" class="text-xl font-extrabold tracking-tight">VaultFlow Secure</h1>
+                <p id="auth-subtitle" class="text-xs text-slate-400">Enter your master passphrase to decrypt your local encrypted financial vault.</p>
             </div>
 
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1">Master Passphrase</label>
                     <div class="relative">
-                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase...">
-                        <button onclick="togglePasswordVisibility()" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
-                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        <input type="password" id="passphrase-input" placeholder="Enter passphrase..." class="w-full text-sm px-4 py-3.5 pr-10 rounded-xl bg-vault-850 border border-slate-700 focus:ring-2 focus:ring-brand-500 outline-none text-white">
+                        <button type="button" onclick="togglePassVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white">
+                            <i id="eye-icon" class="fa-regular fa-eye text-sm"></i>
                         </button>
                     </div>
                     <div id="password-strength" class="mt-2 text-xs text-slate-500 flex justify-between items-center hidden">
-                        <span>Entropy strength: <strong id="strength-text" class="text-slate-400">Weak</strong></span>
-                        <span id="strength-bars" class="flex gap-1">
-                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
-                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
-                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
-                        </span>
+                        <span>Entropy: <strong id="strength-text" class="text-slate-400">Weak</strong></span>
                     </div>
                 </div>
 
-                <div id="auth-error" class="text-xs text-rose-400 text-center hidden">Incorrect passphrase or corrupted vault data.</div>
+                <div id="auth-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation shrink-0"></i>
+                    <span>Incorrect passphrase or tampered vault.</span>
+                </div>
 
-                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
+                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-brand-600/25 transition">
                     Unlock Vault
                 </button>
             </div>
 
-            <div class="text-center pt-2 border-t border-slate-800/60 text-xs text-slate-500 space-y-1">
-                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM Encryption</p>
-                <p>Zero cloud servers. Your data stays strictly on your device.</p>
+            <div class="pt-3 border-t border-slate-800 text-center text-[11px] text-slate-500">
+                <span>AES-256-GCM • Zero-Knowledge Local Storage</span>
             </div>
         </div>
     </div>
 
-    <!-- MAIN APP CONTAINER -->
+    <!-- ===================================================================== -->
+    <!-- MAIN APPLICATION CONTAINER                                            -->
+    <!-- ===================================================================== -->
     <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
         
         <!-- HEADER -->
-        <header class="flex items-center justify-between pb-6 border-b border-slate-800">
+        <header class="flex items-center justify-between pb-5 border-b border-slate-800">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-                    <i class="fa-solid fa-vault text-lg"></i>
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
+                    <i class="fa-solid fa-vault text-sm"></i>
                 </div>
                 <div>
-                    <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
-                        VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
+                    <h1 class="font-bold text-base text-white tracking-tight flex items-center gap-2">
+                        VaultFlow <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">AES-256</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Local Multi-Account Wealth & Future Planner</p>
+                    <p class="text-[11px] text-slate-400">Multi-Account Wealth & Recurring Planner</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="lockVault()" title="Lock Vault Now" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-rose-400"></i> <span class="hidden sm:inline">Lock Vault</span>
-                </button>
-            </div>
+            <button onclick="lockVault()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-bold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-lock text-xs"></i> <span>Lock</span>
+            </button>
         </header>
 
         <!-- NAVIGATION TABS -->
-        <nav class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
-            <button onclick="switchTab('overview')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap" data-tab="overview">
+        <nav class="flex gap-2 overflow-x-auto py-4 no-scrollbar border-b border-slate-800/60">
+            <button onclick="switchTab('overview')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-brand-600 text-white shadow-md flex items-center gap-2 whitespace-nowrap" data-tab="overview">
                 <i class="fa-solid fa-chart-pie"></i> Overview
             </button>
-            <button onclick="switchTab('accounts')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="accounts">
+            <button onclick="switchTab('accounts')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="accounts">
                 <i class="fa-solid fa-wallet"></i> Accounts
             </button>
-            <button onclick="switchTab('cashflow')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="cashflow">
+            <button onclick="switchTab('cashflow')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="cashflow">
                 <i class="fa-solid fa-right-left"></i> Cash Flow & Recurring
             </button>
-            <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
-                <i class="fa-solid fa-bullseye"></i> Future Plans & Wishlist
+            <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
+                <i class="fa-solid fa-bullseye"></i> Future Plans
             </button>
-            <button onclick="switchTab('invest')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="invest">
-                <i class="fa-solid fa-chart-line"></i> Investments & Growth
+            <button onclick="switchTab('invest')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="invest">
+                <i class="fa-solid fa-chart-line"></i> Investments
             </button>
-            <button onclick="switchTab('vault')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="vault">
+            <button onclick="switchTab('vault')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="vault">
                 <i class="fa-solid fa-shield-keyhole"></i> Vault Settings
             </button>
         </nav>
 
-        <!-- MAIN CONTENT SECTIONS -->
-        <main class="flex-1 space-y-6 pt-2">
+        <!-- MAIN VIEW SECTIONS -->
+        <main class="flex-1 space-y-6 pt-4">
 
             <!-- TAB 1: OVERVIEW -->
             <section id="tab-overview" class="tab-content space-y-6">
-                <!-- Summary Metrics Grid -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Total Net Worth</span>
-                            <i class="fa-solid fa-building-columns text-indigo-400"></i>
-                        </div>
-                        <div id="stat-networth" class="text-2xl font-bold text-white tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Across all accounts & assets</div>
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-1.5">
+                        <span class="text-xs font-medium text-slate-400">Total Net Worth</span>
+                        <div id="stat-networth" class="text-2xl font-extrabold text-white">€0.00</div>
+                        <span class="text-[11px] text-slate-500">Across all accounts</span>
                     </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Liquid Cash</span>
-                            <i class="fa-solid fa-wallet text-emerald-400"></i>
-                        </div>
-                        <div id="stat-liquid" class="text-2xl font-bold text-emerald-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Checking & savings balances</div>
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-1.5">
+                        <span class="text-xs font-medium text-slate-400">Liquid Cash</span>
+                        <div id="stat-liquid" class="text-2xl font-extrabold text-emerald-400">€0.00</div>
+                        <span class="text-[11px] text-slate-500">Checking & savings available</span>
                     </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Reserved For Goals</span>
-                            <i class="fa-solid fa-bullseye text-amber-400"></i>
-                        </div>
-                        <div id="stat-reserved" class="text-2xl font-bold text-amber-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Allocated toward wishlist items</div>
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-1.5">
+                        <span class="text-xs font-medium text-slate-400">Reserved for Goals</span>
+                        <div id="stat-reserved" class="text-2xl font-extrabold text-amber-400">€0.00</div>
+                        <span class="text-[11px] text-slate-500">Wishlist allocations</span>
                     </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Monthly Cash Flow</span>
-                            <i class="fa-solid fa-scale-balanced text-sky-400"></i>
-                        </div>
-                        <div id="stat-monthly-net" class="text-2xl font-bold text-sky-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Prerated monthly income vs expense</div>
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-1.5">
+                        <span class="text-xs font-medium text-slate-400">Monthly Net Flow</span>
+                        <div id="stat-monthly-net" class="text-2xl font-extrabold text-sky-400">€0.00</div>
+                        <span class="text-[11px] text-slate-500">Prerated recurring income/exp</span>
                     </div>
                 </div>
 
-                <!-- Charts Row -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-indigo-400"></i> Asset Distribution by Account
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <h2 class="font-bold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-brand-400"></i> Asset Distribution by Account
                         </h2>
-                        <div class="h-64 flex items-center justify-center">
+                        <div class="h-60 flex items-center justify-center">
                             <canvas id="overviewAccountChart"></canvas>
                         </div>
                     </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income vs Expenses
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-3">
+                        <h2 class="font-bold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-brand-400"></i> Monthly Income vs Expenses
                         </h2>
-                        <div class="h-64 flex items-center justify-center">
+                        <div class="h-60 flex items-center justify-center">
                             <canvas id="overviewCashflowChart"></canvas>
                         </div>
                     </div>
@@ -175,126 +179,106 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-bold text-base text-white">Investment & Savings Accounts</h2>
-                        <p class="text-xs text-slate-400">Manage multiple distinct bank accounts, brokerages, and savings pockets.</p>
+                        <p class="text-xs text-slate-400">Manage separate bank accounts, brokerages, and savings pockets.</p>
                     </div>
-                    <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
+                    <button onclick="openAccountModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
                     </button>
                 </div>
-
-                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- TAB 3: CASH FLOW & RECURRING -->
             <section id="tab-cashflow" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow & Recurring Expenses</h2>
-                        <p class="text-xs text-slate-400">Track one-time or recurring transactions (weekly, monthly, quarterly, annual).</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow & Recurring Payments</h2>
+                        <p class="text-xs text-slate-400">Set weekly, monthly, quarterly, or annual recurring costs and income.</p>
                     </div>
-                    <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
-                        <i class="fa-solid fa-plus"></i> Add Transaction / Recurring
+                    <button onclick="openCashflowModal()" class="px-4 py-2 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition shadow-md flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Add Transaction / Recurring Rule
                     </button>
                 </div>
 
-                <!-- Transaction filters & List -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-sm text-white">Recent Transactions & Recurring Rules</h3>
-                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Prerated Monthly Total: €0.00</div>
+                        <h3 class="font-bold text-sm text-white">Active Ledger & Recurring Items</h3>
+                        <span id="cashflow-summary-text" class="text-xs text-slate-400 font-medium">Prerated Monthly Total: €0.00</span>
                     </div>
 
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-slate-500 border-b border-slate-800">
                                 <tr>
-                                    <th class="pb-3 font-medium">Title</th>
-                                    <th class="pb-3 font-medium">Category</th>
-                                    <th class="pb-3 font-medium">Account</th>
-                                    <th class="pb-3 font-medium">Frequency</th>
-                                    <th class="pb-3 font-medium text-right">Amount</th>
-                                    <th class="pb-3 font-medium text-right">Actions</th>
+                                    <th class="pb-3 font-semibold">Title</th>
+                                    <th class="pb-3 font-semibold">Category</th>
+                                    <th class="pb-3 font-semibold">Account</th>
+                                    <th class="pb-3 font-semibold">Frequency</th>
+                                    <th class="pb-3 font-semibold text-right">Amount</th>
+                                    <th class="pb-3 font-semibold text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="cashflow-table-body" class="divide-y divide-slate-800/60">
-                                <!-- Populated dynamically -->
-                            </tbody>
+                            <tbody id="cashflow-table-body" class="divide-y divide-slate-800/60"></tbody>
                         </table>
                     </div>
                 </div>
             </section>
 
-            <!-- TAB 4: FUTURE PLANS & WISHLIST -->
+            <!-- TAB 4: FUTURE PLANS -->
             <section id="tab-plans" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Future Purchases, Sinking Funds & Wishlist</h2>
-                        <p class="text-xs text-slate-400">Plan upcoming major purchases, assign target dates, and reserve funds.</p>
+                        <h2 class="font-bold text-base text-white">Future Plans & Wishlist Sinking Funds</h2>
+                        <p class="text-xs text-slate-400">Target amounts, target dates, priorities, and fund allocation.</p>
                     </div>
-                    <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                    <button onclick="openPlanModal()" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl text-xs font-bold transition shadow-md flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Future Plan
                     </button>
                 </div>
 
-                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- TAB 5: INVESTMENTS & GROWTH -->
+            <!-- TAB 5: INVESTMENTS -->
             <section id="tab-invest" class="tab-content space-y-6 hidden">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="font-bold text-base text-white">Investment Portfolio & Compound Growth Simulator</h2>
-                        <p class="text-xs text-slate-400">Simulate long-term compound wealth growth based on your monthly contributions and return rate.</p>
+                        <h2 class="font-bold text-base text-white">Compound Growth Simulator</h2>
+                        <p class="text-xs text-slate-400">Project long-term wealth growth based on monthly contributions.</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    <!-- Simulator Controls -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-1">
-                        <h3 class="font-semibold text-sm text-white">Simulation Parameters</h3>
-                        
-                        <div class="space-y-3">
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-1">
+                        <h3 class="font-bold text-sm text-white">Parameters</h3>
+                        <div class="space-y-3 text-xs">
                             <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1">Initial Portfolio Principal (€)</label>
-                                <input type="number" id="sim-principal" value="10000" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <label class="block text-slate-400 mb-1 font-medium">Initial Principal (€)</label>
+                                <input type="number" id="sim-principal" value="10000" oninput="runSimulator()" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1">Monthly Contribution (€)</label>
-                                <input type="number" id="sim-monthly" value="500" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <label class="block text-slate-400 mb-1 font-medium">Monthly Contribution (€)</label>
+                                <input type="number" id="sim-monthly" value="500" oninput="runSimulator()" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1">Expected Annual Return (%)</label>
-                                <input type="number" step="0.1" id="sim-rate" value="7.0" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <label class="block text-slate-400 mb-1 font-medium">Expected Annual Return (%)</label>
+                                <input type="number" step="0.1" id="sim-rate" value="7.5" oninput="runSimulator()" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none">
                             </div>
                             <div>
-                                <label class="block text-xs font-medium text-slate-400 mb-1">Time Horizon (Years)</label>
-                                <input type="number" id="sim-years" value="15" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                <label class="block text-slate-400 mb-1 font-medium">Years</label>
+                                <input type="number" id="sim-years" value="15" oninput="runSimulator()" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3 py-2 text-white outline-none">
                             </div>
                         </div>
 
-                        <div class="pt-4 border-t border-slate-800 space-y-2">
-                            <div class="flex justify-between text-xs">
-                                <span class="text-slate-400">Total Contributed:</span>
-                                <span id="sim-total-contributions" class="font-semibold text-white">€0.00</span>
-                            </div>
-                            <div class="flex justify-between text-xs">
-                                <span class="text-slate-400">Estimated Interest:</span>
-                                <span id="sim-total-interest" class="font-semibold text-emerald-400">€0.00</span>
-                            </div>
-                            <div class="flex justify-between text-xs pt-2 border-t border-slate-800/60 font-bold text-sm">
-                                <span class="text-white">Future Value:</span>
-                                <span id="sim-final-value" class="text-indigo-400">€0.00</span>
-                            </div>
+                        <div class="pt-3 border-t border-slate-800 space-y-1.5 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-400">Principal:</span><strong id="sim-total-contributions">€0</strong></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Growth:</span><strong id="sim-total-interest" class="text-emerald-400">€0</strong></div>
+                            <div class="flex justify-between pt-2 border-t border-slate-800 font-bold text-sm text-white"><span>Future Value:</span><span id="sim-final-value" class="text-brand-400">€0</span></div>
                         </div>
                     </div>
 
-                    <!-- Simulator Chart -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-2">
-                        <h3 class="font-semibold text-sm text-white">Compound Growth Trajectory</h3>
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-2">
+                        <h3 class="font-bold text-sm text-white">Growth Trajectory Chart</h3>
                         <div class="h-72 flex items-center justify-center">
                             <canvas id="simulatorChart"></canvas>
                         </div>
@@ -302,57 +286,50 @@
                 </div>
             </section>
 
-            <!-- TAB 6: VAULT SETTINGS & BACKUP -->
+            <!-- TAB 6: VAULT SETTINGS -->
             <section id="tab-vault" class="tab-content space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <!-- Backup & Restore -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <h2 class="font-bold text-base text-white flex items-center gap-2">
-                            <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
+                            <i class="fa-solid fa-file-shield text-brand-400"></i> Encrypted Vault Backup
                         </h2>
-                        <p class="text-xs text-slate-400">Export your AES-256 encrypted vault file (`.vault.json`) to safely store in iCloud Drive, Google Drive, or transfer between devices.</p>
+                        <p class="text-xs text-slate-400">Export or import your AES-256 encrypted `.vault.json` backup file.</p>
                         
-                        <div class="pt-2 flex flex-col gap-3">
-                            <button onclick="exportVaultFile()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-                                <i class="fa-solid fa-download"></i> Export Encrypted Vault (.vault.json)
+                        <div class="space-y-3 pt-2">
+                            <button onclick="exportVaultFile()" class="w-full py-3 bg-brand-600 hover:bg-brand-500 text-white font-bold rounded-xl text-xs transition shadow-md flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-download"></i> Export Encrypted Backup (.vault.json)
                             </button>
-                            
-                            <label class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
-                                <i class="fa-solid fa-upload"></i> Import & Restore Vault File
-                                <input type="file" id="import-file-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
+                            <label class="w-full py-3 bg-vault-850 hover:bg-vault-800 text-slate-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
+                                <i class="fa-solid fa-upload"></i> Import Backup File
+                                <input type="file" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
                             </label>
                         </div>
                     </div>
 
                     <!-- Category Manager -->
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                <i class="fa-solid fa-tags text-indigo-400"></i> Category Manager
+                                <i class="fa-solid fa-tags text-brand-400"></i> Category Manager
                             </h2>
-                            <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                            <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-brand-600 hover:bg-brand-500 text-white rounded-xl text-xs font-bold transition flex items-center gap-1">
                                 <i class="fa-solid fa-plus"></i> Add
                             </button>
                         </div>
-                        <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
-
-                        <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                            <!-- Populated dynamically -->
-                        </div>
+                        <p class="text-xs text-slate-400">Add, edit, or delete custom expense/income labels.</p>
+                        <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                     </div>
                 </div>
 
-                <!-- Passphrase Change -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <h2 class="font-bold text-base text-white flex items-center gap-2">
-                        <i class="fa-solid fa-key text-indigo-400"></i> Change Master Passphrase
+                        <i class="fa-solid fa-key text-brand-400"></i> Change Master Passphrase
                     </h2>
-                    <p class="text-xs text-slate-400">Re-encrypt your local vault data with a new master passphrase.</p>
-
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <input type="password" id="new-passphrase" placeholder="New Master Passphrase" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <button onclick="changePassphrase()" class="bg-slate-800 hover:bg-slate-700 text-white font-medium py-3 rounded-xl text-xs transition border border-slate-700">
-                            Update Passphrase
+                        <input type="password" id="new-passphrase" placeholder="New Master Passphrase (min 6 chars)" class="bg-vault-850 border border-slate-700 rounded-xl px-4 py-3 text-xs text-white outline-none">
+                        <button onclick="changePassphrase()" class="bg-brand-600 hover:bg-brand-500 text-white font-bold py-3 rounded-xl text-xs transition">
+                            Re-encrypt Vault
                         </button>
                     </div>
                 </div>
@@ -361,80 +338,78 @@
         </main>
     </div>
 
-    <!-- MODALS -->
+    <!-- ===================================================================== -->
+    <!-- MODALS                                                                -->
+    <!-- ===================================================================== -->
 
     <!-- Account Modal -->
-    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-vault-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
             <input type="hidden" id="account-edit-id">
-            <div class="space-y-3">
+            <div class="space-y-3 text-xs">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. KBC Checking, Degiro ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-slate-400 mb-1 font-medium">Account Name</label>
+                    <input type="text" id="acc-name" placeholder="e.g., Checking, Degiro, Savings" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                    <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="Checking">Checking / Current</option>
-                        <option value="Savings">Savings / Emergency</option>
-                        <option value="Brokerage">Brokerage / Investments</option>
-                        <option value="Pension">Pension / Retirement</option>
-                        <option value="Crypto">Crypto Wallet</option>
+                    <label class="block text-slate-400 mb-1 font-medium">Account Type</label>
+                    <select id="acc-type" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
+                        <option value="Checking">Checking</option>
+                        <option value="Savings">Savings</option>
+                        <option value="Brokerage">Brokerage / Investment</option>
+                        <option value="Pension">Pension</option>
+                        <option value="Crypto">Crypto</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Balance (€)</label>
-                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-slate-400 mb-1 font-medium">Balance (€)</label>
+                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('account-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveAccount()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Account</button>
+                <button onclick="closeModal('account-modal')" class="px-4 py-2 rounded-xl bg-vault-850 text-slate-300 text-xs font-bold">Cancel</button>
+                <button onclick="saveAccount()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-md">Save</button>
             </div>
         </div>
     </div>
 
-    <!-- Cashflow Modal -->
-    <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+    <!-- Cashflow / Recurring Modal -->
+    <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-vault-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Transaction / Recurring Rule</h3>
             <input type="hidden" id="cashflow-edit-id">
-            <div class="space-y-3">
+            <div class="space-y-3 text-xs">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Salary, Rent, Netflix, Woodworking Sales" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-slate-400 mb-1 font-medium">Title</label>
+                    <input type="text" id="cf-title" placeholder="e.g., Salary, Rent, Spotify, Groceries" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Type</label>
-                        <select id="cf-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Type</label>
+                        <select id="cf-type" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                             <option value="income">Income (+)</option>
                             <option value="expense">Expense (-)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Amount (€)</label>
+                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
-                        <select id="cf-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <!-- Populated dynamically -->
-                        </select>
+                        <label class="block text-slate-400 mb-1 font-medium">Category</label>
+                        <select id="cf-category" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Account</label>
-                        <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <!-- Populated dynamically -->
-                        </select>
+                        <label class="block text-slate-400 mb-1 font-medium">Account</label>
+                        <select id="cf-account" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none"></select>
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Frequency</label>
-                    <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-slate-400 mb-1 font-medium">Frequency</label>
+                    <select id="cf-freq" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                         <option value="one-time">One-Time</option>
                         <option value="weekly">Weekly</option>
                         <option value="monthly">Monthly</option>
@@ -444,40 +419,40 @@
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('cashflow-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveCashflow()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
+                <button onclick="closeModal('cashflow-modal')" class="px-4 py-2 rounded-xl bg-vault-850 text-slate-300 text-xs font-bold">Cancel</button>
+                <button onclick="saveCashflow()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold shadow-md">Save</button>
             </div>
         </div>
     </div>
 
     <!-- Plan Modal -->
-    <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
-            <h3 id="plan-modal-title" class="font-bold text-base text-white">Add Future Plan / Wishlist</h3>
+    <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-vault-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+            <h3 id="plan-modal-title" class="font-bold text-base text-white">Add Future Plan</h3>
             <input type="hidden" id="plan-edit-id">
-            <div class="space-y-3">
+            <div class="space-y-3 text-xs">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Plan Title</label>
-                    <input type="text" id="pl-title" placeholder="e.g. New Table Saw, Family Vacation, Emergency Reserve" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-slate-400 mb-1 font-medium">Title</label>
+                    <input type="text" id="pl-title" placeholder="e.g., Emergency Buffer, Holiday" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Amount (€)</label>
-                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Target Amount (€)</label>
+                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Already Saved (€)</label>
-                        <input type="number" step="0.01" id="pl-saved" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Already Saved (€)</label>
+                        <input type="number" step="0.01" id="pl-saved" placeholder="0.00" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Date</label>
-                        <input type="date" id="pl-date" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Target Date</label>
+                        <input type="date" id="pl-date" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Priority</label>
-                        <select id="pl-priority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-slate-400 mb-1 font-medium">Priority</label>
+                        <select id="pl-priority" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
                             <option value="High">High</option>
                             <option value="Medium" selected>Medium</option>
                             <option value="Low">Low</option>
@@ -486,58 +461,57 @@
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('plan-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="savePlan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Plan</button>
+                <button onclick="closeModal('plan-modal')" class="px-4 py-2 rounded-xl bg-vault-850 text-slate-300 text-xs font-bold">Cancel</button>
+                <button onclick="savePlan()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold shadow-md">Save Plan</button>
             </div>
         </div>
     </div>
 
     <!-- Category Modal -->
-    <div id="category-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
-            <h3 class="font-bold text-base text-white">Add Category</h3>
-            <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">Category Name</label>
-                <input type="text" id="cat-name" placeholder="e.g. Woodworking, Software" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+    <div id="category-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+        <div class="bg-vault-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
+            <h3 class="font-bold text-base text-white">Add Category Label</h3>
+            <div class="text-xs">
+                <label class="block text-slate-400 mb-1 font-medium">Label Name</label>
+                <input type="text" id="cat-name" placeholder="e.g., Software, Hobbies" class="w-full bg-vault-850 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white outline-none">
             </div>
             <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveCategory()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Add</button>
+                <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-vault-850 text-slate-300 text-xs font-bold">Cancel</button>
+                <button onclick="saveCategory()" class="px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-bold">Add</button>
             </div>
         </div>
     </div>
 
-    <!-- APPLICATION LOGIC & AES-256 ENCRYPTION -->
+    <!-- ===================================================================== -->
+    <!-- APPLICATION SCRIPTS & ENCRYPTION ENGINE                               -->
+    <!-- ===================================================================== -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v2";
-        let vaultKey = null; // CryptoKey in memory
+        const STORAGE_KEY = "vaultflow_encrypted_v3";
+        let vaultKey = null;
         let vaultData = {
             accounts: [
-                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 2450.00 },
-                { id: "acc_2", name: "High-Yield Savings", type: "Savings", balance: 12500.00 },
-                { id: "acc_3", name: "Global ETF Brokerage", type: "Brokerage", balance: 34200.00 }
+                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 3400.00 },
+                { id: "acc_2", name: "High-Yield Savings", type: "Savings", balance: 15000.00 },
+                { id: "acc_3", name: "Brokerage / ETFs", type: "Brokerage", balance: 28500.00 }
             ],
             cashflows: [
-                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly" },
-                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" },
-                { id: "cf_3", title: "Groceries & Utilities", type: "expense", amount: 600.00, category: "Living", account: "acc_1", freq: "monthly" },
-                { id: "cf_4", title: "Woodworking Commission Side Job", type: "income", amount: 450.00, category: "Freelance", account: "acc_1", freq: "monthly" }
+                { id: "cf_1", title: "Monthly Salary", type: "income", amount: 3500.00, category: "Salary", account: "acc_1", freq: "monthly" },
+                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 1100.00, category: "Housing", account: "acc_1", freq: "monthly" },
+                { id: "cf_3", title: "Quarterly Insurance", type: "expense", amount: 300.00, category: "Utilities", account: "acc_1", freq: "quarterly" },
+                { id: "cf_4", title: "Annual Domain & Hosting", type: "expense", amount: 120.00, category: "Software", account: "acc_1", freq: "annual" }
             ],
             plans: [
-                { id: "pl_1", title: "Table Saw & Dust Collector", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High" },
-                { id: "pl_2", title: "Family Summer Holiday", target: 2200.00, saved: 900.00, date: "2026-07-15", priority: "Medium" }
+                { id: "pl_1", title: "Emergency Buffer", target: 10000.00, saved: 4500.00, date: "2027-01-01", priority: "High" },
+                { id: "pl_2", title: "Summer Holiday", target: 2500.00, saved: 1000.00, date: "2026-07-01", priority: "Medium" }
             ],
-            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Investments", "Woodworking", "Entertainment", "Other"]
+            categories: ["Salary", "Freelance", "Housing", "Utilities", "Groceries", "Software", "Transport", "Entertainment", "Other"]
         };
 
         let charts = {};
 
-        // --- CRYPTO & AUTH FUNCTIONS ---
         async function deriveKey(passphrase, saltBytes, iterations = 310000) {
             const enc = new TextEncoder();
-            const baseKey = await crypto.subtle.importKey(
-                "raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
-            );
+            const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]);
             return await crypto.subtle.deriveKey(
                 { name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" },
                 baseKey,
@@ -559,90 +533,71 @@
             const iv = new Uint8Array(ivArr);
             const ciphertext = new Uint8Array(ciphertextArr);
             const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, secretKey, ciphertext);
-            const dec = new TextDecoder();
-            return JSON.parse(dec.decode(decrypted));
+            return JSON.parse(new TextDecoder().decode(decrypted));
         }
 
-        async function initAppOnLoad() {
+        window.onload = function() {
             const rawStored = localStorage.getItem(STORAGE_KEY);
             if (!rawStored) {
-                // First launch: Prompt user to create passphrase
-                document.getElementById("auth-title").innerText = "Create Your Master Passphrase";
-                document.getElementById("auth-subtitle").innerText = "Set a strong passphrase to encrypt your local financial vault.";
+                document.getElementById("auth-title").innerText = "Create Master Passphrase";
+                document.getElementById("auth-subtitle").innerText = "Set a secure passphrase to encrypt your local vault.";
                 document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
                 document.getElementById("password-strength").classList.remove("hidden");
             }
             document.getElementById("passphrase-input").addEventListener("input", (e) => {
-                if (!rawStored) updatePasswordStrength(e.target.value);
+                const len = e.target.value.length;
+                const txt = document.getElementById("strength-text");
+                if (len > 8) { txt.innerText = "Strong"; txt.className = "text-emerald-400"; }
+                else if (len > 4) { txt.innerText = "Medium"; txt.className = "text-amber-400"; }
+                else { txt.innerText = "Weak"; txt.className = "text-rose-400"; }
             });
-        }
+        };
 
-        function updatePasswordStrength(pass) {
-            const text = document.getElementById("strength-text");
-            if (pass.length > 10) { text.innerText = "Strong"; text.className = "text-emerald-400"; }
-            else if (pass.length > 6) { text.innerText = "Medium"; text.className = "text-amber-400"; }
-            else { text.innerText = "Weak"; text.className = "text-rose-400"; }
-        }
-
-        function togglePasswordVisibility() {
+        function togglePassVisibility() {
             const input = document.getElementById("passphrase-input");
             const icon = document.getElementById("eye-icon");
-            if (input.type === "password") {
-                input.type = "text";
-                icon.className = "fa-regular fa-eye-slash";
-            } else {
-                input.type = "password";
-                icon.className = "fa-regular fa-eye";
-            }
+            if (input.type === "password") { input.type = "text"; icon.className = "fa-regular fa-eye-slash text-sm"; }
+            else { input.type = "password"; icon.className = "fa-regular fa-eye text-sm"; }
         }
 
         async function handleAuthSubmit() {
             const pass = document.getElementById("passphrase-input").value;
             const rawStored = localStorage.getItem(STORAGE_KEY);
-            const errorEl = document.getElementById("auth-error");
-            errorEl.classList.add("hidden");
-
+            const errEl = document.getElementById("auth-error");
+            errEl.classList.add("hidden");
             if (!pass) return;
 
             if (!rawStored) {
-                // Initialize new vault
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 vaultKey = await deriveKey(pass, salt);
                 const encrypted = await encryptData(vaultKey, vaultData);
-                const envelope = { salt: Array.from(salt), ...encrypted };
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
                 unlockSuccess();
             } else {
                 try {
                     const envelope = JSON.parse(rawStored);
-                    const salt = new Uint8Array(envelope.salt);
-                    vaultKey = await deriveKey(pass, salt);
+                    vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
                     vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
                     unlockSuccess();
                 } catch (err) {
-                    errorEl.classList.remove("hidden");
+                    errEl.classList.remove("hidden");
                 }
             }
+        }
+
+        async function persistVault() {
+            if (!vaultKey) return;
+            const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            const pass = document.getElementById("passphrase-input").value || "default";
+            const currentKey = await deriveKey(pass, new Uint8Array(rawStored.salt));
+            const encrypted = await encryptData(currentKey, vaultData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encrypted }));
         }
 
         function unlockSuccess() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
             refreshAllViews();
-        }
-
-        async function persistVault() {
-            if (!vaultKey) return;
-            const salt = crypto.getRandomValues(new Uint8Array(16));
-            vaultKey = await deriveKey(document.getElementById("passphrase-input").value, salt); // Refresh key derivation
-            const encrypted = await encryptData(vaultKey, salt); // Wait, use stored salt or re-derive properly
-            // To ensure safety, let's keep salt persistence cleaner:
-            const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            const saltBytes = new Uint8Array(rawStored.salt);
-            const currentKey = await deriveKey(document.getElementById("passphrase-input").value, saltBytes);
-            const encryptedEnvelope = await encryptData(currentKey, vaultData);
-            const envelope = { salt: rawStored.salt, ...encryptedEnvelope };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
         }
 
         function lockVault() {
@@ -652,16 +607,13 @@
             document.getElementById("auth-screen").classList.remove("hidden");
         }
 
-        // --- NAVIGATION & UI RENDERING ---
         function switchTab(tabId) {
             document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
             document.querySelectorAll(".tab-btn").forEach(btn => {
-                btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap";
+                btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-vault-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap";
             });
-
             document.getElementById(`tab-${tabId}`).classList.remove("hidden");
-            const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
-            activeBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
+            document.querySelector(`[data-tab="${tabId}"]`).className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-brand-600 text-white shadow-md flex items-center gap-2 whitespace-nowrap";
 
             if (tabId === "overview") renderOverview();
             if (tabId === "accounts") renderAccounts();
@@ -685,104 +637,55 @@
             return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
         }
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add("hidden");
-        }
+        function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
-        // --- OVERVIEW TAB ---
+        // Overview
         function renderOverview() {
-            const totalLiquid = vaultData.accounts.reduce((sum, acc) => sum + acc.balance, 0);
-            const totalReserved = vaultData.plans.reduce((sum, pl) => sum + pl.saved, 0);
-            const netWorth = totalLiquid;
-
-            // Calculate monthly proration
-            let monthlyIncome = 0;
-            let monthlyExpense = 0;
+            const totalLiquid = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
+            const totalReserved = vaultData.plans.reduce((s, p) => s + p.saved, 0);
+            
+            let mIncome = 0, mExpense = 0;
             vaultData.cashflows.forEach(cf => {
-                let monthlyMultiplier = 1;
-                if (cf.freq === 'weekly') monthlyMultiplier = 4.33;
-                if (cf.freq === 'quarterly') monthlyMultiplier = 1 / 3;
-                if (cf.freq === 'annual') monthlyMultiplier = 1 / 12;
-                if (cf.freq === 'one-time') monthlyMultiplier = 0; // One-time doesn't recur monthly
-
-                const monthlyVal = cf.amount * monthlyMultiplier;
-                if (cf.type === 'income') monthlyIncome += monthlyVal;
-                else monthlyExpense += monthlyVal;
+                let mult = 1;
+                if (cf.freq === 'weekly') mult = 4.33;
+                if (cf.freq === 'quarterly') mult = 1/3;
+                if (cf.freq === 'annual') mult = 1/12;
+                if (cf.freq === 'one-time') mult = 0;
+                const val = cf.amount * mult;
+                if (cf.type === 'income') mIncome += val; else mExpense += val;
             });
-            const monthlyNet = monthlyIncome - monthlyExpense;
 
-            document.getElementById("stat-networth").innerText = formatCurrency(netWorth);
+            document.getElementById("stat-networth").innerText = formatCurrency(totalLiquid);
             document.getElementById("stat-liquid").innerText = formatCurrency(totalLiquid - totalReserved);
             document.getElementById("stat-reserved").innerText = formatCurrency(totalReserved);
-            document.getElementById("stat-monthly-net").innerText = formatCurrency(monthlyNet);
+            document.getElementById("stat-monthly-net").innerText = formatCurrency(mIncome - mExpense);
 
-            // Render Charts
-            renderOverviewAccountChart();
-            renderOverviewCashflowChart(monthlyIncome, monthlyExpense);
+            renderChart('overviewAccountChart', 'doughnut', vaultData.accounts.map(a => a.name), vaultData.accounts.map(a => a.balance), ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899']);
+            renderChart('overviewCashflowChart', 'bar', ['Monthly Income', 'Monthly Expenses'], [mIncome, mExpense], ['#10b981', '#f43f5e']);
         }
 
-        function renderOverviewAccountChart() {
-            const ctx = document.getElementById("overviewAccountChart").getContext("2d");
-            if (charts.overviewAccount) charts.overviewAccount.destroy();
-
-            charts.overviewAccount = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: vaultData.accounts.map(a => a.name),
-                    datasets: [{
-                        data: vaultData.accounts.map(a => a.balance),
-                        backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } }
-                }
+        function renderChart(elementId, type, labels, data, colors) {
+            const ctx = document.getElementById(elementId).getContext("2d");
+            if (charts[elementId]) charts[elementId].destroy();
+            charts[elementId] = new Chart(ctx, {
+                type: type,
+                data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderRadius: 6 }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 10, font: { size: 10 } } } } }
             });
         }
 
-        function renderOverviewCashflowChart(inc, exp) {
-            const ctx = document.getElementById("overviewCashflowChart").getContext("2d");
-            if (charts.overviewCashflow) charts.overviewCashflow.destroy();
-
-            charts.overviewCashflow = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: ['Monthly Income', 'Monthly Expenses'],
-                    datasets: [{
-                        data: [inc, exp],
-                        backgroundColor: ['#10b981', '#f43f5e'],
-                        borderRadius: 8
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e293b' } }
-                    }
-                }
-            });
-        }
-
-        // --- ACCOUNTS TAB ---
+        // Accounts
         function renderAccounts() {
-            const listEl = document.getElementById("accounts-list");
-            listEl.innerHTML = vaultData.accounts.map(acc => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+            document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => `
+                <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
                     <div class="space-y-1">
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
-                        <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
-                        <p class="text-xs text-slate-400">Balance</p>
+                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-brand-500/10 text-brand-400 border border-brand-500/20 font-bold">${acc.type}</span>
+                        <h3 class="font-bold text-sm text-white pt-1">${acc.name}</h3>
                     </div>
-                    <div class="text-right space-y-2">
-                        <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
+                    <div class="text-right space-y-1">
+                        <div class="text-lg font-extrabold text-white">${formatCurrency(acc.balance)}</div>
                         <div class="flex gap-2 justify-end">
-                            <button onclick="editAccount('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="openAccountModal('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
                             <button onclick="deleteAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
                         </div>
                     </div>
@@ -801,7 +704,6 @@
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
-                document.getElementById("acc-type").value = "Checking";
                 document.getElementById("acc-balance").value = "";
             }
             document.getElementById("account-modal").classList.remove("hidden");
@@ -812,7 +714,6 @@
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
-
             if (!name) return;
 
             if (id) {
@@ -821,7 +722,6 @@
             } else {
                 vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance });
             }
-
             closeModal("account-modal");
             await persistVault();
             refreshAllViews();
@@ -833,24 +733,20 @@
             refreshAllViews();
         }
 
-        // --- CASH FLOW TAB ---
+        // Cash Flow & Recurring
         function renderCashflow() {
-            const tbody = document.getElementById("cashflow-table-body");
-            tbody.innerHTML = vaultData.cashflows.map(cf => {
+            document.getElementById("cashflow-table-body").innerHTML = vaultData.cashflows.map(cf => {
                 const acc = vaultData.accounts.find(a => a.id === cf.account);
-                const accName = acc ? acc.name : "Unassigned";
                 const isInc = cf.type === 'income';
                 return `
-                    <tr class="hover:bg-slate-800/40 transition">
-                        <td class="py-3 font-medium text-white">${cf.title}</td>
-                        <td class="py-3"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span></td>
-                        <td class="py-3 text-slate-400">${accName}</td>
+                    <tr class="hover:bg-vault-850/50 transition">
+                        <td class="py-3 font-semibold text-white">${cf.title}</td>
+                        <td class="py-3"><span class="px-2 py-0.5 rounded bg-vault-850 text-slate-300 text-[10px]">${cf.category}</span></td>
+                        <td class="py-3 text-slate-400">${acc ? acc.name : 'Unassigned'}</td>
                         <td class="py-3 capitalize text-slate-400">${cf.freq}</td>
-                        <td class="py-3 text-right font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
-                            ${isInc ? '+' : '-'}${formatCurrency(cf.amount)}
-                        </td>
+                        <td class="py-3 text-right font-extrabold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">${isInc ? '+' : '-'}${formatCurrency(cf.amount)}</td>
                         <td class="py-3 text-right space-x-2">
-                            <button onclick="editCashflow('${cf.id}')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="openCashflowModal('${cf.id}')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-pen text-xs"></i></button>
                             <button onclick="deleteCashflow('${cf.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash text-xs"></i></button>
                         </td>
                     </tr>
@@ -863,7 +759,7 @@
             document.getElementById("cashflow-edit-id").value = id || "";
             if (id) {
                 const cf = vaultData.cashflows.find(c => c.id === id);
-                document.getElementById("cashflow-modal-title").innerText = "Edit Transaction";
+                document.getElementById("cashflow-modal-title").innerText = "Edit Transaction / Recurring Rule";
                 document.getElementById("cf-title").value = cf.title;
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
@@ -871,7 +767,7 @@
                 document.getElementById("cf-account").value = cf.account;
                 document.getElementById("cf-freq").value = cf.freq;
             } else {
-                document.getElementById("cashflow-modal-title").innerText = "Add Transaction / Recurring";
+                document.getElementById("cashflow-modal-title").innerText = "Add Transaction / Recurring Rule";
                 document.getElementById("cf-title").value = "";
                 document.getElementById("cf-amount").value = "";
             }
@@ -886,7 +782,6 @@
             const category = document.getElementById("cf-category").value;
             const account = document.getElementById("cf-account").value;
             const freq = document.getElementById("cf-freq").value;
-
             if (!title) return;
 
             if (id) {
@@ -895,7 +790,6 @@
             } else {
                 vaultData.cashflows.push({ id: "cf_" + Date.now(), title, type, amount, category, account, freq });
             }
-
             closeModal("cashflow-modal");
             await persistVault();
             refreshAllViews();
@@ -907,33 +801,32 @@
             refreshAllViews();
         }
 
-        // --- PLANS & WISHLIST TAB ---
+        // Future Plans
         function renderPlans() {
-            const grid = document.getElementById("plans-grid");
-            grid.innerHTML = vaultData.plans.map(pl => {
+            document.getElementById("plans-grid").innerHTML = vaultData.plans.map(pl => {
                 const pct = Math.min(100, Math.round((pl.saved / pl.target) * 100));
                 return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="bg-vault-900 border border-slate-800 rounded-2xl p-5 space-y-3">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">${pl.priority} Priority</span>
-                            <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${pl.date}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/20">${pl.priority} Priority</span>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i>${pl.date}</span>
                         </div>
                         <div>
-                            <h3 class="font-bold text-base text-white">${pl.title}</h3>
+                            <h3 class="font-bold text-sm text-white">${pl.title}</h3>
                             <div class="flex justify-between text-xs text-slate-400 mt-1">
                                 <span>Saved: <strong class="text-white">${formatCurrency(pl.saved)}</strong></span>
                                 <span>Target: <strong class="text-white">${formatCurrency(pl.target)}</strong></span>
                             </div>
                         </div>
-                        <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
-                            <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        <div class="w-full bg-vault-850 h-2 rounded-full overflow-hidden border border-slate-800">
+                            <div class="bg-amber-400 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
                         </div>
                         <div class="flex justify-between items-center pt-2">
-                            <button onclick="allocatePlanFunds('${pl.id}')" class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Allocate Funds
+                            <button onclick="allocatePlan('${pl.id}')" class="px-3 py-1.5 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 rounded-xl text-xs font-bold transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus-circle"></i> Allocate Funds
                             </button>
                             <div class="flex gap-2">
-                                <button onclick="editPlan('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="openPlanModal('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
                                 <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
@@ -946,7 +839,7 @@
             document.getElementById("plan-edit-id").value = id || "";
             if (id) {
                 const pl = vaultData.plans.find(p => p.id === id);
-                document.getElementById("plan-modal-title").innerText = "Edit Plan";
+                document.getElementById("plan-modal-title").innerText = "Edit Future Plan";
                 document.getElementById("pl-title").value = pl.title;
                 document.getElementById("pl-target").value = pl.target;
                 document.getElementById("pl-saved").value = pl.saved;
@@ -969,7 +862,6 @@
             const saved = parseFloat(document.getElementById("pl-saved").value) || 0;
             const date = document.getElementById("pl-date").value;
             const priority = document.getElementById("pl-priority").value;
-
             if (!title) return;
 
             if (id) {
@@ -978,22 +870,17 @@
             } else {
                 vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, date, priority });
             }
-
             closeModal("plan-modal");
             await persistVault();
             refreshAllViews();
         }
 
-        async function allocatePlanFunds(id) {
-            const amountStr = prompt("Enter amount to add to savings goal (€):");
-            const amt = parseFloat(amountStr);
+        async function allocatePlan(id) {
+            const amtStr = prompt("Enter amount to allocate toward this goal (€):");
+            const amt = parseFloat(amtStr);
             if (!isNaN(amt) && amt > 0) {
                 const pl = vaultData.plans.find(p => p.id === id);
-                if (pl) {
-                    pl.saved += amt;
-                    await persistVault();
-                    refreshAllViews();
-                }
+                if (pl) { pl.saved += amt; await persistVault(); refreshAllViews(); }
             }
         }
 
@@ -1003,25 +890,20 @@
             refreshAllViews();
         }
 
-        // --- INVESTMENTS & GROWTH SIMULATOR ---
+        // Investments Simulator
         function runSimulator() {
             const principal = parseFloat(document.getElementById("sim-principal").value) || 0;
             const monthly = parseFloat(document.getElementById("sim-monthly").value) || 0;
             const rate = (parseFloat(document.getElementById("sim-rate").value) || 0) / 100;
-            const years = parseInt(document.getElementById("sim-years").value) || 10;
+            const years = parseInt(document.getElementById("sim-years").value) || 15;
 
-            let labels = [];
-            let dataPoints = [];
-            let totalContribArr = [];
-
-            let currentVal = principal;
-            let totalContrib = principal;
+            let labels = [], dataPoints = [], contribPoints = [];
+            let currentVal = principal, totalContrib = principal;
 
             for (let y = 0; y <= years; y++) {
                 labels.push(`Year ${y}`);
                 dataPoints.push(Math.round(currentVal));
-                totalContribArr.push(Math.round(totalContrib));
-
+                contribPoints.push(Math.round(totalContrib));
                 if (y < years) {
                     for (let m = 0; m < 12; m++) {
                         currentVal = (currentVal + monthly) * (1 + rate / 12);
@@ -1031,56 +913,18 @@
             }
 
             const finalVal = dataPoints[dataPoints.length - 1];
-            const interestEarned = finalVal - totalContrib;
-
             document.getElementById("sim-total-contributions").innerText = formatCurrency(totalContrib);
-            document.getElementById("sim-total-interest").innerText = formatCurrency(interestEarned);
+            document.getElementById("sim-total-interest").innerText = formatCurrency(finalVal - totalContrib);
             document.getElementById("sim-final-value").innerText = formatCurrency(finalVal);
 
-            const ctx = document.getElementById("simulatorChart").getContext("2d");
-            if (charts.simulator) charts.simulator.destroy();
-
-            charts.simulator = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [
-                        {
-                            label: 'Total Portfolio Value',
-                            data: dataPoints,
-                            borderColor: '#6366f1',
-                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
-                            fill: true,
-                            tension: 0.3
-                        },
-                        {
-                            label: 'Total Principal Contributed',
-                            data: totalContribArr,
-                            borderColor: '#10b981',
-                            borderDash: [5, 5],
-                            fill: false,
-                            tension: 0.3
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
-                    scales: {
-                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
-                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e293b' } }
-                    }
-                }
-            });
+            renderChart('simulatorChart', 'line', labels, dataPoints, '#6366f1');
         }
 
-        // --- CATEGORIES & VAULT SETTINGS ---
+        // Vault Settings & Category Manager
         function renderVaultSettings() {
-            const list = document.getElementById("categories-list");
-            list.innerHTML = vaultData.categories.map((cat, idx) => `
-                <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
-                    <span class="text-white">${cat}</span>
+            document.getElementById("categories-list").innerHTML = vaultData.categories.map((cat, idx) => `
+                <div class="flex items-center justify-between bg-vault-850 border border-slate-700/80 rounded-xl px-3 py-2 text-xs">
+                    <span class="text-white font-medium">${cat}</span>
                     <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
@@ -1110,18 +954,13 @@
         }
 
         function populateDropdowns() {
-            const catSelect = document.getElementById("cf-category");
-            if (catSelect) {
-                catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            }
-
-            const accSelect = document.getElementById("cf-account");
-            if (accSelect) {
-                accSelect.innerHTML = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
-            }
+            const catSel = document.getElementById("cf-category");
+            if (catSel) catSel.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            const accSel = document.getElementById("cf-account");
+            if (accSel) accSel.innerHTML = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
         }
 
-        // --- EXPORT & IMPORT BACKUP ---
+        // Backup Export / Import
         function exportVaultFile() {
             const raw = localStorage.getItem(STORAGE_KEY);
             const blob = new Blob([raw], { type: "application/json" });
@@ -1137,34 +976,25 @@
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = async function(e) {
+            reader.onload = function(e) {
                 try {
-                    const content = e.target.result;
-                    JSON.parse(content); // Validate JSON format
-                    localStorage.setItem(STORAGE_KEY, content);
-                    alert("Vault backup imported successfully! Please re-unlock with your passphrase.");
+                    JSON.parse(e.target.result);
+                    localStorage.setItem(STORAGE_KEY, e.target.result);
+                    alert("Vault backup imported! Please unlock with your passphrase.");
                     location.reload();
-                } catch (err) {
-                    alert("Invalid vault file format.");
-                }
+                } catch (err) { alert("Invalid vault file."); }
             };
             reader.readAsText(file);
         }
 
         async function changePassphrase() {
-            const newPass = document.getElementById("new-passphrase").value;
-            if (!newPass || newPass.length < 6) {
-                alert("Passphrase must be at least 6 characters.");
-                return;
-            }
-            document.getElementById("passphrase-input").value = newPass;
+            const pass = document.getElementById("new-passphrase").value;
+            if (!pass || pass.length < 6) { alert("Passphrase must be at least 6 characters."); return; }
+            document.getElementById("passphrase-input").value = pass;
             await persistVault();
-            alert("Master passphrase updated and vault successfully re-encrypted!");
+            alert("Passphrase updated and vault re-encrypted!");
             document.getElementById("new-passphrase").value = "";
         }
-
-        // Run initialization check
-        window.onload = initAppOnLoad;
     </script>
 </body>
 </html>
