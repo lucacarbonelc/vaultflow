@@ -84,23 +84,9 @@
             </div>
         </header>
 
-        <!-- NAVIGATION TABS -->
-        <nav class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
-            <button onclick="switchTab('overview')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap" data-tab="overview">
-                <i class="fa-solid fa-chart-pie"></i> Overview
-            </button>
-            <button onclick="switchTab('accounts')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="accounts">
-                <i class="fa-solid fa-wallet"></i> Accounts
-            </button>
-            <button onclick="switchTab('cashflow')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="cashflow">
-                <i class="fa-solid fa-right-left"></i> Cash Flow & Transfers
-            </button>
-            <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
-                <i class="fa-solid fa-bullseye"></i> Future Plans
-            </button>
-            <button onclick="switchTab('vault')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="vault">
-                <i class="fa-solid fa-shield-keyhole"></i> Vault Settings
-            </button>
+        <!-- DYNAMIC NAVIGATION TABS -->
+        <nav id="app-nav-tabs" class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
+            <!-- Populated dynamically -->
         </nav>
 
         <!-- MAIN CONTENT SECTIONS -->
@@ -108,55 +94,21 @@
 
             <!-- OVERVIEW TAB -->
             <section id="tab-overview" class="tab-content space-y-6">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Total Net Worth</span>
-                            <i class="fa-solid fa-building-columns text-indigo-400"></i>
-                        </div>
-                        <div id="stat-networth" class="text-2xl font-bold text-white tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Across all bank accounts</div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Checking Balances</span>
-                            <i class="fa-solid fa-wallet text-emerald-400"></i>
-                        </div>
-                        <div id="stat-checking" class="text-2xl font-bold text-emerald-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Keytrade & ING current accounts</div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Savings Balances</span>
-                            <i class="fa-solid fa-piggy-bank text-amber-400"></i>
-                        </div>
-                        <div id="stat-savings" class="text-2xl font-bold text-amber-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Mediolanum & reserve pockets</div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Monthly Savings Flow</span>
-                            <i class="fa-solid fa-arrow-trend-up text-sky-400"></i>
-                        </div>
-                        <div id="stat-monthly-transfer" class="text-2xl font-bold text-sky-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Recurring transfers to savings</div>
-                    </div>
+                <div id="overview-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Populated dynamically -->
                 </div>
 
-                <!-- Savings Account Growth Projector -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <!-- Savings / Investment Growth Projector -->
+                <div id="widget-projection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings Account Compound Growth Projection
+                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projection
                             </h2>
-                            <p class="text-xs text-slate-400">Projects balance growth using each savings account's interest rate (APY %) + scheduled recurring transfers.</p>
+                            <p class="text-xs text-slate-400">Projects balance growth using interest rates (APY %) + scheduled recurring transfers.</p>
                         </div>
                         <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            <option value="all">All Savings Accounts Combined</option>
+                            <option value="all">All Savings & Investments Combined</option>
                         </select>
                     </div>
 
@@ -166,7 +118,7 @@
                 </div>
 
                 <!-- Charts -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div id="widget-charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <h2 class="font-semibold text-sm text-white flex items-center gap-2">
                             <i class="fa-solid fa-chart-pie text-indigo-400"></i> Balance by Account
@@ -178,7 +130,7 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & Savings
+                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & Transfers
                         </h2>
                         <div class="h-64 flex items-center justify-center">
                             <canvas id="overviewCashflowChart"></canvas>
@@ -192,7 +144,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Set balances and annual interest rates (APY %) for Keytrade, ING, Mediolanum, etc.</p>
+                        <p class="text-xs text-slate-400">Set balances, types (Checking, Savings, Brokerage), and annual interest rates (APY %).</p>
                     </div>
                     <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
@@ -208,8 +160,8 @@
             <section id="tab-cashflow" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow, Expenses & Savings Transfers</h2>
-                        <p class="text-xs text-slate-400">Log income, expenses, or recurring transfers from Checking to Savings accounts.</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow, Expenses & Transfers</h2>
+                        <p class="text-xs text-slate-400">Log income, expenses, or recurring transfers between accounts.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -263,6 +215,23 @@
             <section id="tab-vault" class="tab-content space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-6">
+                        <!-- Dashboard & Tab Customization -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-sliders text-indigo-400"></i> Customize Tabs & Layout
+                                </h2>
+                                <button onclick="openTabCustomizerModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Add Tab
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-400">Manage which navigation tabs appear on your screen.</p>
+
+                            <div id="custom-tabs-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
                         <!-- Update Passphrase -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -285,7 +254,9 @@
                                 </button>
                             </div>
                         </div>
+                    </div>
 
+                    <div class="space-y-6">
                         <!-- Encrypted Backup -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -304,25 +275,31 @@
                                 </label>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                <i class="fa-solid fa-tags text-indigo-400"></i> Category Manager
-                            </h2>
-                            <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-plus"></i> Add
-                            </button>
-                        </div>
-                        <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
+                        <!-- Category Manager -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                    <i class="fa-solid fa-tags text-indigo-400"></i> Category Manager
+                                </h2>
+                                <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-plus"></i> Add
+                                </button>
+                            </div>
+                            <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
 
-                        <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                            <!-- Populated dynamically -->
+                            <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                <!-- Populated dynamically -->
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
+
+            <!-- CUSTOM DYNAMIC SECTIONS (Rendered for user-added tabs) -->
+            <div id="custom-dynamic-tabs-container">
+                <!-- Populated dynamically -->
+            </div>
 
         </main>
     </div>
@@ -336,7 +313,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Checking, Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum Brokerage" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -349,8 +326,8 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Annual Interest (APY %)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 2.50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Annual Return / APY (%)</label>
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 5.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
@@ -381,7 +358,7 @@
                         <select id="cf-type" onchange="toggleTransferFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="expense">Expense (-)</option>
                             <option value="income">Income (+)</option>
-                            <option value="transfer">Transfer (Checking → Savings)</option>
+                            <option value="transfer">Transfer (Checking → Savings/Brokerage)</option>
                         </select>
                     </div>
                     <div>
@@ -390,7 +367,6 @@
                     </div>
                 </div>
 
-                <!-- Standard Account & Category (for Income / Expense) -->
                 <div id="standard-flow-fields" class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
@@ -402,7 +378,6 @@
                     </div>
                 </div>
 
-                <!-- Transfer From / To Dropdowns -->
                 <div id="transfer-flow-fields" class="grid grid-cols-2 gap-2 hidden">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">From Account (Source)</label>
@@ -489,25 +464,46 @@
         </div>
     </div>
 
+    <!-- Custom Tab Creator Modal -->
+    <div id="tab-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
+            <h3 class="font-bold text-base text-white">Add Custom Navigation Tab</h3>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Tab Name</label>
+                <input type="text" id="new-tab-name" placeholder="e.g. Budgeting, Tax, Notes" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-slate-400 mb-1">FontAwesome Icon Class</label>
+                <input type="text" id="new-tab-icon" value="fa-solid fa-folder" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('tab-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveCustomTab()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Create Tab</button>
+            </div>
+        </div>
+    </div>
+
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v5";
+        const STORAGE_KEY = "vaultflow_encrypted_v6";
         let vaultKey = null;
         let vaultData = {
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
-                { id: "acc_3", name: "Mediolanum Savings", type: "Savings", balance: 15400.00, apy: 2.50 }
+                { id: "acc_3", name: "Mediolanum Brokerage", type: "Brokerage", balance: 15400.00, apy: 5.00 }
             ],
             cashflows: [
                 { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly" },
                 { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" },
-                { id: "cf_3", title: "Monthly Savings Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
+                { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
             plans: [
                 { id: "pl_1", title: "Workshop Table Saw", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High" }
             ],
-            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"]
+            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"],
+            customTabs: [],
+            customTabContent: {} // tabId -> HTML string
         };
         let charts = {};
 
@@ -566,10 +562,13 @@
                     const envelope = JSON.parse(rawStored);
                     vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
                     vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
-                    // Ensure apy exists on older accounts
+                    if (!vaultData.customTabs) vaultData.customTabs = [];
+                    if (!vaultData.customTabContent) vaultData.customTabContent = {};
                     vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
                     unlockSuccess();
                 } catch (err) {
+                    errorEl.classList.add("hidden");
+                    errorEl.innerText = "Incorrect passphrase or corrupted vault data.";
                     errorEl.classList.remove("hidden");
                 }
             }
@@ -605,6 +604,7 @@
         function unlockSuccess() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
+            renderNavigationTabs();
             refreshAllViews();
         }
 
@@ -625,13 +625,48 @@
             document.getElementById("auth-screen").classList.remove("hidden");
         }
 
+        function renderNavigationTabs() {
+            const defaultTabs = [
+                { id: 'overview', name: 'Overview', icon: 'fa-chart-pie' },
+                { id: 'accounts', name: 'Accounts', icon: 'fa-wallet' },
+                { id: 'cashflow', name: 'Cash Flow', icon: 'fa-right-left' },
+                { id: 'plans', name: 'Future Plans', icon: 'fa-bullseye' },
+                { id: 'vault', name: 'Settings', icon: 'fa-shield-keyhole' }
+            ];
+
+            const custom = (vaultData.customTabs || []).map(t => ({ id: t.id, name: t.name, icon: t.icon }));
+            const allTabs = [...defaultTabs, ...custom];
+
+            document.getElementById("app-nav-tabs").innerHTML = allTabs.map(t => `
+                <button onclick="switchTab('${t.id}')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="${t.id}">
+                    <i class="fa-solid ${t.icon}"></i> ${t.name}
+                </button>
+            `).join('');
+
+            // Also render dynamic sections for custom tabs
+            document.getElementById("custom-dynamic-tabs-container").innerHTML = custom.map(t => `
+                <section id="tab-${t.id}" class="tab-content space-y-6 hidden">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-base text-white">${t.name}</h2>
+                            <button onclick="deleteCustomTab('${t.id}')" class="text-rose-400 hover:text-rose-300 text-xs flex items-center gap-1.5"><i class="fa-solid fa-trash"></i> Delete Tab</button>
+                        </div>
+                        <p class="text-xs text-slate-400">Custom workspace tab for your ledger.</p>
+                        <textarea id="custom-text-${t.id}" oninput="saveCustomContent('${t.id}')" rows="8" placeholder="Type notes, budgets, or custom lists here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500">${vaultData.customTabContent[t.id] || ''}</textarea>
+                    </div>
+                </section>
+            `).join('');
+        }
+
         function switchTab(tabId) {
             document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
             document.querySelectorAll(".tab-btn").forEach(btn => {
                 btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap";
             });
-            document.getElementById(`tab-${tabId}`).classList.remove("hidden");
-            document.querySelector(`[data-tab="${tabId}"]`).className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
+            const targetSec = document.getElementById(`tab-${tabId}`);
+            if (targetSec) targetSec.classList.remove("hidden");
+            const targetBtn = document.querySelector(`[data-tab="${tabId}"]`);
+            if (targetBtn) targetBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
 
             if (tabId === "overview") renderOverview();
             if (tabId === "accounts") renderAccounts();
@@ -668,7 +703,7 @@
 
         function renderOverview() {
             const checkingTotal = vaultData.accounts.filter(a => a.type === 'Checking').reduce((s, a) => s + a.balance, 0);
-            const savingsTotal = vaultData.accounts.filter(a => a.type === 'Savings').reduce((s, a) => s + a.balance, 0);
+            const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
             const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
 
             let monthlyInc = 0, monthlyExp = 0, monthlyTrans = 0;
@@ -679,10 +714,44 @@
                 else if (cf.type === 'transfer') monthlyTrans += val;
             });
 
-            document.getElementById("stat-networth").innerText = formatCurrency(totalNet);
-            document.getElementById("stat-checking").innerText = formatCurrency(checkingTotal);
-            document.getElementById("stat-savings").innerText = formatCurrency(savingsTotal);
-            document.getElementById("stat-monthly-transfer").innerText = formatCurrency(monthlyTrans);
+            // Dynamic overview stats cards based on active accounts
+            document.getElementById("overview-stats-grid").innerHTML = `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                        <span>Total Net Worth</span>
+                        <i class="fa-solid fa-building-columns text-indigo-400"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-white tracking-tight">${formatCurrency(totalNet)}</div>
+                    <div class="text-xs text-slate-500">Across all bank & brokerage accounts</div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                        <span>Checking Balances</span>
+                        <i class="fa-solid fa-wallet text-emerald-400"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-emerald-400 tracking-tight">${formatCurrency(checkingTotal)}</div>
+                    <div class="text-xs text-slate-500">Current & liquid checking accounts</div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                        <span>Savings & Investments</span>
+                        <i class="fa-solid fa-chart-line text-amber-400"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-amber-400 tracking-tight">${formatCurrency(savingsInvestTotal)}</div>
+                    <div class="text-xs text-slate-500">Brokerage, savings & reserves</div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                        <span>Monthly Transfers</span>
+                        <i class="fa-solid fa-arrow-trend-up text-sky-400"></i>
+                    </div>
+                    <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyTrans)}</div>
+                    <div class="text-xs text-slate-500">Recurring transfers to investments</div>
+                </div>
+            `;
 
             renderGrowthProjection();
             renderOverviewAccountChart();
@@ -693,9 +762,9 @@
             const sel = document.getElementById("projection-account-select");
             if (!sel) return;
             const currentVal = sel.value;
-            const savingsAccs = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage');
-            sel.innerHTML = `<option value="all">All Savings Accounts Combined</option>` + 
-                savingsAccs.map(a => `<option value="${a.id}">${a.name} (${a.apy || 0}% APY)</option>`).join('');
+            const targetAccs = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto');
+            sel.innerHTML = `<option value="all">All Savings & Investments Combined</option>` + 
+                targetAccs.map(a => `<option value="${a.id}">${a.name} (${a.apy || 0}% APY/Return)</option>`).join('');
             if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
                 sel.value = currentVal;
             }
@@ -703,8 +772,8 @@
 
         function renderGrowthProjection() {
             const targetId = document.getElementById("projection-account-select").value;
-            const savingsAccs = targetId === "all" 
-                ? vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage')
+            const targetAccs = targetId === "all" 
+                ? vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto')
                 : vaultData.accounts.filter(a => a.id === targetId);
 
             const horizons = [1, 3, 5, 10];
@@ -712,13 +781,12 @@
                 let totalProjected = 0;
                 let totalPrincipal = 0;
 
-                savingsAccs.forEach(acc => {
+                targetAccs.forEach(acc => {
                     const P = acc.balance;
                     const r = (acc.apy || 0) / 100;
                     const monthlyRate = r / 12;
                     const months = years * 12;
 
-                    // Sum recurring transfers going into this specific account
                     let PMT = 0;
                     vaultData.cashflows.forEach(cf => {
                         if (cf.type === 'transfer' && cf.toAccount === acc.id) {
@@ -741,7 +809,7 @@
                     <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
                         <div class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
                         <div class="text-base font-bold text-white">${formatCurrency(totalProjected)}</div>
-                        <div class="text-[11px] text-emerald-400">+${formatCurrency(interestEarned)} interest</div>
+                        <div class="text-[11px] text-emerald-400">+${formatCurrency(interestEarned)} growth</div>
                     </div>
                 `;
             }).join('');
@@ -768,7 +836,7 @@
             charts.cf = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Income', 'Expenses', 'Savings Transfers'],
+                    labels: ['Income', 'Expenses', 'Transfers'],
                     datasets: [{ data: [inc, exp, trans], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
@@ -866,7 +934,7 @@
                     const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
                     const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
                     accountFlowLabel = `<span class="text-sky-400 font-medium">${fromAcc ? fromAcc.name : '?'} <i class="fa-solid fa-arrow-right text-[10px] mx-1"></i> ${toAcc ? toAcc.name : '?'}</span>`;
-                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[10px]">Savings Transfer</span>`;
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[10px]">Transfer</span>`;
                     amountColor = "text-sky-400";
                     sign = "→ ";
                 } else {
@@ -893,7 +961,7 @@
                     </tr>
                 `;
             }).join('');
-            document.getElementById("cashflow-summary-text").innerText = "Monthly Operating Surplus (Before Savings): " + formatCurrency(netOperating);
+            document.getElementById("cashflow-summary-text").innerText = "Monthly Operating Surplus: " + formatCurrency(netOperating);
         }
 
         function openCashflowModal(id = null) {
@@ -919,9 +987,8 @@
                 document.getElementById("cf-type").value = "transfer";
                 document.getElementById("cf-amount").value = "";
                 document.getElementById("cf-freq").value = "monthly";
-                // Pre-select first checking and first savings if available
                 const firstChecking = vaultData.accounts.find(a => a.type === 'Checking');
-                const firstSavings = vaultData.accounts.find(a => a.type === 'Savings');
+                const firstSavings = vaultData.accounts.find(a => a.type === 'Savings' || a.type === 'Brokerage');
                 if (firstChecking) document.getElementById("cf-from-account").value = firstChecking.id;
                 if (firstSavings) document.getElementById("cf-to-account").value = firstSavings.id;
             }
@@ -1044,6 +1111,13 @@
                     <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
+
+            document.getElementById("custom-tabs-list").innerHTML = (vaultData.customTabs || []).map((t, idx) => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
+                    <span class="text-white flex items-center gap-2"><i class="fa-solid ${t.icon} text-indigo-400"></i> ${t.name}</span>
+                    <button onclick="deleteCustomTab('${t.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('') || '<div class="text-xs text-slate-500">No custom tabs created yet.</div>';
         }
 
         function openCategoryModal() {
@@ -1069,10 +1143,44 @@
             populateDropdowns();
         }
 
+        function openTabCustomizerModal() {
+            document.getElementById("new-tab-name").value = "";
+            document.getElementById("tab-modal").classList.remove("hidden");
+        }
+
+        async function saveCustomTab() {
+            const name = document.getElementById("new-tab-name").value.trim();
+            const icon = document.getElementById("new-tab-icon").value.trim() || "fa-solid fa-folder";
+            if (!name) return;
+            const id = "custom_" + Date.now();
+            if (!vaultData.customTabs) vaultData.customTabs = [];
+            vaultData.customTabs.push({ id, name, icon });
+            closeModal("tab-modal");
+            await persistVault();
+            renderNavigationTabs();
+            renderVaultSettings();
+            switchTab(id);
+        }
+
+        async function deleteCustomTab(id) {
+            vaultData.customTabs = vaultData.customTabs.filter(t => t.id !== id);
+            delete vaultData.customTabContent[id];
+            await persistVault();
+            renderNavigationTabs();
+            renderVaultSettings();
+            switchTab('overview');
+        }
+
+        async function saveCustomContent(id) {
+            const val = document.getElementById(`custom-text-${id}`).value;
+            vaultData.customTabContent[id] = val;
+            await persistVault();
+        }
+
         function populateDropdowns() {
             const catSelect = document.getElementById("cf-category");
             if (catSelect) catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
             ["cf-account", "cf-from-account", "cf-to-account"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = accOptions;
