@@ -110,20 +110,20 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Checking Balances</span>
+                            <span>Keytrade & ING</span>
                             <i class="fa-solid fa-wallet text-emerald-400"></i>
                         </div>
                         <div id="stat-checking" class="text-2xl font-bold text-emerald-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Keytrade & ING current accounts</div>
+                        <div class="text-xs text-slate-500">Checking current accounts</div>
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Savings Balances</span>
+                            <span>Mediolanum</span>
                             <i class="fa-solid fa-piggy-bank text-amber-400"></i>
                         </div>
                         <div id="stat-savings" class="text-2xl font-bold text-amber-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Mediolanum & reserve pockets</div>
+                        <div class="text-xs text-slate-500">Savings account balance</div>
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
@@ -181,3 +181,27 @@
                     <div>
                         <h2 class="font-bold text-base text-white">Cash Flow & Recurring Expenses</h2>
                         <p class="text-xs text-slate-400">Log one-time or recurring items (monthly, weekly, quarterly, annual).</p>
+                    </div>
+                    <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Add Entry / Recurring
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-sm text-white">Transaction Ledger</h3>
+                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Prerated Monthly Total: €0.00</div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="text-slate-500 border-b border-slate-800">
+                                <tr>
+                                    <th class="pb-3 font-medium">Title</th>
+                                    <th class="pb-3 font-medium">Category</th>
+                                    <th class="pb-3 font-medium">Account</th>
+                                    <th class="pb-3 font-medium">Frequency</th>
+                                    <th class="pb-3 font-medium text-right">Amount</th>
+                                    <th class="pb-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
