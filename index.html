@@ -135,7 +135,7 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & Transfers
+                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & VAT Deductible
                         </h2>
                         <div class="h-64 flex items-center justify-center">
                             <canvas id="overviewCashflowChart"></canvas>
@@ -232,23 +232,6 @@
                                     <i class="fa-solid fa-shield-halved"></i> Register Device Passkey / FaceID
                                 </button>
                                 <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-2 hidden">Biometric passkey registered successfully on this device!</div>
-                            </div>
-                        </div>
-
-                        <!-- Dashboard & Tab Customization -->
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                            <div class="flex items-center justify-between">
-                                <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-sliders text-indigo-400"></i> Customize Tabs & Layout
-                                </h2>
-                                <button onclick="openTabCustomizerModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
-                                    <i class="fa-solid fa-plus"></i> Add Tab
-                                </button>
-                            </div>
-                            <p class="text-xs text-slate-400">Manage which navigation tabs appear on your screen.</p>
-
-                            <div id="custom-tabs-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                <!-- Populated dynamically -->
                             </div>
                         </div>
 
@@ -362,7 +345,7 @@
         </div>
     </div>
 
-    <!-- Cashflow / Transfer Modal (Updated with Smart Allocation Rules & VAT) -->
+    <!-- Cashflow / Transfer Modal -->
     <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Cash Flow or Transfer</h3>
@@ -557,28 +540,9 @@
         </div>
     </div>
 
-    <!-- Custom Tab Creator Modal -->
-    <div id="tab-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
-            <h3 class="font-bold text-base text-white">Add Custom Navigation Tab</h3>
-            <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">Tab Name</label>
-                <input type="text" id="new-tab-name" placeholder="e.g. Budgeting, Tax, Notes" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-            </div>
-            <div>
-                <label class="block text-xs font-medium text-slate-400 mb-1">FontAwesome Icon Class</label>
-                <input type="text" id="new-tab-icon" value="fa-solid fa-folder" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-            </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('tab-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveCustomTab()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Create Tab</button>
-            </div>
-        </div>
-    </div>
-
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v11";
+        const STORAGE_KEY = "vaultflow_encrypted_v12";
         let vaultKey = null;
         let vaultData = {
             accounts: [
@@ -628,7 +592,6 @@
                 document.getElementById("auth-subtitle").innerText = "Set a secure passphrase to initialize your encrypted vault.";
                 document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
             } else {
-                // Check if biometric passkey exists in localStorage
                 if (localStorage.getItem(STORAGE_KEY + "_passkey_credential")) {
                     const bioBtn = document.getElementById("biometric-btn");
                     if (bioBtn) bioBtn.classList.remove("hidden");
@@ -681,7 +644,6 @@
                 const rawStored = localStorage.getItem(STORAGE_KEY);
                 const envelope = JSON.parse(rawStored);
                 
-                // Request WebAuthn authentication assertion
                 const challenge = crypto.getRandomValues(new Uint8Array(32));
                 const credentialId = Uint8Array.from(atob(credentialIdB64), c => c.charCodeAt(0));
                 
@@ -694,8 +656,6 @@
                 });
 
                 if (assertion) {
-                    // Biometric verification successful. Prompt user for local decryption key or retrieve from session vault.
-                    // For zero-server local web vaults, biometrics unlocks the master passphrase stored securely in session storage or triggers derivation.
                     const savedPass = sessionStorage.getItem(STORAGE_KEY + "_session_pass");
                     if (savedPass) {
                         vaultKey = await deriveKey(savedPass, new Uint8Array(envelope.salt));
@@ -703,7 +663,6 @@
                         verifyAndInitVaultData();
                         unlockSuccess();
                     } else {
-                        // Prompt for passphrase once to cache in session
                         const pass = prompt("Biometric confirmed! Enter your master passphrase once to cache for this session:");
                         if (pass) {
                             vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
@@ -745,7 +704,6 @@
                 });
 
                 if (newCred) {
-                    // Store credential ID in localStorage
                     const credIdBytes = new Uint8Array(newCred.rawId);
                     const credIdB64 = btoa(String.fromCharCode(...credIdBytes));
                     localStorage.setItem(STORAGE_KEY + "_passkey_credential", credIdB64);
@@ -978,14 +936,20 @@
 
             renderGrowthProjection();
             renderOverviewAccountChart();
-            let monthlyInc = 0, monthlyExp = 0, monthlyTrans = 0;
+
+            let monthlyInc = 0, monthlyExp = 0, monthlyVatExp = 0;
             vaultData.cashflows.forEach(cf => {
                 let val = cf.amount * getMonthlyMultiplier(cf.freq);
                 if (cf.type === 'income') monthlyInc += val;
-                else if (cf.type === 'expense') monthlyExp += val;
-                else if (cf.type === 'transfer') monthlyTrans += val;
+                else if (cf.type === 'expense') {
+                    monthlyExp += val;
+                    if (cf.vatEnabled) {
+                        let rate = (cf.vatRate || 21) / 100;
+                        monthlyVatExp += val - (val / (1 + rate));
+                    }
+                }
             });
-            renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyTrans);
+            renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
         }
 
         function populateProjectionDropdown() {
@@ -1022,7 +986,6 @@
                         if (cf.type === 'transfer' && cf.toAccount === acc.id) {
                             PMT += cf.amount * getMonthlyMultiplier(cf.freq);
                         }
-                        // Also add smart allocation splits routed to this account
                         if (cf.type === 'income' && cf.splitEnabled) {
                             let incMonthly = cf.amount * getMonthlyMultiplier(cf.freq);
                             if (cf.splitAcc1 === acc.id) {
@@ -1070,14 +1033,14 @@
             });
         }
 
-        function renderOverviewCashflowChart(inc, exp, trans) {
+        function renderOverviewCashflowChart(inc, exp, vatExp) {
             const ctx = document.getElementById("overviewCashflowChart").getContext("2d");
             if (charts.cf) charts.cf.destroy();
             charts.cf = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Income', 'Expenses', 'Transfers'],
-                    datasets: [{ data: [inc, exp, trans], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
+                    labels: ['Income', 'Expenses', 'VAT Deductible'],
+                    datasets: [{ data: [inc, exp, vatExp], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
             });
@@ -1168,7 +1131,6 @@
                 smartAllocationFields.classList.add("hidden");
                 transferFields.classList.add("hidden");
             } else {
-                // income
                 standardFields.classList.remove("hidden");
                 vatFields.classList.add("hidden");
                 incomeVatFields.classList.remove("hidden");
@@ -1232,7 +1194,7 @@
                         let acc1 = vaultData.accounts.find(a => a.id === cf.splitAcc1);
                         let acc2 = vaultData.accounts.find(a => a.id === cf.splitAcc2);
                         let splitText = [];
-                        if (acc1 && cf.splitPct1 > 0) splitText.append ? null : splitText.push(`${cf.splitPct1}% → ${acc1.name}`);
+                        if (acc1 && cf.splitPct1 > 0) splitText.push(`${cf.splitPct1}% → ${acc1.name}`);
                         if (acc2 && cf.splitPct2 > 0) splitText.push(`${cf.splitPct2}% → ${acc2.name}`);
                         if (splitText.length > 0) {
                             splitBadge = `<div class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-sitemap mr-1"></i> Splits: ${splitText.join(', ')}</div>`;
@@ -1517,13 +1479,6 @@
                     <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
-
-            document.getElementById("custom-tabs-list").innerHTML = (vaultData.customTabs || []).map((t, idx) => `
-                <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
-                    <span class="text-white flex items-center gap-2"><i class="fa-solid ${t.icon} text-indigo-400"></i> ${t.name}</span>
-                    <button onclick="deleteCustomTab('${t.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
-                </div>
-            `).join('') || '<div class="text-xs text-slate-500">No custom tabs created yet.</div>';
         }
 
         function openCategoryModal() {
@@ -1547,40 +1502,6 @@
             await persistVault();
             renderVaultSettings();
             populateDropdowns();
-        }
-
-        function openTabCustomizerModal() {
-            document.getElementById("new-tab-name").value = "";
-            document.getElementById("tab-modal").classList.remove("hidden");
-        }
-
-        async function saveCustomTab() {
-            const name = document.getElementById("new-tab-name").value.trim();
-            const icon = document.getElementById("new-tab-icon").value.trim() || "fa-solid fa-folder";
-            if (!name) return;
-            const id = "custom_" + Date.now();
-            if (!vaultData.customTabs) vaultData.customTabs = [];
-            vaultData.customTabs.push({ id, name, icon });
-            closeModal("tab-modal");
-            await persistVault();
-            renderNavigationTabs();
-            renderVaultSettings();
-            switchTab(id);
-        }
-
-        async function deleteCustomTab(id) {
-            vaultData.customTabs = vaultData.customTabs.filter(t => t.id !== id);
-            delete vaultData.customTabContent[id];
-            await persistVault();
-            renderNavigationTabs();
-            renderVaultSettings();
-            switchTab('overview');
-        }
-
-        async function saveCustomContent(id) {
-            const val = document.getElementById(`custom-text-${id}`).value;
-            vaultData.customTabContent[id] = val;
-            await persistVault();
         }
 
         function populateDropdowns() {
