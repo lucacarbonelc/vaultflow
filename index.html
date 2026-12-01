@@ -160,8 +160,8 @@
             <section id="tab-cashflow" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow, Expenses & Transfers</h2>
-                        <p class="text-xs text-slate-400">Log income, expenses, or recurring transfers between accounts.</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow, Expenses & VAT Deductions</h2>
+                        <p class="text-xs text-slate-400">Log income, expenses (with custom VAT % tax recovery), and transfers.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -198,8 +198,8 @@
             <section id="tab-plans" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Future Purchases & Sinking Funds (with 21% VAT Recovery)</h2>
-                        <p class="text-xs text-slate-400">Track equipment costs, see net price after reclaiming Belgian business VAT, and log notes.</p>
+                        <h2 class="font-bold text-base text-white">Future Purchases & Sinking Funds (with VAT Recovery)</h2>
+                        <p class="text-xs text-slate-400">Track equipment costs, net pricing after VAT reclamation, and notes.</p>
                     </div>
                     <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Plan
@@ -342,7 +342,7 @@
         </div>
     </div>
 
-    <!-- Cashflow / Transfer Modal -->
+    <!-- Cashflow / Transfer Modal (Updated with Expense VAT Deductibility & Custom %) -->
     <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Cash Flow or Transfer</h3>
@@ -350,12 +350,12 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer, Rent" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Software, Timber, Rent" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Flow Type</label>
-                        <select id="cf-type" onchange="toggleTransferFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <select id="cf-type" onchange="toggleCashflowTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="expense">Expense (-)</option>
                             <option value="income">Income (+)</option>
                             <option value="transfer">Transfer (Checking → Savings/Brokerage)</option>
@@ -363,7 +363,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="300.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="cf-amount" placeholder="100.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
@@ -375,6 +375,21 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account</label>
                         <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                </div>
+
+                <!-- Expense VAT Deduction Options (Visible only for expenses) -->
+                <div id="expense-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-white">VAT Deductible (Business Expense)</div>
+                            <div class="text-[11px] text-slate-400">Reclaim VAT on periodic tax returns</div>
+                        </div>
+                        <input type="checkbox" id="cf-vat-enabled" onchange="toggleVatRateInput()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                    </div>
+                    <div id="vat-rate-wrapper" class="hidden pt-1">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">VAT Rate (%)</label>
+                        <input type="number" step="0.1" id="cf-vat-rate" value="21" placeholder="21" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
@@ -407,7 +422,7 @@
         </div>
     </div>
 
-    <!-- Plan Modal (Updated with VAT Recovery Option) -->
+    <!-- Plan Modal -->
     <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
             <h3 id="plan-modal-title" class="font-bold text-base text-white">Add Future Plan</h3>
@@ -419,7 +434,7 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Gross Price (incl. 21% VAT) (€)</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Gross Price (incl. VAT) (€)</label>
                         <input type="number" step="0.01" id="pl-target" placeholder="2420.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
@@ -428,7 +443,6 @@
                     </div>
                 </div>
 
-                <!-- VAT Recovery Checkbox -->
                 <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
                     <div>
                         <div class="text-xs font-medium text-white">Recover 21% VAT as Business Expense</div>
@@ -495,7 +509,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v8";
+        const STORAGE_KEY = "vaultflow_encrypted_v9";
         let vaultKey = null;
         let vaultData = {
             accounts: [
@@ -505,7 +519,7 @@
             ],
             cashflows: [
                 { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly" },
-                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" },
+                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly", vatEnabled: false, vatRate: 0 },
                 { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
             plans: [
@@ -575,6 +589,10 @@
                     if (!vaultData.customTabs) vaultData.customTabs = [];
                     if (!vaultData.customTabContent) vaultData.customTabContent = {};
                     vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
+                    vaultData.cashflows.forEach(cf => {
+                        if (cf.vatEnabled === undefined) cf.vatEnabled = false;
+                        if (cf.vatRate === undefined) cf.vatRate = 21;
+                    });
                     vaultData.plans.forEach(p => { 
                         if (!p.comments) p.comments = []; 
                         if (p.reclaimVat === undefined) p.reclaimVat = true;
@@ -719,12 +737,21 @@
             const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
             const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
 
-            // Calculate total reclaimable 21% VAT across all future plans marked for VAT recovery
+            // Calculate total reclaimable VAT from future plans + deductible single/recurring expenses
             let totalReclaimableVat = 0;
             vaultData.plans.forEach(pl => {
                 if (pl.reclaimVat) {
-                    // Gross price / 1.21 * 0.21 is the VAT component
                     totalReclaimableVat += pl.target - (pl.target / 1.21);
+                }
+            });
+
+            vaultData.cashflows.forEach(cf => {
+                if (cf.type === 'expense' && cf.vatEnabled) {
+                    let m = getMonthlyMultiplier(cf.freq);
+                    let rate = (cf.vatRate || 21) / 100;
+                    let annualAmount = cf.amount * (m === 0 ? 1 : (m * 12)); // annualize or take full amount if one-time
+                    let vatPart = annualAmount - (annualAmount / (1 + rate));
+                    totalReclaimableVat += vatPart;
                 }
             });
 
@@ -758,11 +785,11 @@
 
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                     <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Reclaimable VAT (21%)</span>
+                        <span>Total Reclaimable VAT</span>
                         <i class="fa-solid fa-receipt text-sky-400"></i>
                     </div>
                     <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(totalReclaimableVat)}</div>
-                    <div class="text-xs text-slate-500">Recoverable on future equipment</div>
+                    <div class="text-xs text-slate-500">Across expenses & equipment plans</div>
                 </div>
             `;
 
@@ -927,15 +954,33 @@
             refreshAllViews();
         }
 
-        function toggleTransferFields() {
+        function toggleCashflowTypeFields() {
             const type = document.getElementById("cf-type").value;
+            const vatFields = document.getElementById("expense-vat-fields");
+            const standardFields = document.getElementById("standard-flow-fields");
+            const transferFields = document.getElementById("transfer-flow-fields");
+
             if (type === "transfer") {
-                document.getElementById("standard-flow-fields").classList.add("hidden");
-                document.getElementById("transfer-flow-fields").classList.remove("hidden");
+                standardFields.classList.add("hidden");
+                vatFields.classList.add("hidden");
+                transferFields.classList.remove("hidden");
+            } else if (type === "expense") {
+                standardFields.classList.remove("hidden");
+                vatFields.classList.remove("hidden");
+                transferFields.classList.add("hidden");
             } else {
-                document.getElementById("standard-flow-fields").classList.remove("hidden");
-                document.getElementById("transfer-flow-fields").classList.add("hidden");
+                // income
+                standardFields.classList.remove("hidden");
+                vatFields.classList.add("hidden");
+                transferFields.classList.add("hidden");
             }
+        }
+
+        function toggleVatRateInput() {
+            const enabled = document.getElementById("cf-vat-enabled").checked;
+            const wrapper = document.getElementById("vat-rate-wrapper");
+            if (enabled) wrapper.classList.remove("hidden");
+            else wrapper.classList.add("hidden");
         }
 
         function renderCashflow() {
@@ -960,7 +1005,8 @@
                 } else {
                     const acc = vaultData.accounts.find(a => a.id === cf.account);
                     accountFlowLabel = acc ? acc.name : 'Unassigned';
-                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
+                    let vatBadge = (cf.type === 'expense' && cf.vatEnabled) ? ` <span class="text-[10px] text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20 ml-1">VAT ${cf.vatRate}%</span>` : '';
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>${vatBadge}`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
                 }
@@ -994,6 +1040,8 @@
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
                 document.getElementById("cf-freq").value = cf.freq;
+                document.getElementById("cf-vat-enabled").checked = !!cf.vatEnabled;
+                document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
                 if (cf.type === "transfer") {
                     document.getElementById("cf-from-account").value = cf.fromAccount;
                     document.getElementById("cf-to-account").value = cf.toAccount;
@@ -1004,15 +1052,16 @@
             } else {
                 document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow or Transfer";
                 document.getElementById("cf-title").value = "";
-                document.getElementById("cf-type").value = "transfer";
+                document.getElementById("cf-type").value = "expense";
                 document.getElementById("cf-amount").value = "";
                 document.getElementById("cf-freq").value = "monthly";
+                document.getElementById("cf-vat-enabled").checked = false;
+                document.getElementById("cf-vat-rate").value = "21";
                 const firstChecking = vaultData.accounts.find(a => a.type === 'Checking');
-                const firstSavings = vaultData.accounts.find(a => a.type === 'Savings' || a.type === 'Brokerage');
-                if (firstChecking) document.getElementById("cf-from-account").value = firstChecking.id;
-                if (firstSavings) document.getElementById("cf-to-account").value = firstSavings.id;
+                if (firstChecking) document.getElementById("cf-account").value = firstChecking.id;
             }
-            toggleTransferFields();
+            toggleCashflowTypeFields();
+            toggleVatRateInput();
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
@@ -1022,9 +1071,11 @@
             const type = document.getElementById("cf-type").value;
             const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
             const freq = document.getElementById("cf-freq").value;
+            const vatEnabled = document.getElementById("cf-vat-enabled").checked;
+            const vatRate = parseFloat(document.getElementById("cf-vat-rate").value) || 21;
             if (!title) return;
 
-            let entryObj = { id: id || ("cf_" + Date.now()), title, type, amount, freq };
+            let entryObj = { id: id || ("cf_" + Date.now()), title, type, amount, freq, vatEnabled, vatRate };
             if (type === "transfer") {
                 entryObj.fromAccount = document.getElementById("cf-from-account").value;
                 entryObj.toAccount = document.getElementById("cf-to-account").value;
@@ -1208,6 +1259,7 @@
 
         function openCategoryModal() {
             document.getElementById("cat-name").value = "";
+            document.getElementById("category-modal").classList.add("hidden"); // reset
             document.getElementById("category-modal").classList.remove("hidden");
         }
 
