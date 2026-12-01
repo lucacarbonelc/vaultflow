@@ -2,2282 +2,716 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="VaultFlow">
-    <meta name="theme-color" content="#090d16">
-    <title>VaultFlow — AES-256 Encrypted Finance Vault</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        vault: {
-                            950: '#090d16',
-                            900: '#0f1624',
-                            850: '#151e30',
-                            800: '#1c263b',
-                        },
-                        brand: {
-                            400: '#818cf8',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultFlow - Secure Personal Finance & Wealth Planner</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            overscroll-behavior-y: none;
-            padding-top: env(safe-area-inset-top);
-            padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
-        }
-        .pb-safe {
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        input[type=range] {
-            -webkit-appearance: none;
-            background: transparent;
-        }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            height: 20px;
-            width: 20px;
-            border-radius: 50%;
-            background: #6366f1;
-            cursor: pointer;
-            margin-top: -7px;
-            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.5);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%;
-            height: 6px;
-            cursor: pointer;
-            background: #334155;
-            border-radius: 999px;
-        }
-        .tab-view {
-            animation: fadeIn 0.18s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
-        .animate-shake {
-            animation: shake 0.35s ease-in-out;
-        }
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
     </style>
 </head>
-<body class="bg-slate-100 text-slate-900 dark:bg-vault-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-brand-500 selection:text-white">
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
-    <!-- ===================================================================== -->
-    <!-- LOCK SCREEN OVERLAY (SHOWN WHENEVER VAULT IS LOCKED OR UNINITIALIZED) -->
-    <!-- ===================================================================== -->
-    <div id="lock-screen" class="fixed inset-0 z-50 bg-slate-100 dark:bg-vault-950 flex flex-col items-center justify-center p-4 overflow-y-auto">
-        <div class="w-full max-w-md bg-white dark:bg-vault-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
-            
-            <!-- Vault Shield Branding -->
+    <!-- AUTHENTICATION / LOCKSCREEN OVERLAY -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
             <div class="text-center space-y-2">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-600 to-emerald-500 text-white mx-auto flex items-center justify-center shadow-lg shadow-brand-500/25">
-                    <i data-lucide="shield-lock" class="w-7 h-7"></i>
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 text-2xl mb-2">
+                    <i class="fa-solid fa-vault"></i>
                 </div>
-                <h1 class="text-xl font-extrabold tracking-tight">VaultFlow</h1>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-semibold">
-                    <i data-lucide="lock" class="w-3 h-3"></i>
-                    <span>AES-256-GCM • Zero-Knowledge Local Vault</span>
-                </div>
+                <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
+                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase to unlock your local encrypted financial vault.</p>
             </div>
 
-            <!-- FIRST-TIME SETUP VIEW -->
-            <div id="lock-setup-view" class="hidden space-y-4">
-                <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-vault-850 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                    <p class="font-bold text-slate-900 dark:text-white">Create Your Master Passphrase</p>
-                    <p class="leading-relaxed text-[11px] text-slate-500 dark:text-slate-400">
-                        Your financial data is encrypted locally on this device using <strong>PBKDF2 (310,000 iterations) + AES-256-GCM</strong>. Never lose this passphrase—there is no cloud password reset.
-                    </p>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
+                    <div class="relative">
+                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase...">
+                        <button onclick="togglePasswordVisibility()" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <div id="password-strength" class="mt-2 text-xs text-slate-500 flex justify-between items-center hidden">
+                        <span>Entropy strength: <strong id="strength-text" class="text-slate-400">Weak</strong></span>
+                        <span id="strength-bars" class="flex gap-1">
+                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
+                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
+                            <span class="w-8 h-1 bg-slate-800 rounded-full"></span>
+                        </span>
+                    </div>
                 </div>
 
-                <form onsubmit="handleCreateVault(event)" class="space-y-3.5">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Master Passphrase (min. 8 characters)</label>
-                        <div class="relative">
-                            <input type="password" id="setup-pass-1" minlength="8" required oninput="evaluatePassphraseStrength(this.value)" placeholder="e.g., correct-horse-battery-staple" class="w-full text-sm px-3.5 py-3 pr-10 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 outline-none">
-                            <button type="button" onclick="togglePassVisibility('setup-pass-1')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                        <!-- Strength Meter -->
-                        <div class="mt-2 space-y-1">
-                            <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                                <div id="strength-bar" class="h-full w-0 bg-rose-500 transition-all duration-300"></div>
-                            </div>
-                            <div class="flex justify-between text-[11px]">
-                                <span id="strength-label" class="text-slate-400">Enter at least 8 characters</span>
-                                <span id="strength-entropy" class="text-slate-400 font-mono">0 bits</span>
-                            </div>
-                        </div>
-                    </div>
+                <div id="auth-error" class="text-xs text-rose-400 text-center hidden">Incorrect passphrase or corrupted vault data.</div>
 
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Confirm Master Passphrase</label>
-                        <input type="password" id="setup-pass-2" minlength="8" required placeholder="Repeat passphrase" class="w-full text-sm px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Auto-Lock Security Policy</label>
-                        <select id="setup-autolock" class="w-full text-xs font-semibold px-3.5 py-3 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                            <option value="immediate">Lock immediately when leaving app/tab (Strictest)</option>
-                            <option value="60000" selected>Lock after 1 minute of inactivity or app switch</option>
-                            <option value="300000">Lock after 5 minutes of inactivity</option>
-                            <option value="900000">Lock after 15 minutes of inactivity</option>
-                        </select>
-                    </div>
-
-                    <div class="flex items-center gap-2 pt-1">
-                        <input type="checkbox" id="setup-include-sample" checked class="rounded text-brand-600 focus:ring-brand-500">
-                        <label for="setup-include-sample" class="text-xs text-slate-500 dark:text-slate-400">Populate with sample € data (can clear anytime)</label>
-                    </div>
-
-                    <p id="setup-error" class="hidden text-xs font-semibold text-rose-500 text-center"></p>
-
-                    <button type="submit" id="btn-create-vault" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
-                        <span>Initialize Encrypted Vault</span>
-                    </button>
-                </form>
-
-                <!-- Restore from Backup Option on Fresh Device -->
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 text-center">
-                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-brand-500 hover:text-brand-400">
-                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                        <span>Restore from existing .vault.json backup</span>
-                        <input type="file" accept=".json" onchange="handleInitialBackupRestore(event)" class="hidden">
-                    </label>
-                </div>
+                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
+                    Unlock Vault
+                </button>
             </div>
 
-            <!-- RETURNING USER UNLOCK VIEW -->
-            <div id="lock-unlock-view" class="hidden space-y-4">
-                <form id="unlock-form" onsubmit="handleUnlockVault(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Master Passphrase</label>
-                        <div class="relative">
-                            <input type="password" id="unlock-pass" required autocomplete="current-password" placeholder="Enter your vault passphrase" class="w-full text-sm px-4 py-3.5 pr-11 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 outline-none">
-                            <button type="button" onclick="togglePassVisibility('unlock-pass')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
-                                <i data-lucide="eye" class="w-4 h-4"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="unlock-error" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold flex items-center gap-2">
-                        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
-                        <span>Authentication failed. Incorrect passphrase or tampered ciphertext.</span>
-                    </div>
-
-                    <button type="submit" id="btn-unlock-vault" class="w-full py-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white text-sm font-bold shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
-                        <i data-lucide="unlock" class="w-4 h-4"></i>
-                        <span>Decrypt & Unlock Vault</span>
-                    </button>
-                </form>
-
-                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
-                    <span>PBKDF2-SHA256 • 310k iter</span>
-                    <button onclick="promptWipeLockedVault()" class="text-rose-400 hover:text-rose-300 font-semibold">Reset / Wipe Vault</button>
-                </div>
+            <div class="text-center pt-2 border-t border-slate-800/60 text-xs text-slate-500 space-y-1">
+                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM Encryption</p>
+                <p>Zero cloud servers. Your data stays strictly on your device.</p>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- UNLOCKED APPLICATION SHELL (HIDDEN UNTIL DECRYPTED IN MEMORY)         -->
-    <!-- ===================================================================== -->
-    <div id="app-shell" class="hidden">
-
-        <!-- Sticky Top App Header -->
-        <header class="sticky top-0 z-30 bg-white/85 dark:bg-vault-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 px-4 py-3">
-            <div class="max-w-xl mx-auto flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-emerald-500 flex items-center justify-center text-white shadow-md shadow-brand-500/20">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <h1 class="text-base font-bold tracking-tight leading-none">VaultFlow</h1>
-                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">AES-256</span>
-                        </div>
-                        <p id="autolock-countdown-label" class="text-[11px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Vault Unlocked</p>
-                    </div>
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
+        
+        <!-- HEADER -->
+        <header class="flex items-center justify-between pb-6 border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
+                    <i class="fa-solid fa-vault text-lg"></i>
                 </div>
-
-                <div class="flex items-center gap-1.5">
-                    <!-- Quick Add Entry Button -->
-                    <button onclick="openTransactionModal()" class="p-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-95 text-white shadow-sm transition flex items-center gap-1 text-xs font-semibold" title="Log Entry">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Log</span>
-                    </button>
-
-                    <!-- Prominent One-Tap Lock Vault Button -->
-                    <button onclick="lockVault('Manual lock')" class="px-3 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-500 dark:text-rose-400 active:scale-95 transition flex items-center gap-1.5 text-xs font-bold" title="Lock Vault & Wipe Memory Key">
-                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                        <span>Lock</span>
-                    </button>
-
-                    <!-- Theme Toggle -->
-                    <button onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-vault-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 active:scale-95 transition" title="Toggle Theme">
-                        <i id="theme-icon" data-lucide="sun" class="w-4 h-4"></i>
-                    </button>
+                <div>
+                    <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
+                        VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Local Multi-Account Wealth & Future Planner</p>
                 </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="lockVault()" title="Lock Vault Now" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-rose-400"></i> <span class="hidden sm:inline">Lock Vault</span>
+                </button>
             </div>
         </header>
 
-        <!-- Main Viewport Container -->
-        <main class="max-w-xl mx-auto px-4 pt-4">
+        <!-- NAVIGATION TABS -->
+        <nav class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
+            <button onclick="switchTab('overview')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap" data-tab="overview">
+                <i class="fa-solid fa-chart-pie"></i> Overview
+            </button>
+            <button onclick="switchTab('accounts')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="accounts">
+                <i class="fa-solid fa-wallet"></i> Accounts
+            </button>
+            <button onclick="switchTab('cashflow')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="cashflow">
+                <i class="fa-solid fa-right-left"></i> Cash Flow & Recurring
+            </button>
+            <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
+                <i class="fa-solid fa-bullseye"></i> Future Plans & Wishlist
+            </button>
+            <button onclick="switchTab('invest')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="invest">
+                <i class="fa-solid fa-chart-line"></i> Investments & Growth
+            </button>
+            <button onclick="switchTab('vault')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="vault">
+                <i class="fa-solid fa-shield-keyhole"></i> Vault Settings
+            </button>
+        </nav>
 
-            <!-- Toast Notification -->
-            <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2">
-                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
-                <span id="toast-message">Encrypted & Saved</span>
-            </div>
+        <!-- MAIN CONTENT SECTIONS -->
+        <main class="flex-1 space-y-6 pt-2">
 
-            <!-- Sample Data Notice Banner -->
-            <div id="sample-banner" class="hidden mb-4 p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500 shrink-0"></i>
-                    <p class="text-xs text-amber-700 dark:text-amber-300 leading-snug">
-                        Sample data loaded inside your encrypted vault.
-                    </p>
-                </div>
-                <button onclick="confirmClearAllData()" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 text-[11px] font-bold hover:bg-amber-400 active:scale-95 transition">
-                    Clear Sample
-                </button>
-            </div>
-
-            <!-- ========================================== -->
-            <!-- VIEW 1: OVERVIEW DASHBOARD                 -->
-            <!-- ========================================== -->
-            <section id="view-dashboard" class="tab-view space-y-4">
-
-                <!-- Net Liquid Cash & Allocation Hero Card -->
-                <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-vault-900 to-indigo-950 text-white p-5 shadow-xl border border-slate-800 relative overflow-hidden">
-                    <div class="absolute -right-10 -top-10 w-40 h-40 rounded-full bg-brand-500/20 blur-2xl pointer-events-none"></div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Net Liquid Cash</span>
-                        <button onclick="openEditCashModal()" class="text-[11px] bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg font-semibold flex items-center gap-1 transition">
-                            <i data-lucide="pencil" class="w-3 h-3"></i> Adjust
-                        </button>
-                    </div>
-                    <div id="dash-total-cash" class="text-3xl font-extrabold tracking-tight mt-1">€0.00</div>
-
-                    <!-- Allocation Breakdown Bar -->
-                    <div class="mt-4 pt-4 border-t border-white/10">
-                        <div class="flex justify-between text-xs mb-1.5">
-                            <span class="text-slate-300">Unallocated Free Cash</span>
-                            <span id="dash-free-cash" class="font-bold text-emerald-400">€0.00</span>
+            <!-- TAB 1: OVERVIEW -->
+            <section id="tab-overview" class="tab-content space-y-6">
+                <!-- Summary Metrics Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                            <span>Total Net Worth</span>
+                            <i class="fa-solid fa-building-columns text-indigo-400"></i>
                         </div>
-                        <div class="w-full h-2.5 bg-white/10 rounded-full overflow-hidden flex">
-                            <div id="bar-allocated" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%"></div>
-                            <div id="bar-free" class="bg-emerald-400 h-full transition-all duration-500" style="width: 100%"></div>
-                        </div>
-                        <div class="flex items-center justify-between text-[11px] text-slate-400 mt-2">
-                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Reserved Goals: <strong id="dash-allocated-goals" class="text-slate-200">€0</strong></span>
-                            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Available</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Monthly Income vs Expenses Summary -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Month Income</span>
-                            <div class="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-500 flex items-center justify-center">
-                                <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
-                            </div>
-                        </div>
-                        <div id="dash-month-income" class="text-lg font-bold text-emerald-500">€0.00</div>
+                        <div id="stat-networth" class="text-2xl font-bold text-white tracking-tight">€0.00</div>
+                        <div class="text-xs text-slate-500">Across all accounts & assets</div>
                     </div>
 
-                    <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                        <div class="flex items-center justify-between mb-1.5">
-                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Month Expenses</span>
-                            <div class="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-500 flex items-center justify-center">
-                                <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
-                            </div>
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                            <span>Liquid Cash</span>
+                            <i class="fa-solid fa-wallet text-emerald-400"></i>
                         </div>
-                        <div id="dash-month-expense" class="text-lg font-bold text-rose-500">€0.00</div>
+                        <div id="stat-liquid" class="text-2xl font-bold text-emerald-400 tracking-tight">€0.00</div>
+                        <div class="text-xs text-slate-500">Checking & savings balances</div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                            <span>Reserved For Goals</span>
+                            <i class="fa-solid fa-bullseye text-amber-400"></i>
+                        </div>
+                        <div id="stat-reserved" class="text-2xl font-bold text-amber-400 tracking-tight">€0.00</div>
+                        <div class="text-xs text-slate-500">Allocated toward wishlist items</div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                        <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                            <span>Monthly Cash Flow</span>
+                            <i class="fa-solid fa-scale-balanced text-sky-400"></i>
+                        </div>
+                        <div id="stat-monthly-net" class="text-2xl font-bold text-sky-400 tracking-tight">€0.00</div>
+                        <div class="text-xs text-slate-500">Prerated monthly income vs expense</div>
                     </div>
                 </div>
 
-                <!-- Invested Value & Future Purchases Quick Cards -->
-                <div class="grid grid-cols-2 gap-3">
-                    <div onclick="switchTab('investments')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-brand-500/60 transition">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Invested</span>
-                            <i data-lucide="trending-up" class="w-4 h-4 text-brand-400"></i>
-                        </div>
-                        <div id="dash-invested-total" class="text-lg font-bold">€0.00</div>
-                        <p id="dash-monthly-invest-plan" class="text-[11px] text-brand-500 dark:text-brand-400 font-medium mt-0.5">+€0/mo planned</p>
-                    </div>
-
-                    <div onclick="switchTab('wishlist')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-amber-500/60 transition">
-                        <div class="flex items-center justify-between mb-1">
-                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Future Plans</span>
-                            <i data-lucide="shopping-bag" class="w-4 h-4 text-amber-400"></i>
-                        </div>
-                        <div id="dash-wishlist-target" class="text-lg font-bold">€0.00</div>
-                        <p id="dash-wishlist-needed" class="text-[11px] text-amber-500 font-medium mt-0.5">Need €0/mo</p>
-                    </div>
-                </div>
-
-                <!-- Top Upcoming Planned Purchases -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-bold flex items-center gap-2">
-                            <i data-lucide="target" class="w-4 h-4 text-amber-400"></i> Top Upcoming Planned Purchases
+                <!-- Charts Row -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-indigo-400"></i> Asset Distribution by Account
                         </h2>
-                        <button onclick="switchTab('wishlist')" class="text-xs font-semibold text-brand-500 dark:text-brand-400">All Plans →</button>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="overviewAccountChart"></canvas>
+                        </div>
                     </div>
-                    <div id="dash-goals-preview" class="space-y-3"></div>
-                </div>
 
-                <!-- Recent Cash Flow Activity -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                    <div class="flex items-center justify-between mb-3">
-                        <h2 class="text-sm font-bold flex items-center gap-2">
-                            <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i> Recent Cash Flow
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income vs Expenses
                         </h2>
-                        <button onclick="switchTab('expenses')" class="text-xs font-semibold text-brand-500 dark:text-brand-400">History →</button>
+                        <div class="h-64 flex items-center justify-center">
+                            <canvas id="overviewCashflowChart"></canvas>
+                        </div>
                     </div>
-                    <div id="dash-recent-tx" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
                 </div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW 2: CASH FLOW (INCOME & EXPENSES)      -->
-            <!-- ========================================== -->
-            <section id="view-expenses" class="tab-view hidden space-y-4">
+            <!-- TAB 2: ACCOUNTS -->
+            <section id="tab-accounts" class="tab-content space-y-6 hidden">
                 <div class="flex items-center justify-between">
                     <div>
-                        <h2 class="text-lg font-bold">Cash Flow</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Encrypted income & expense ledger</p>
+                        <h2 class="font-bold text-base text-white">Investment & Savings Accounts</h2>
+                        <p class="text-xs text-slate-400">Manage multiple distinct bank accounts, brokerages, and savings pockets.</p>
                     </div>
-                    <button onclick="openTransactionModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm active:scale-95 transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Entry
+                    <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i> Add Account
                     </button>
                 </div>
 
-                <!-- Month Filter & Visual Category Breakdown -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                    <div class="flex items-center justify-between">
-                        <input type="month" id="expense-month-filter" onchange="renderExpenses()" class="text-xs font-semibold bg-slate-100 dark:bg-vault-850 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 outline-none">
-                        <div class="text-right">
-                            <span class="text-[11px] text-slate-400 block">Monthly Net</span>
-                            <span id="exp-month-net" class="text-sm font-bold">€0.00</span>
-                        </div>
-                    </div>
-
-                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
-                        <div class="flex justify-between text-xs font-semibold mb-2">
-                            <span>Spending Breakdown</span>
-                            <span id="exp-total-spent" class="text-rose-500">€0.00</span>
-                        </div>
-                        <div id="category-stacked-bar" class="w-full h-3 rounded-full bg-slate-100 dark:bg-vault-850 overflow-hidden flex gap-0.5"></div>
-                        <div id="category-legend" class="flex flex-wrap gap-1.5 mt-2.5"></div>
-                    </div>
+                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated dynamically -->
                 </div>
-
-                <!-- Filter Pills -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-                    <button onclick="setTxFilter('all')" data-filter="all" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white">All</button>
-                    <button onclick="setTxFilter('expense')" data-filter="expense" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Expenses</button>
-                    <button onclick="setTxFilter('income')" data-filter="income" class="tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Income</button>
-                </div>
-
-                <!-- Transactions List -->
-                <div id="transactions-list" class="space-y-2"></div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW 3: FUTURE PLANS & WISHLIST            -->
-            <!-- ========================================== -->
-            <section id="view-wishlist" class="tab-view hidden space-y-4">
-                <div class="flex items-center justify-between">
+            <!-- TAB 3: CASH FLOW & RECURRING -->
+            <section id="tab-cashflow" class="tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-bold">Future Plans & Sinking Funds</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Plan purchases & monthly savings targets</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow & Recurring Expenses</h2>
+                        <p class="text-xs text-slate-400">Track one-time or recurring transactions (weekly, monthly, quarterly, annual).</p>
                     </div>
-                    <button onclick="openWishlistModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold shadow-sm active:scale-95 transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> New Plan
+                    <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Add Transaction / Recurring
                     </button>
                 </div>
 
-                <!-- Summary Banner -->
-                <div class="p-4 rounded-2xl bg-gradient-to-r from-amber-500/15 to-orange-500/10 border border-amber-500/25 flex items-center justify-between">
-                    <div>
-                        <span class="text-xs text-slate-500 dark:text-slate-300 block">Required Monthly Savings</span>
-                        <span id="wish-total-monthly" class="text-xl font-extrabold text-amber-500">€0.00/mo</span>
+                <!-- Transaction filters & List -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-semibold text-sm text-white">Recent Transactions & Recurring Rules</h3>
+                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Prerated Monthly Total: €0.00</div>
                     </div>
-                    <div class="text-right">
-                        <span class="text-xs text-slate-500 dark:text-slate-300 block">Allocated / Target</span>
-                        <span id="wish-total-progress" class="text-sm font-bold">€0 / €0</span>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs">
+                            <thead class="text-slate-500 border-b border-slate-800">
+                                <tr>
+                                    <th class="pb-3 font-medium">Title</th>
+                                    <th class="pb-3 font-medium">Category</th>
+                                    <th class="pb-3 font-medium">Account</th>
+                                    <th class="pb-3 font-medium">Frequency</th>
+                                    <th class="pb-3 font-medium text-right">Amount</th>
+                                    <th class="pb-3 font-medium text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cashflow-table-body" class="divide-y divide-slate-800/60">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
                     </div>
                 </div>
-
-                <!-- Priority Filter -->
-                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-                    <button onclick="setWishFilter('all')" data-wfilter="all" class="wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white">All Plans</button>
-                    <button onclick="setWishFilter('High')" data-wfilter="High" class="wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">High Priority</button>
-                    <button onclick="setWishFilter('Medium')" data-wfilter="Medium" class="wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Medium</button>
-                    <button onclick="setWishFilter('Low')" data-wfilter="Low" class="wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800">Low</button>
-                </div>
-
-                <!-- Plans Cards -->
-                <div id="wishlist-container" class="space-y-3"></div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW 4: INVESTMENTS & GROWTH SIMULATOR     -->
-            <!-- ========================================== -->
-            <section id="view-investments" class="tab-view hidden space-y-4">
-                <div class="flex items-center justify-between">
+            <!-- TAB 4: FUTURE PLANS & WISHLIST -->
+            <section id="tab-plans" class="tab-content space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="text-lg font-bold">Investments & Growth</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Holdings, monthly plans & compound projection</p>
+                        <h2 class="font-bold text-base text-white">Future Purchases, Sinking Funds & Wishlist</h2>
+                        <p class="text-xs text-slate-400">Plan upcoming major purchases, assign target dates, and reserve funds.</p>
                     </div>
-                    <button onclick="openInvestmentModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-semibold shadow-sm active:scale-95 transition flex items-center gap-1.5">
-                        <i data-lucide="plus" class="w-4 h-4"></i> Add Asset
+                    <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                        <i class="fa-solid fa-plus"></i> Add Future Plan
                     </button>
                 </div>
 
-                <!-- Portfolio Summary -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                    <div class="flex items-baseline justify-between">
-                        <div>
-                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Portfolio Value</span>
-                            <span id="inv-total-value" class="text-2xl font-extrabold">€0.00</span>
-                        </div>
-                        <div class="text-right">
-                            <span class="text-xs text-slate-500 dark:text-slate-400 block">Monthly Plan</span>
-                            <span id="inv-total-monthly" class="text-sm font-bold text-brand-400">+€0/mo</span>
-                        </div>
-                    </div>
-                    <div class="space-y-1">
-                        <div class="flex justify-between text-[11px] text-slate-400">
-                            <span>Portfolio Mix</span>
-                            <span id="inv-target-goal-sum">Target Goals: €0</span>
-                        </div>
-                        <div id="inv-allocation-bar" class="w-full h-3 rounded-full bg-slate-100 dark:bg-vault-850 overflow-hidden flex gap-0.5"></div>
+                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- TAB 5: INVESTMENTS & GROWTH -->
+            <section id="tab-invest" class="tab-content space-y-6 hidden">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="font-bold text-base text-white">Investment Portfolio & Compound Growth Simulator</h2>
+                        <p class="text-xs text-slate-400">Simulate long-term compound wealth growth based on your monthly contributions and return rate.</p>
                     </div>
                 </div>
 
-                <!-- Holdings List -->
-                <div id="investments-list" class="space-y-2.5"></div>
-
-                <!-- Compound Growth Simulator with Crisp SVG Chart -->
-                <div class="p-5 rounded-3xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-xl bg-brand-500/15 text-brand-400 flex items-center justify-center">
-                                <i data-lucide="line-chart" class="w-4 h-4"></i>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Simulator Controls -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-1">
+                        <h3 class="font-semibold text-sm text-white">Simulation Parameters</h3>
+                        
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Initial Portfolio Principal (€)</label>
+                                <input type="number" id="sim-principal" value="10000" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             </div>
                             <div>
-                                <h3 class="text-sm font-bold">Compound Growth Simulator</h3>
-                                <p class="text-[11px] text-slate-400">Projected wealth trajectory</p>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Monthly Contribution (€)</label>
+                                <input type="number" id="sim-monthly" value="500" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Expected Annual Return (%)</label>
+                                <input type="number" step="0.1" id="sim-rate" value="7.0" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Time Horizon (Years)</label>
+                                <input type="number" id="sim-years" value="15" oninput="runSimulator()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             </div>
                         </div>
-                        <button onclick="syncCalculatorWithPortfolio()" class="text-[11px] font-semibold text-brand-400 bg-brand-500/15 hover:bg-brand-500/25 px-2.5 py-1 rounded-lg transition">
-                            Sync Portfolio
-                        </button>
-                    </div>
 
-                    <!-- Projected Numbers -->
-                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-vault-850 border border-slate-200/60 dark:border-slate-800 text-center">
-                        <span class="text-xs text-slate-400">Projected Value in <strong id="calc-years-display" class="text-slate-200">15</strong> Years</span>
-                        <div id="calc-future-value" class="text-2xl sm:text-3xl font-extrabold text-brand-400 mt-0.5">€0</div>
-                        <div class="flex justify-center gap-4 mt-1.5 text-[11px]">
-                            <span class="text-slate-400">Principal: <strong id="calc-total-contributed" class="text-slate-200">€0</strong></span>
-                            <span class="text-emerald-400">Growth: <strong id="calc-total-gains">+€0</strong></span>
-                        </div>
-                    </div>
-
-                    <!-- Responsive SVG Area Chart -->
-                    <div class="w-full h-36 bg-slate-50 dark:bg-vault-850/60 rounded-2xl p-2 border border-slate-200/50 dark:border-slate-800/80 relative">
-                        <svg id="growth-svg-chart" viewBox="0 0 320 110" class="w-full h-full overflow-visible" preserveAspectRatio="none"></svg>
-                        <div class="flex justify-between text-[10px] text-slate-400 px-1 mt-0.5">
-                            <span>Today</span>
-                            <span class="flex items-center gap-2">
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-brand-500"></span> Total</span>
-                                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Principal</span>
-                            </span>
-                            <span id="chart-end-year">Yr 15</span>
+                        <div class="pt-4 border-t border-slate-800 space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">Total Contributed:</span>
+                                <span id="sim-total-contributions" class="font-semibold text-white">€0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-400">Estimated Interest:</span>
+                                <span id="sim-total-interest" class="font-semibold text-emerald-400">€0.00</span>
+                            </div>
+                            <div class="flex justify-between text-xs pt-2 border-t border-slate-800/60 font-bold text-sm">
+                                <span class="text-white">Future Value:</span>
+                                <span id="sim-final-value" class="text-indigo-400">€0.00</span>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Interactive Sliders -->
-                    <div class="space-y-3.5 text-xs pt-1">
-                        <div>
-                            <div class="flex justify-between font-medium mb-1">
-                                <span>Starting Balance</span>
-                                <span id="val-initial" class="font-bold">€10,000</span>
-                            </div>
-                            <input type="range" id="slider-initial" min="0" max="150000" step="500" value="10000" oninput="updateCompoundCalc()" class="w-full">
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between font-medium mb-1">
-                                <span>Monthly Contribution</span>
-                                <span id="val-monthly" class="font-bold">€400/mo</span>
-                            </div>
-                            <input type="range" id="slider-monthly" min="0" max="5000" step="50" value="400" oninput="updateCompoundCalc()" class="w-full">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <div class="flex justify-between font-medium mb-1">
-                                    <span>Annual Return</span>
-                                    <span id="val-rate" class="font-bold">7.5%</span>
-                                </div>
-                                <input type="range" id="slider-rate" min="1" max="15" step="0.5" value="7.5" oninput="updateCompoundCalc()" class="w-full">
-                            </div>
-                            <div>
-                                <div class="flex justify-between font-medium mb-1">
-                                    <span>Years</span>
-                                    <span id="val-years" class="font-bold">15 yrs</span>
-                                </div>
-                                <input type="range" id="slider-years" min="1" max="40" step="1" value="15" oninput="updateCompoundCalc()" class="w-full">
-                            </div>
+                    <!-- Simulator Chart -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4 lg:col-span-2">
+                        <h3 class="font-semibold text-sm text-white">Compound Growth Trajectory</h3>
+                        <div class="h-72 flex items-center justify-center">
+                            <canvas id="simulatorChart"></canvas>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- ========================================== -->
-            <!-- VIEW 5: SECURITY & VAULT SETTINGS          -->
-            <!-- ========================================== -->
-            <section id="view-security" class="tab-view hidden space-y-4">
-                <div>
-                    <h2 class="text-lg font-bold">Security & Vault Backup</h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400">Client-side cryptography & encrypted backups</p>
-                </div>
+            <!-- TAB 6: VAULT SETTINGS & BACKUP -->
+            <section id="tab-vault" class="tab-content space-y-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Backup & Restore -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h2 class="font-bold text-base text-white flex items-center gap-2">
+                            <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
+                        </h2>
+                        <p class="text-xs text-slate-400">Export your AES-256 encrypted vault file (`.vault.json`) to safely store in iCloud Drive, Google Drive, or transfer between devices.</p>
+                        
+                        <div class="pt-2 flex flex-col gap-3">
+                            <button onclick="exportVaultFile()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                                <i class="fa-solid fa-download"></i> Export Encrypted Vault (.vault.json)
+                            </button>
+                            
+                            <label class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
+                                <i class="fa-solid fa-upload"></i> Import & Restore Vault File
+                                <input type="file" id="import-file-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
 
-                <!-- Cryptographic Status Card -->
-                <div class="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-2.5">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                            <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    <!-- Category Manager -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-tags text-indigo-400"></i> Category Manager
+                            </h2>
+                            <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Add
+                            </button>
                         </div>
-                        <div>
-                            <h3 class="text-sm font-bold text-emerald-600 dark:text-emerald-400">End-to-End Local Encryption Active</h3>
-                            <p class="text-[11px] text-slate-600 dark:text-slate-300">Zero plaintext data is ever written to disk or transmitted.</p>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-500/15 text-[11px]">
-                        <div class="bg-white/60 dark:bg-vault-900/70 p-2 rounded-xl">
-                            <span class="text-slate-400 block">Cipher Suite</span>
-                            <strong class="font-mono text-slate-800 dark:text-slate-200">AES-256-GCM</strong>
-                        </div>
-                        <div class="bg-white/60 dark:bg-vault-900/70 p-2 rounded-xl">
-                            <span class="text-slate-400 block">Key Derivation</span>
-                            <strong class="font-mono text-slate-800 dark:text-slate-200">PBKDF2 (310k)</strong>
-                        </div>
-                    </div>
-                </div>
+                        <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
 
-                <!-- Auto-Lock Timer Setting -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h3 class="text-sm font-bold">Auto-Lock Security Timer</h3>
-                            <p class="text-[11px] text-slate-400">Wipes volatile CryptoKey when idle or hidden</p>
+                        <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
                         </div>
-                        <i data-lucide="timer" class="w-4 h-4 text-brand-400"></i>
-                    </div>
-                    <select id="settings-autolock" onchange="updateAutoLockSetting(this.value)" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                        <option value="immediate">Immediately on tab/app switch</option>
-                        <option value="60000">1 minute inactivity or app switch</option>
-                        <option value="300000">5 minutes inactivity</option>
-                        <option value="900000">15 minutes inactivity</option>
-                    </select>
-                </div>
-
-                <!-- Change Master Passphrase -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                    <div>
-                        <h3 class="text-sm font-bold">Change Master Passphrase</h3>
-                        <p class="text-[11px] text-slate-400">Generates a fresh cryptographic salt & IV and re-encrypts your vault</p>
-                    </div>
-                    <form onsubmit="handleChangePassphrase(event)" class="space-y-2.5">
-                        <input type="password" id="new-pass-1" minlength="8" required placeholder="New master passphrase (min. 8 chars)" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                        <input type="password" id="new-pass-2" minlength="8" required placeholder="Confirm new passphrase" class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                        <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold transition">
-                            Re-Encrypt Vault with New Passphrase
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Encrypted Backup & Restore (.vault.json) -->
-                <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                    <div>
-                        <h3 class="text-sm font-bold">Encrypted Vault Backup (.vault.json)</h3>
-                        <p class="text-[11px] text-slate-400">Exports ciphertext, salt & IV only—safe to store in iCloud or Google Drive</p>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <button onclick="exportEncryptedVault()" class="py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-vault-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="download" class="w-4 h-4 text-emerald-400"></i> Export Encrypted
-                        </button>
-                        <label class="cursor-pointer py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-vault-850 hover:bg-slate-200 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-                            <i data-lucide="upload" class="w-4 h-4 text-brand-400"></i> Import Backup
-                            <input type="file" accept=".json" onchange="promptImportEncryptedVault(event)" class="hidden">
-                        </label>
                     </div>
                 </div>
 
-                <!-- Danger Zone: Wipe All Data -->
-                <div class="p-4 rounded-2xl bg-rose-500/5 border border-rose-500/20 space-y-2.5">
-                    <h3 class="text-sm font-bold text-rose-500">Danger Zone</h3>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button onclick="confirmClearAllData()" class="py-2.5 px-3 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-bold transition">
-                            Zero Balances
-                        </button>
-                        <button onclick="promptDestroyEntireVault()" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">
-                            Destroy Vault
+                <!-- Passphrase Change -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <h2 class="font-bold text-base text-white flex items-center gap-2">
+                        <i class="fa-solid fa-key text-indigo-400"></i> Change Master Passphrase
+                    </h2>
+                    <p class="text-xs text-slate-400">Re-encrypt your local vault data with a new master passphrase.</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <input type="password" id="new-passphrase" placeholder="New Master Passphrase" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <button onclick="changePassphrase()" class="bg-slate-800 hover:bg-slate-700 text-white font-medium py-3 rounded-xl text-xs transition border border-slate-700">
+                            Update Passphrase
                         </button>
                     </div>
                 </div>
             </section>
 
         </main>
-
-        <!-- ========================================== -->
-        <!-- BOTTOM MOBILE NAVIGATION BAR               -->
-        <!-- ========================================== -->
-        <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/90 dark:bg-vault-900/95 backdrop-blur-lg border-t border-slate-200/80 dark:border-slate-800/80 px-1 pb-safe">
-            <div class="max-w-xl mx-auto grid grid-cols-5 gap-0.5 py-1.5">
-                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-brand-500 dark:text-brand-400 font-semibold transition">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[10px]">Overview</span>
-                </button>
-                <button onclick="switchTab('expenses')" data-tab="expenses" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition">
-                    <i data-lucide="arrow-left-right" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[10px]">Cash Flow</span>
-                </button>
-                <button onclick="switchTab('wishlist')" data-tab="wishlist" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition">
-                    <i data-lucide="shopping-bag" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[10px]">Plans</span>
-                </button>
-                <button onclick="switchTab('investments')" data-tab="investments" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition">
-                    <i data-lucide="trending-up" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[10px]">Invest</span>
-                </button>
-                <button onclick="switchTab('security')" data-tab="security" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-500 dark:text-slate-400 font-medium transition">
-                    <i data-lucide="shield" class="w-5 h-5 mb-0.5"></i>
-                    <span class="text-[10px]">Vault</span>
-                </button>
-            </div>
-        </nav>
-
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- MODALS & DRAWERS                                                      -->
-    <!-- ===================================================================== -->
+    <!-- MODALS -->
 
-    <!-- 1. Add/Edit Transaction Modal -->
-    <div id="modal-transaction" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="tx-modal-title" class="text-base font-bold">Log Cash Flow Entry</h3>
-                <button onclick="closeModal('modal-transaction')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
+    <!-- Account Modal -->
+    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+            <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
+            <input type="hidden" id="account-edit-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
+                    <input type="text" id="acc-name" placeholder="e.g. KBC Checking, Degiro ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
+                    <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <option value="Checking">Checking / Current</option>
+                        <option value="Savings">Savings / Emergency</option>
+                        <option value="Brokerage">Brokerage / Investments</option>
+                        <option value="Pension">Pension / Retirement</option>
+                        <option value="Crypto">Crypto Wallet</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Balance (€)</label>
+                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
             </div>
-            <form id="form-transaction" onsubmit="saveTransaction(event)" class="space-y-3.5">
-                <input type="hidden" id="tx-id">
-                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-vault-850">
-                    <button type="button" id="btn-type-expense" onclick="setTxType('expense')" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-vault-900 text-rose-500 shadow-xs transition">Expense (-)</button>
-                    <button type="button" id="btn-type-income" onclick="setTxType('income')" class="py-2 rounded-lg text-xs font-bold text-slate-400 transition">Income (+)</button>
-                </div>
-                <input type="hidden" id="tx-type" value="expense">
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                    <input type="number" id="tx-amount" step="0.01" min="0.01" required placeholder="0.00" class="w-full text-xl font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 focus:ring-2 focus:ring-brand-500 outline-none">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
-                        <select id="tx-category" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                            <option value="Housing">Housing</option>
-                            <option value="Groceries" selected>Groceries</option>
-                            <option value="Dining">Dining</option>
-                            <option value="Transport">Transport</option>
-                            <option value="Utilities">Utilities</option>
-                            <option value="Health">Health</option>
-                            <option value="Family">Family</option>
-                            <option value="Shopping">Shopping</option>
-                            <option value="Hobby/Tools">Hobby/Tools</option>
-                            <option value="Other">Other</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Date</label>
-                        <input type="date" id="tx-date" required class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Note</label>
-                    <input type="text" id="tx-note" required placeholder="e.g., Colruyt groceries, Monthly salary..." class="w-full text-xs px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                </div>
-
-                <div id="tx-adjust-cash-wrap" class="flex items-center gap-2 pt-1">
-                    <input type="checkbox" id="tx-update-cash" checked class="rounded text-brand-600 focus:ring-brand-500">
-                    <label for="tx-update-cash" class="text-xs text-slate-400">Adjust Net Liquid Cash automatically</label>
-                </div>
-
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-md transition">
-                    Encrypt & Save Entry
-                </button>
-            </form>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('account-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveAccount()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Account</button>
+            </div>
         </div>
     </div>
 
-    <!-- 2. Add/Edit Future Purchase Plan Modal -->
-    <div id="modal-wishlist" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="wish-modal-title" class="text-base font-bold">Plan Future Purchase</h3>
-                <button onclick="closeModal('modal-wishlist')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form id="form-wishlist" onsubmit="saveWishlistItem(event)" class="space-y-3.5">
-                <input type="hidden" id="wish-id">
+    <!-- Cashflow Modal -->
+    <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+            <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Transaction / Recurring Rule</h3>
+            <input type="hidden" id="cashflow-edit-id">
+            <div class="space-y-3">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Plan / Item Name</label>
-                    <input type="text" id="wish-name" required placeholder="e.g., Emergency Buffer, Summer Holiday, Studio Gear" class="w-full text-xs font-semibold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
+                    <input type="text" id="cf-title" placeholder="e.g. Salary, Rent, Netflix, Woodworking Sales" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Type</label>
+                        <select id="cf-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="income">Income (+)</option>
+                            <option value="expense">Expense (-)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
+                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
+                        <select id="cf-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Account</label>
+                        <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <!-- Populated dynamically -->
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Frequency</label>
+                    <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <option value="one-time">One-Time</option>
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly">Monthly</option>
+                        <option value="quarterly">Quarterly</option>
+                        <option value="annual">Annual</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('cashflow-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveCashflow()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Plan Modal -->
+    <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+            <h3 id="plan-modal-title" class="font-bold text-base text-white">Add Future Plan / Wishlist</h3>
+            <input type="hidden" id="plan-edit-id">
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Plan Title</label>
+                    <input type="text" id="pl-title" placeholder="e.g. New Table Saw, Family Vacation, Emergency Reserve" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Target Amount (€)</label>
-                        <input type="number" id="wish-target" step="0.01" min="1" required placeholder="1500" class="w-full text-xs font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
+                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Already Allocated (€)</label>
-                        <input type="number" id="wish-saved" step="0.01" min="0" value="0" required class="w-full text-xs font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Already Saved (€)</label>
+                        <input type="number" step="0.01" id="pl-saved" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Target Date</label>
-                        <input type="date" id="wish-date" required class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
+                        <input type="date" id="pl-date" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Priority</label>
-                        <select id="wish-priority" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                            <option value="High">High Priority</option>
-                            <option value="Medium" selected>Medium Priority</option>
-                            <option value="Low">Low Priority</option>
+                        <select id="pl-priority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="High">High</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="Low">Low</option>
                         </select>
                     </div>
                 </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-md transition">
-                    Encrypt & Save Plan
-                </button>
-            </form>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('plan-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="savePlan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Plan</button>
+            </div>
         </div>
     </div>
 
-    <!-- 3. Quick Allocate Funds Modal -->
-    <div id="modal-allocate" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">Allocate Cash to Goal</h3>
-                <button onclick="closeModal('modal-allocate')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p id="alloc-goal-name" class="text-xs text-slate-400">Reserve cash toward goal</p>
-            <form onsubmit="submitAllocation(event)" class="space-y-3">
-                <input type="hidden" id="alloc-goal-id">
-                <input type="number" id="alloc-amount" step="0.01" min="1" required placeholder="Amount (€)" class="w-full text-lg font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                <div class="flex gap-2">
-                    <button type="button" onclick="document.getElementById('alloc-amount').value=50" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-vault-850 text-xs font-semibold">+€50</button>
-                    <button type="button" onclick="document.getElementById('alloc-amount').value=100" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-vault-850 text-xs font-semibold">+€100</button>
-                    <button type="button" onclick="document.getElementById('alloc-amount').value=250" class="flex-1 py-1.5 rounded-lg bg-slate-100 dark:bg-vault-850 text-xs font-semibold">+€250</button>
-                </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
-                    Confirm Allocation
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 4. Add/Edit Investment Modal -->
-    <div id="modal-investment" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="inv-modal-title" class="text-base font-bold">Add Investment Holding / Plan</h3>
-                <button onclick="closeModal('modal-investment')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <form id="form-investment" onsubmit="saveInvestment(event)" class="space-y-3.5">
-                <input type="hidden" id="inv-id">
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="col-span-2">
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Asset / ETF Name</label>
-                        <input type="text" id="inv-name" required placeholder="e.g., IWDA MSCI World ETF" class="w-full text-xs font-semibold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Type</label>
-                        <select id="inv-type" class="w-full text-xs font-semibold px-2.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                            <option value="ETF">ETF</option>
-                            <option value="Index Fund">Index Fund</option>
-                            <option value="Stocks">Stocks</option>
-                            <option value="Bonds">Bonds</option>
-                            <option value="Crypto">Crypto</option>
-                        </select>
-                    </div>
-                </div>
-                <div class="grid grid-cols-3 gap-2.5">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Current (€)</label>
-                        <input type="number" id="inv-value" step="0.01" min="0" required placeholder="5000" class="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Monthly (€)</label>
-                        <input type="number" id="inv-monthly" step="0.01" min="0" required placeholder="300" class="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Target Goal (€)</label>
-                        <input type="number" id="inv-target-goal" step="1" min="0" required placeholder="25000" class="w-full text-xs font-bold px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                    </div>
-                </div>
-                <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold shadow-md transition">
-                    Encrypt & Save Asset
-                </button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 5. Edit Net Liquid Cash Modal -->
-    <div id="modal-cash" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">Adjust Net Liquid Cash (€)</h3>
-                <button onclick="closeModal('modal-cash')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-400">Enter your current combined bank & liquid cash balance.</p>
-            <form onsubmit="saveCashBalance(event)" class="space-y-3">
-                <input type="number" id="input-cash-balance" step="0.01" required class="w-full text-xl font-bold px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Encrypt & Update</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 6. Decrypt Backup File Passphrase Modal -->
-    <div id="modal-import-pass" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold">Decrypt Backup File</h3>
-                <button onclick="closeModal('modal-import-pass')" class="p-1.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-slate-400">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
-            <p class="text-xs text-slate-400">Enter the master passphrase used when this <code class="text-brand-400">.vault.json</code> backup was encrypted.</p>
-            <form onsubmit="executeEncryptedImport(event)" class="space-y-3">
-                <input type="password" id="import-backup-pass" required placeholder="Backup passphrase" class="w-full text-sm px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-vault-850 border border-slate-200 dark:border-slate-700 outline-none">
-                <p id="import-error" class="hidden text-xs font-semibold text-rose-500">Incorrect passphrase for this backup file.</p>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 text-white text-xs font-bold">Verify & Restore Vault</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 7. Custom Double-Confirmation Modal -->
-    <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-vault-900 w-full max-w-xs rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-4 text-center">
-            <div class="w-11 h-11 rounded-full bg-rose-500/15 text-rose-500 mx-auto flex items-center justify-center">
-                <i data-lucide="alert-triangle" class="w-5 h-5"></i>
-            </div>
+    <!-- Category Modal -->
+    <div id="category-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
+            <h3 class="font-bold text-base text-white">Add Category</h3>
             <div>
-                <h4 id="confirm-title" class="text-sm font-bold">Confirm Action</h4>
-                <p id="confirm-desc" class="text-xs text-slate-400 mt-1">Are you sure?</p>
+                <label class="block text-xs font-medium text-slate-400 mb-1">Category Name</label>
+                <input type="text" id="cat-name" placeholder="e.g. Woodworking, Software" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
             </div>
-            <div class="grid grid-cols-2 gap-2">
-                <button onclick="closeModal('modal-confirm')" class="py-2.5 rounded-xl bg-slate-100 dark:bg-vault-850 text-xs font-semibold">Cancel</button>
-                <button id="confirm-action-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Confirm</button>
+            <div class="flex justify-end gap-2 pt-2">
+                <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveCategory()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Add</button>
             </div>
         </div>
     </div>
 
-    <!-- ===================================================================== -->
-    <!-- WEB CRYPTO AES-256-GCM ENGINE & VAULT APPLICATION LOGIC               -->
-    <!-- ===================================================================== -->
+    <!-- APPLICATION LOGIC & AES-256 ENCRYPTION -->
     <script>
-        /**
-         * CRYPTOGRAPHIC CONSTANTS & STORAGE KEYS
-         * Zero plaintext financial data or passwords are ever persisted.
-         * Only the encrypted envelope (salt, iv, iterations, ciphertext) is saved.
-         */
-        const ENVELOPE_STORAGE_KEY = 'vaultflow_encrypted_envelope_v1';
-        const THEME_STORAGE_KEY = 'vaultflow_ui_theme';
-        const PBKDF2_ITERATIONS = 310000;
-
-        // Volatile memory state — wiped immediately upon lockVault()
-        let activeCryptoKey = null;
-        let activeSaltBase64 = null;
-        let vaultData = null;
-        let pendingImportEnvelope = null;
-        let isInitialRestoreFlow = false;
-
-        // Auto-lock timers
-        let inactivityTimeoutId = null;
-        let countdownIntervalId = null;
-        let lockDeadlineTimestamp = null;
-
-        // UI Filter States
-        let currentTxFilter = 'all';
-        let currentWishFilter = 'all';
-
-        const CATEGORY_COLORS = {
-            'Housing': '#6366f1',
-            'Groceries': '#10b981',
-            'Dining': '#f59e0b',
-            'Transport': '#3b82f6',
-            'Utilities': '#8b5cf6',
-            'Health': '#ef4444',
-            'Family': '#14b8a6',
-            'Shopping': '#ec4899',
-            'Hobby/Tools': '#06b6d4',
-            'Other': '#64748b'
+        const STORAGE_KEY = "vaultflow_encrypted_v2";
+        let vaultKey = null; // CryptoKey in memory
+        let vaultData = {
+            accounts: [
+                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 2450.00 },
+                { id: "acc_2", name: "High-Yield Savings", type: "Savings", balance: 12500.00 },
+                { id: "acc_3", name: "Global ETF Brokerage", type: "Brokerage", balance: 34200.00 }
+            ],
+            cashflows: [
+                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly" },
+                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" },
+                { id: "cf_3", title: "Groceries & Utilities", type: "expense", amount: 600.00, category: "Living", account: "acc_1", freq: "monthly" },
+                { id: "cf_4", title: "Woodworking Commission Side Job", type: "income", amount: 450.00, category: "Freelance", account: "acc_1", freq: "monthly" }
+            ],
+            plans: [
+                { id: "pl_1", title: "Table Saw & Dust Collector", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High" },
+                { id: "pl_2", title: "Family Summer Holiday", target: 2200.00, saved: 900.00, date: "2026-07-15", priority: "Medium" }
+            ],
+            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Investments", "Woodworking", "Entertainment", "Other"]
         };
 
-        const INV_COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#8b5cf6'];
+        let charts = {};
 
-        // =====================================================================
-        // 1. NATIVE WEB CRYPTO API HELPERS (PBKDF2-SHA256 + AES-256-GCM)
-        // =====================================================================
-        function bufToBase64(buffer) {
-            const bytes = new Uint8Array(buffer);
-            let binary = '';
-            for (let i = 0; i < bytes.byteLength; i++) {
-                binary += String.fromCharCode(bytes[i]);
-            }
-            return btoa(binary);
-        }
-
-        function base64ToBuf(base64) {
-            const binary = atob(base64);
-            const bytes = new Uint8Array(binary.length);
-            for (let i = 0; i < binary.length; i++) {
-                bytes[i] = binary.charCodeAt(i);
-            }
-            return bytes;
-        }
-
-        /**
-         * Derives a non-extractable AES-GCM 256-bit CryptoKey from a passphrase & salt
-         */
-        async function deriveAesKey(passphrase, saltBytes, iterations = PBKDF2_ITERATIONS) {
-            const encoder = new TextEncoder();
-            const keyMaterial = await window.crypto.subtle.importKey(
-                'raw',
-                encoder.encode(passphrase),
-                { name: 'PBKDF2' },
+        // --- CRYPTO & AUTH FUNCTIONS ---
+        async function deriveKey(passphrase, saltBytes, iterations = 310000) {
+            const enc = new TextEncoder();
+            const baseKey = await crypto.subtle.importKey(
+                "raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]
+            );
+            return await crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" },
+                baseKey,
+                { name: "AES-GCM", length: 256 },
                 false,
-                ['deriveKey']
-            );
-
-            return await window.crypto.subtle.deriveKey(
-                {
-                    name: 'PBKDF2',
-                    salt: saltBytes,
-                    iterations: iterations,
-                    hash: 'SHA-256'
-                },
-                keyMaterial,
-                { name: 'AES-GCM', length: 256 },
-                false, // Non-extractable key in memory
-                ['encrypt', 'decrypt']
+                ["encrypt", "decrypt"]
             );
         }
 
-        /**
-         * Encrypts JSON data object using the active AES-256-GCM key & fresh 96-bit IV
-         */
-        async function encryptVaultEnvelope(plainObject, cryptoKey, saltBase64) {
-            const iv = window.crypto.getRandomValues(new Uint8Array(12));
-            const encoder = new TextEncoder();
-            const encodedPlaintext = encoder.encode(JSON.stringify(plainObject));
-
-            const ciphertextBuffer = await window.crypto.subtle.encrypt(
-                { name: 'AES-GCM', iv: iv },
-                cryptoKey,
-                encodedPlaintext
-            );
-
-            return {
-                version: 1,
-                cipher: 'AES-256-GCM',
-                kdf: 'PBKDF2-SHA256',
-                iterations: PBKDF2_ITERATIONS,
-                salt: saltBase64,
-                iv: bufToBase64(iv),
-                ciphertext: bufToBase64(ciphertextBuffer),
-                updatedAt: new Date().toISOString()
-            };
+        async function encryptData(secretKey, dataObj) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const enc = new TextEncoder();
+            const encoded = enc.encode(JSON.stringify(dataObj));
+            const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, secretKey, encoded);
+            return { iv: Array.from(iv), ciphertext: Array.from(new Uint8Array(ciphertext)) };
         }
 
-        /**
-         * Decrypts an encrypted envelope using the given passphrase
-         */
-        async function decryptVaultEnvelope(envelope, passphrase) {
-            const saltBytes = base64ToBuf(envelope.salt);
-            const ivBytes = base64ToBuf(envelope.iv);
-            const cipherBytes = base64ToBuf(envelope.ciphertext);
-            const iterations = envelope.iterations || PBKDF2_ITERATIONS;
-
-            const key = await deriveAesKey(passphrase, saltBytes, iterations);
-            const decryptedBuffer = await window.crypto.subtle.decrypt(
-                { name: 'AES-GCM', iv: ivBytes },
-                key,
-                cipherBytes
-            );
-
-            const decoder = new TextDecoder();
-            const parsedData = JSON.parse(decoder.decode(decryptedBuffer));
-            return { key, data: parsedData };
+        async function decryptData(secretKey, ivArr, ciphertextArr) {
+            const iv = new Uint8Array(ivArr);
+            const ciphertext = new Uint8Array(ciphertextArr);
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: iv }, secretKey, ciphertext);
+            const dec = new TextDecoder();
+            return JSON.parse(dec.decode(decrypted));
         }
 
-        /**
-         * Persists the encrypted envelope to localStorage (never raw plaintext)
-         */
-        async function saveEncryptedVault() {
-            if (!activeCryptoKey || !vaultData || !activeSaltBase64) return;
-            try {
-                const envelope = await encryptVaultEnvelope(vaultData, activeCryptoKey, activeSaltBase64);
-                localStorage.setItem(ENVELOPE_STORAGE_KEY, JSON.stringify(envelope));
-            } catch (err) {
-                console.error('Encryption save error:', err);
-                showToast('Encryption error!');
+        async function initAppOnLoad() {
+            const rawStored = localStorage.getItem(STORAGE_KEY);
+            if (!rawStored) {
+                // First launch: Prompt user to create passphrase
+                document.getElementById("auth-title").innerText = "Create Your Master Passphrase";
+                document.getElementById("auth-subtitle").innerText = "Set a strong passphrase to encrypt your local financial vault.";
+                document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
+                document.getElementById("password-strength").classList.remove("hidden");
             }
+            document.getElementById("passphrase-input").addEventListener("input", (e) => {
+                if (!rawStored) updatePasswordStrength(e.target.value);
+            });
         }
 
-        // =====================================================================
-        // 2. VAULT LOCK / UNLOCK / AUTO-LOCK LIFECYCLE
-        // =====================================================================
-        function getDefaultVaultData(includeSample = true) {
-            const today = new Date();
-            const yyyy = today.getFullYear();
-            const mm = String(today.getMonth() + 1).padStart(2, '0');
-            const ym = `${yyyy}-${mm}`;
-
-            const addMonths = (m) => {
-                const d = new Date(today.getFullYear(), today.getMonth() + m, 15);
-                return d.toISOString().split('T')[0];
-            };
-
-            if (!includeSample) {
-                return {
-                    isSample: false,
-                    autoLockMs: 60000,
-                    cashBalance: 0,
-                    transactions: [],
-                    wishlist: [],
-                    investments: []
-                };
-            }
-
-            return {
-                isSample: true,
-                autoLockMs: 60000,
-                cashBalance: 5850.00,
-                transactions: [
-                    { id: 't1', type: 'income', amount: 3400.00, category: 'Other', date: `${ym}-01`, note: 'Monthly Net Salary' },
-                    { id: 't2', type: 'expense', amount: 1120.00, category: 'Housing', date: `${ym}-02`, note: 'Apartment Rent & Charges' },
-                    { id: 't3', type: 'expense', amount: 138.40, category: 'Groceries', date: `${ym}-05`, note: 'Colruyt Weekly Groceries' },
-                    { id: 't4', type: 'expense', amount: 89.00, category: 'Utilities', date: `${ym}-08`, note: 'Electricity & Fiber Internet' },
-                    { id: 't5', type: 'expense', amount: 62.50, category: 'Dining', date: `${ym}-11`, note: 'Friday Dinner Out' }
-                ],
-                wishlist: [
-                    { id: 'w1', name: '6-Month Emergency Buffer', target: 8000, saved: 3000, targetDate: addMonths(10), priority: 'High' },
-                    { id: 'w2', name: 'Summer Roadtrip & Holiday', target: 2200, saved: 750, targetDate: addMonths(6), priority: 'Medium' },
-                    { id: 'w3', name: 'Laptop & Studio Upgrade', target: 1800, saved: 400, targetDate: addMonths(5), priority: 'High' }
-                ],
-                investments: [
-                    { id: 'i1', name: 'IWDA MSCI World ETF', type: 'ETF', value: 11500, monthlyPlan: 350, targetGoal: 25000 },
-                    { id: 'i2', name: 'S&P 500 Accumulating ETF', type: 'Index Fund', value: 4200, monthlyPlan: 150, targetGoal: 10000 },
-                    { id: 'i3', name: 'EU Gov Bonds Reserve', type: 'Bonds', value: 1800, monthlyPlan: 50, targetGoal: 5000 }
-                ]
-            };
+        function updatePasswordStrength(pass) {
+            const text = document.getElementById("strength-text");
+            if (pass.length > 10) { text.innerText = "Strong"; text.className = "text-emerald-400"; }
+            else if (pass.length > 6) { text.innerText = "Medium"; text.className = "text-amber-400"; }
+            else { text.innerText = "Weak"; text.className = "text-rose-400"; }
         }
 
-        function checkLockScreenState() {
-            const rawEnvelope = localStorage.getItem(ENVELOPE_STORAGE_KEY);
-            document.getElementById('app-shell').classList.add('hidden');
-            document.getElementById('lock-screen').classList.remove('hidden');
-
-            if (!rawEnvelope) {
-                document.getElementById('lock-setup-view').classList.remove('hidden');
-                document.getElementById('lock-unlock-view').classList.add('hidden');
+        function togglePasswordVisibility() {
+            const input = document.getElementById("passphrase-input");
+            const icon = document.getElementById("eye-icon");
+            if (input.type === "password") {
+                input.type = "text";
+                icon.className = "fa-regular fa-eye-slash";
             } else {
-                document.getElementById('lock-setup-view').classList.add('hidden');
-                document.getElementById('lock-unlock-view').classList.remove('hidden');
-                document.getElementById('unlock-pass').value = '';
-                document.getElementById('unlock-error').classList.add('hidden');
+                input.type = "password";
+                icon.className = "fa-regular fa-eye";
             }
-            lucide.createIcons();
         }
 
-        function evaluatePassphraseStrength(pass) {
-            const bar = document.getElementById('strength-bar');
-            const label = document.getElementById('strength-label');
-            const entropyEl = document.getElementById('strength-entropy');
+        async function handleAuthSubmit() {
+            const pass = document.getElementById("passphrase-input").value;
+            const rawStored = localStorage.getItem(STORAGE_KEY);
+            const errorEl = document.getElementById("auth-error");
+            errorEl.classList.add("hidden");
 
-            let pool = 0;
-            if (/[a-z]/.test(pass)) pool += 26;
-            if (/[A-Z]/.test(pass)) pool += 26;
-            if (/[0-9]/.test(pass)) pool += 10;
-            if (/[^a-zA-Z0-9]/.test(pass)) pool += 32;
+            if (!pass) return;
 
-            const entropy = pass.length > 0 ? Math.round(pass.length * Math.log2(Math.max(1, pool))) : 0;
-            entropyEl.textContent = `${entropy} bits`;
-
-            if (pass.length < 8) {
-                bar.style.width = '20%';
-                bar.className = 'h-full bg-rose-500 transition-all duration-300';
-                label.textContent = 'Too short (min. 8 characters)';
-                label.className = 'text-rose-400';
-            } else if (entropy < 55) {
-                bar.style.width = '50%';
-                bar.className = 'h-full bg-amber-500 transition-all duration-300';
-                label.textContent = 'Fair — add words or symbols';
-                label.className = 'text-amber-400';
-            } else if (entropy < 80) {
-                bar.style.width = '80%';
-                bar.className = 'h-full bg-emerald-400 transition-all duration-300';
-                label.textContent = 'Strong cryptographic key';
-                label.className = 'text-emerald-400';
+            if (!rawStored) {
+                // Initialize new vault
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                vaultKey = await deriveKey(pass, salt);
+                const encrypted = await encryptData(vaultKey, vaultData);
+                const envelope = { salt: Array.from(salt), ...encrypted };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+                unlockSuccess();
             } else {
-                bar.style.width = '100%';
-                bar.className = 'h-full bg-emerald-500 transition-all duration-300';
-                label.textContent = 'Very Strong (Vault Grade)';
-                label.className = 'text-emerald-400 font-semibold';
-            }
-        }
-
-        function togglePassVisibility(inputId) {
-            const el = document.getElementById(inputId);
-            el.type = el.type === 'password' ? 'text' : 'password';
-        }
-
-        async function handleCreateVault(e) {
-            e.preventDefault();
-            const p1 = document.getElementById('setup-pass-1').value;
-            const p2 = document.getElementById('setup-pass-2').value;
-            const errEl = document.getElementById('setup-error');
-            const btn = document.getElementById('btn-create-vault');
-
-            if (p1.length < 8) {
-                errEl.textContent = 'Passphrase must be at least 8 characters.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (p1 !== p2) {
-                errEl.textContent = 'Passphrases do not match.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            errEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = `<span>Deriving 256-bit Key...</span>`;
-
-            try {
-                const saltBytes = window.crypto.getRandomValues(new Uint8Array(16));
-                const saltBase64 = bufToBase64(saltBytes);
-                const key = await deriveAesKey(p1, saltBytes, PBKDF2_ITERATIONS);
-
-                const includeSample = document.getElementById('setup-include-sample').checked;
-                const autoLockSetting = document.getElementById('setup-autolock').value;
-
-                const initialData = getDefaultVaultData(includeSample);
-                initialData.autoLockMs = autoLockSetting === 'immediate' ? 'immediate' : Number(autoLockSetting);
-
-                activeCryptoKey = key;
-                activeSaltBase64 = saltBase64;
-                vaultData = initialData;
-
-                // Wipe password inputs from DOM immediately
-                document.getElementById('setup-pass-1').value = '';
-                document.getElementById('setup-pass-2').value = '';
-
-                await saveEncryptedVault();
-                enterUnlockedApp();
-                showToast('Encrypted Vault Created!');
-            } catch (err) {
-                console.error(err);
-                errEl.textContent = 'Web Crypto initialization failed.';
-                errEl.classList.remove('hidden');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="key-round" class="w-4 h-4"></i><span>Initialize Encrypted Vault</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        async function handleUnlockVault(e) {
-            e.preventDefault();
-            const passInput = document.getElementById('unlock-pass');
-            const pass = passInput.value;
-            const errEl = document.getElementById('unlock-error');
-            const btn = document.getElementById('btn-unlock-vault');
-            const form = document.getElementById('unlock-form');
-
-            const rawEnvelope = localStorage.getItem(ENVELOPE_STORAGE_KEY);
-            if (!rawEnvelope) return;
-
-            errEl.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = `<span>Decrypting Vault...</span>`;
-
-            try {
-                const envelope = JSON.parse(rawEnvelope);
-                const { key, data } = await decryptVaultEnvelope(envelope, pass);
-
-                activeCryptoKey = key;
-                activeSaltBase64 = envelope.salt;
-                vaultData = data;
-
-                // Clear password field immediately
-                passInput.value = '';
-                enterUnlockedApp();
-            } catch (err) {
-                // Authentication failed — do not leak anything
-                passInput.value = '';
-                errEl.classList.remove('hidden');
-                form.classList.remove('animate-shake');
-                void form.offsetWidth;
-                form.classList.add('animate-shake');
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i><span>Decrypt & Unlock Vault</span>`;
-                lucide.createIcons();
-            }
-        }
-
-        function enterUnlockedApp() {
-            document.getElementById('lock-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-            document.getElementById('settings-autolock').value = String(vaultData.autoLockMs || 60000);
-            resetInactivityTimer();
-            renderAll();
-        }
-
-        /**
-         * Immediately locks the vault and purges all decrypted data & CryptoKey from JS memory
-         */
-        function lockVault(reason = 'Locked') {
-            activeCryptoKey = null;
-            activeSaltBase64 = null;
-            vaultData = null;
-
-            clearTimeout(inactivityTimeoutId);
-            clearInterval(countdownIntervalId);
-
-            // Close any open modals so sensitive text is never visible in DOM
-            document.querySelectorAll('[id^="modal-"]').forEach(m => m.classList.add('hidden'));
-
-            checkLockScreenState();
-        }
-
-        // Auto-lock on visibilitychange (switching apps on iOS/Android or switching tabs)
-        document.addEventListener('visibilitychange', () => {
-            if (document.hidden && activeCryptoKey && vaultData) {
-                const policy = vaultData.autoLockMs;
-                if (policy === 'immediate' || policy === 60000) {
-                    lockVault('App backgrounded');
-                }
-            }
-        });
-
-        // Inactivity tracking
-        function resetInactivityTimer() {
-            if (!activeCryptoKey || !vaultData) return;
-            clearTimeout(inactivityTimeoutId);
-            clearInterval(countdownIntervalId);
-
-            const policy = vaultData.autoLockMs;
-            const labelEl = document.getElementById('autolock-countdown-label');
-
-            if (policy === 'immediate') {
-                labelEl.textContent = 'Auto-locks on app switch';
-                return;
-            }
-
-            const timeoutMs = Number(policy) || 60000;
-            lockDeadlineTimestamp = Date.now() + timeoutMs;
-
-            inactivityTimeoutId = setTimeout(() => {
-                lockVault('Inactivity timeout');
-            }, timeoutMs);
-
-            const updateCountdown = () => {
-                if (!lockDeadlineTimestamp) return;
-                const remSec = Math.max(0, Math.ceil((lockDeadlineTimestamp - Date.now()) / 1000));
-                const mins = Math.floor(remSec / 60);
-                const secs = String(remSec % 60).padStart(2, '0');
-                labelEl.textContent = `Auto-lock in ${mins}:${secs}`;
-            };
-            updateCountdown();
-            countdownIntervalId = setInterval(updateCountdown, 1000);
-        }
-
-        ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
-            window.addEventListener(evt, () => {
-                if (activeCryptoKey) resetInactivityTimer();
-            }, { passive: true });
-        });
-
-        function updateAutoLockSetting(val) {
-            if (!vaultData) return;
-            vaultData.autoLockMs = val === 'immediate' ? 'immediate' : Number(val);
-            saveEncryptedVault();
-            resetInactivityTimer();
-            showToast('Auto-lock policy updated');
-        }
-
-        async function handleChangePassphrase(e) {
-            e.preventDefault();
-            const p1 = document.getElementById('new-pass-1').value;
-            const p2 = document.getElementById('new-pass-2').value;
-            if (p1.length < 8 || p1 !== p2) {
-                showToast('Passphrases must match (min. 8 chars)');
-                return;
-            }
-
-            const newSalt = window.crypto.getRandomValues(new Uint8Array(16));
-            const newSaltB64 = bufToBase64(newSalt);
-            const newKey = await deriveAesKey(p1, newSalt, PBKDF2_ITERATIONS);
-
-            activeCryptoKey = newKey;
-            activeSaltBase64 = newSaltB64;
-
-            document.getElementById('new-pass-1').value = '';
-            document.getElementById('new-pass-2').value = '';
-
-            await saveEncryptedVault();
-            showToast('Vault re-encrypted with new passphrase!');
-        }
-
-        // =====================================================================
-        // 3. ENCRYPTED BACKUP & RESTORE (.vault.json)
-        // =====================================================================
-        function exportEncryptedVault() {
-            const rawEnvelope = localStorage.getItem(ENVELOPE_STORAGE_KEY);
-            if (!rawEnvelope) return;
-
-            const blob = new Blob([rawEnvelope], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `vaultflow-backup-${new Date().toISOString().slice(0, 10)}.vault.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('Encrypted .vault.json exported!');
-        }
-
-        function handleInitialBackupRestore(event) {
-            isInitialRestoreFlow = true;
-            readBackupFile(event);
-        }
-
-        function promptImportEncryptedVault(event) {
-            isInitialRestoreFlow = false;
-            readBackupFile(event);
-        }
-
-        function readBackupFile(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (!parsed.ciphertext || !parsed.salt || !parsed.iv) {
-                        showToast('Invalid encrypted backup file.');
-                        return;
-                    }
-                    pendingImportEnvelope = parsed;
-                    document.getElementById('import-backup-pass').value = '';
-                    document.getElementById('import-error').classList.add('hidden');
-                    document.getElementById('modal-import-pass').classList.remove('hidden');
+                    const envelope = JSON.parse(rawStored);
+                    const salt = new Uint8Array(envelope.salt);
+                    vaultKey = await deriveKey(pass, salt);
+                    vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                    unlockSuccess();
                 } catch (err) {
-                    showToast('Could not parse backup file.');
+                    errorEl.classList.remove("hidden");
                 }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        async function executeEncryptedImport(e) {
-            e.preventDefault();
-            if (!pendingImportEnvelope) return;
-            const pass = document.getElementById('import-backup-pass').value;
-            const errEl = document.getElementById('import-error');
-
-            try {
-                const { key, data } = await decryptVaultEnvelope(pendingImportEnvelope, pass);
-                activeCryptoKey = key;
-                activeSaltBase64 = pendingImportEnvelope.salt;
-                vaultData = data;
-
-                localStorage.setItem(ENVELOPE_STORAGE_KEY, JSON.stringify(pendingImportEnvelope));
-                document.getElementById('import-backup-pass').value = '';
-                pendingImportEnvelope = null;
-
-                closeModal('modal-import-pass');
-                enterUnlockedApp();
-                showToast('Encrypted backup restored!');
-            } catch (err) {
-                errEl.classList.remove('hidden');
             }
         }
 
-        // =====================================================================
-        // 4. UI HELPERS & RENDERING
-        // =====================================================================
-        function fmt(num) {
-            const val = Number(num) || 0;
-            return `€${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        function unlockSuccess() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-container").classList.remove("hidden");
+            refreshAllViews();
         }
 
-        function fmtShort(num) {
-            const val = Number(num) || 0;
-            return `€${val.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        async function persistVault() {
+            if (!vaultKey) return;
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            vaultKey = await deriveKey(document.getElementById("passphrase-input").value, salt); // Refresh key derivation
+            const encrypted = await encryptData(vaultKey, salt); // Wait, use stored salt or re-derive properly
+            // To ensure safety, let's keep salt persistence cleaner:
+            const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            const saltBytes = new Uint8Array(rawStored.salt);
+            const currentKey = await deriveKey(document.getElementById("passphrase-input").value, saltBytes);
+            const encryptedEnvelope = await encryptData(currentKey, vaultData);
+            const envelope = { salt: rawStored.salt, ...encryptedEnvelope };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
         }
 
-        function getMonthsRemaining(dateStr) {
-            const now = new Date();
-            const target = new Date(dateStr);
-            const months = (target.getFullYear() - now.getFullYear()) * 12 + (target.getMonth() - now.getMonth());
-            return Math.max(1, months);
+        function lockVault() {
+            vaultKey = null;
+            document.getElementById("passphrase-input").value = "";
+            document.getElementById("app-container").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
         }
 
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            document.getElementById('toast-message').textContent = msg;
-            toast.classList.remove('hidden');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
-        }
-
-        function initTheme() {
-            const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
-            const html = document.documentElement;
-            const icon = document.getElementById('theme-icon');
-            if (savedTheme === 'dark') {
-                html.classList.add('dark');
-                if (icon) icon.setAttribute('data-lucide', 'sun');
-            } else {
-                html.classList.remove('dark');
-                if (icon) icon.setAttribute('data-lucide', 'moon');
-            }
-        }
-
-        function toggleDarkMode() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light');
-            const icon = document.getElementById('theme-icon');
-            icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            lucide.createIcons();
-        }
-
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
-            document.getElementById(`view-${tabName}`).classList.remove('hidden');
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                if (btn.dataset.tab === tabName) {
-                    btn.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
-                    btn.classList.add('text-brand-500', 'dark:text-brand-400', 'font-semibold');
-                } else {
-                    btn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
-                    btn.classList.remove('text-brand-500', 'dark:text-brand-400', 'font-semibold');
-                }
-            });
-            renderAll();
-        }
-
-        function renderAll() {
-            if (!vaultData) return;
-
-            const banner = document.getElementById('sample-banner');
-            if (vaultData.isSample) banner.classList.remove('hidden');
-            else banner.classList.add('hidden');
-
-            renderDashboard();
-            renderExpenses();
-            renderWishlist();
-            renderInvestments();
-            lucide.createIcons();
-        }
-
-        function renderDashboard() {
-            const currentMonth = new Date().toISOString().slice(0, 7);
-            let monthIn = 0;
-            let monthOut = 0;
-
-            vaultData.transactions.forEach(tx => {
-                if (tx.date && tx.date.startsWith(currentMonth)) {
-                    if (tx.type === 'income') monthIn += Number(tx.amount);
-                    else monthOut += Number(tx.amount);
-                }
+        // --- NAVIGATION & UI RENDERING ---
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            document.querySelectorAll(".tab-btn").forEach(btn => {
+                btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap";
             });
 
-            const totalAllocatedGoals = vaultData.wishlist.reduce((s, i) => s + Number(i.saved), 0);
-            const totalWishlistTarget = vaultData.wishlist.reduce((s, i) => s + Number(i.target), 0);
-            const totalWishlistMonthlyNeeded = vaultData.wishlist.reduce((s, i) => {
-                const rem = Math.max(0, i.target - i.saved);
-                return s + (rem / getMonthsRemaining(i.targetDate));
-            }, 0);
+            document.getElementById(`tab-${tabId}`).classList.remove("hidden");
+            const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
+            activeBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
 
-            const totalInvested = vaultData.investments.reduce((s, i) => s + Number(i.value), 0);
-            const totalMonthlyInvestPlan = vaultData.investments.reduce((s, i) => s + Number(i.monthlyPlan), 0);
-
-            const totalCash = Number(vaultData.cashBalance);
-            const freeCash = totalCash - totalAllocatedGoals;
-
-            document.getElementById('dash-total-cash').textContent = fmt(totalCash);
-            document.getElementById('dash-free-cash').textContent = fmt(freeCash);
-            document.getElementById('dash-free-cash').className = freeCash >= 0 ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
-            document.getElementById('dash-allocated-goals').textContent = fmtShort(totalAllocatedGoals);
-
-            if (totalCash > 0) {
-                const allocPct = Math.min(100, Math.max(0, (totalAllocatedGoals / totalCash) * 100));
-                const freePct = Math.max(0, 100 - allocPct);
-                document.getElementById('bar-allocated').style.width = `${allocPct}%`;
-                document.getElementById('bar-free').style.width = `${freePct}%`;
-            } else {
-                document.getElementById('bar-allocated').style.width = '0%';
-                document.getElementById('bar-free').style.width = '0%';
-            }
-
-            document.getElementById('dash-month-income').textContent = fmt(monthIn);
-            document.getElementById('dash-month-expense').textContent = fmt(monthOut);
-            document.getElementById('dash-invested-total').textContent = fmt(totalInvested);
-            document.getElementById('dash-monthly-invest-plan').textContent = `+${fmtShort(totalMonthlyInvestPlan)}/mo planned`;
-            document.getElementById('dash-wishlist-target').textContent = fmtShort(totalWishlistTarget);
-            document.getElementById('dash-wishlist-needed').textContent = `Need ${fmtShort(totalWishlistMonthlyNeeded)}/mo`;
-
-            // Top 2 Planned Purchases
-            const goalsContainer = document.getElementById('dash-goals-preview');
-            const prioRank = { 'High': 1, 'Medium': 2, 'Low': 3 };
-            const sortedGoals = [...vaultData.wishlist]
-                .sort((a, b) => prioRank[a.priority] - prioRank[b.priority])
-                .slice(0, 2);
-
-            if (sortedGoals.length === 0) {
-                goalsContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">No future plans added yet.</p>`;
-            } else {
-                goalsContainer.innerHTML = sortedGoals.map(g => {
-                    const pct = Math.min(100, Math.round((g.saved / g.target) * 100));
-                    const months = getMonthsRemaining(g.targetDate);
-                    const monthlyNeed = Math.max(0, g.target - g.saved) / months;
-                    return `
-                        <div class="space-y-1.5">
-                            <div class="flex justify-between items-center text-xs">
-                                <span class="font-semibold truncate pr-2">${g.name}</span>
-                                <span class="text-slate-400 shrink-0">${fmtShort(g.saved)} / ${fmtShort(g.target)} (${pct}%)</span>
-                            </div>
-                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-vault-850 overflow-hidden">
-                                <div class="h-full bg-amber-400 rounded-full" style="width:${pct}%"></div>
-                            </div>
-                            <div class="flex justify-between text-[11px] text-slate-400">
-                                <span>Target: ${g.targetDate}</span>
-                                <span class="text-amber-400 font-medium">${fmtShort(monthlyNeed)}/mo needed</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Recent 3 Cash Flow entries
-            const recentEl = document.getElementById('dash-recent-tx');
-            const recent = [...vaultData.transactions].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
-            if (recent.length === 0) {
-                recentEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">No transactions logged yet.</p>`;
-            } else {
-                recentEl.innerHTML = recent.map(tx => `
-                    <div class="py-2.5 flex items-center justify-between">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${CATEGORY_COLORS[tx.category] || '#64748b'}"></span>
-                            <div class="truncate">
-                                <p class="text-xs font-semibold truncate">${tx.note}</p>
-                                <p class="text-[11px] text-slate-400">${tx.category} • ${tx.date}</p>
-                            </div>
-                        </div>
-                        <span class="text-xs font-bold shrink-0 ml-2 ${tx.type === 'income' ? 'text-emerald-400' : 'text-slate-200'}">
-                            ${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount)}
-                        </span>
-                    </div>
-                `).join('');
-            }
+            if (tabId === "overview") renderOverview();
+            if (tabId === "accounts") renderAccounts();
+            if (tabId === "cashflow") renderCashflow();
+            if (tabId === "plans") renderPlans();
+            if (tabId === "invest") runSimulator();
+            if (tabId === "vault") renderVaultSettings();
         }
 
-        function renderExpenses() {
-            const monthInput = document.getElementById('expense-month-filter');
-            if (!monthInput.value) monthInput.value = new Date().toISOString().slice(0, 7);
-            const selectedMonth = monthInput.value;
+        function refreshAllViews() {
+            renderOverview();
+            renderAccounts();
+            renderCashflow();
+            renderPlans();
+            runSimulator();
+            renderVaultSettings();
+            populateDropdowns();
+        }
 
-            const monthTxs = vaultData.transactions
-                .filter(tx => tx.date && tx.date.startsWith(selectedMonth))
-                .sort((a, b) => b.date.localeCompare(a.date));
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
+        }
 
-            let mIncome = 0;
-            let mExpense = 0;
-            const catTotals = {};
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add("hidden");
+        }
 
-            monthTxs.forEach(tx => {
-                if (tx.type === 'income') mIncome += Number(tx.amount);
-                else {
-                    mExpense += Number(tx.amount);
-                    catTotals[tx.category] = (catTotals[tx.category] || 0) + Number(tx.amount);
-                }
+        // --- OVERVIEW TAB ---
+        function renderOverview() {
+            const totalLiquid = vaultData.accounts.reduce((sum, acc) => sum + acc.balance, 0);
+            const totalReserved = vaultData.plans.reduce((sum, pl) => sum + pl.saved, 0);
+            const netWorth = totalLiquid;
+
+            // Calculate monthly proration
+            let monthlyIncome = 0;
+            let monthlyExpense = 0;
+            vaultData.cashflows.forEach(cf => {
+                let monthlyMultiplier = 1;
+                if (cf.freq === 'weekly') monthlyMultiplier = 4.33;
+                if (cf.freq === 'quarterly') monthlyMultiplier = 1 / 3;
+                if (cf.freq === 'annual') monthlyMultiplier = 1 / 12;
+                if (cf.freq === 'one-time') monthlyMultiplier = 0; // One-time doesn't recur monthly
+
+                const monthlyVal = cf.amount * monthlyMultiplier;
+                if (cf.type === 'income') monthlyIncome += monthlyVal;
+                else monthlyExpense += monthlyVal;
             });
-
-            const net = mIncome - mExpense;
-            const netEl = document.getElementById('exp-month-net');
-            netEl.textContent = `${net >= 0 ? '+' : ''}${fmt(net)}`;
-            netEl.className = `text-sm font-bold ${net >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-            document.getElementById('exp-total-spent').textContent = fmt(mExpense);
-
-            const barEl = document.getElementById('category-stacked-bar');
-            const legendEl = document.getElementById('category-legend');
-
-            if (mExpense === 0) {
-                barEl.innerHTML = '';
-                legendEl.innerHTML = `<span class="text-[11px] text-slate-400">No expenses recorded for ${selectedMonth}.</span>`;
-            } else {
-                const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
-                barEl.innerHTML = sortedCats.map(([cat, amt]) => {
-                    const pct = (amt / mExpense) * 100;
-                    const color = CATEGORY_COLORS[cat] || '#64748b';
-                    return `<div style="width:${pct}%; background:${color}" class="h-full" title="${cat}: ${fmt(amt)}"></div>`;
-                }).join('');
-
-                legendEl.innerHTML = sortedCats.map(([cat, amt]) => {
-                    const pct = Math.round((amt / mExpense) * 100);
-                    const color = CATEGORY_COLORS[cat] || '#64748b';
-                    return `
-                        <span class="inline-flex items-center gap-1 text-[11px] bg-slate-100 dark:bg-vault-850 px-2 py-0.5 rounded-lg">
-                            <span class="w-2 h-2 rounded-full" style="background:${color}"></span>
-                            <span class="font-medium">${cat}</span>
-                            <span class="text-slate-400">${pct}%</span>
-                        </span>
-                    `;
-                }).join('');
-            }
-
-            const filtered = monthTxs.filter(tx => currentTxFilter === 'all' || tx.type === currentTxFilter);
-            const listEl = document.getElementById('transactions-list');
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-vault-900 rounded-2xl border border-slate-200/60 dark:border-slate-800">No matching entries for ${selectedMonth}.</div>`;
-                return;
-            }
-
-            listEl.innerHTML = filtered.map(tx => `
-                <div class="p-3.5 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 text-white font-bold text-xs" style="background:${CATEGORY_COLORS[tx.category] || '#64748b'}">
-                            ${tx.category.slice(0, 2).toUpperCase()}
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold truncate">${tx.note}</p>
-                            <p class="text-[11px] text-slate-400">${tx.category} • ${tx.date}</p>
-                        </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                        <span class="text-xs font-extrabold mr-1 ${tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">
-                            ${tx.type === 'income' ? '+' : '-'}${fmt(tx.amount)}
-                        </span>
-                        <button onclick="editTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-brand-400 rounded-lg transition" title="Edit">
-                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button onclick="deleteTransaction('${tx.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg transition" title="Delete">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function setTxFilter(filter) {
-            currentTxFilter = filter;
-            document.querySelectorAll('.tx-filter-btn').forEach(btn => {
-                btn.className = btn.dataset.filter === filter
-                    ? 'tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white'
-                    : 'tx-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800';
-            });
-            renderExpenses();
-            lucide.createIcons();
-        }
-
-        function renderWishlist() {
-            const totalSaved = vaultData.wishlist.reduce((s, i) => s + Number(i.saved), 0);
-            const totalTarget = vaultData.wishlist.reduce((s, i) => s + Number(i.target), 0);
-            const totalMonthly = vaultData.wishlist.reduce((s, i) => {
-                const rem = Math.max(0, i.target - i.saved);
-                return s + (rem / getMonthsRemaining(i.targetDate));
-            }, 0);
-
-            document.getElementById('wish-total-monthly').textContent = `${fmt(totalMonthly)}/mo`;
-            document.getElementById('wish-total-progress').textContent = `${fmtShort(totalSaved)} / ${fmtShort(totalTarget)}`;
-
-            const items = vaultData.wishlist.filter(i => currentWishFilter === 'all' || i.priority === currentWishFilter);
-            const container = document.getElementById('wishlist-container');
-
-            if (items.length === 0) {
-                container.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-vault-900 rounded-2xl border border-slate-200/60 dark:border-slate-800">No future plans in this view. Tap "+ New Plan" to add one.</div>`;
-                return;
-            }
-
-            const badgeColors = {
-                'High': 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-                'Medium': 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-                'Low': 'bg-slate-500/15 text-slate-400 border-slate-500/30'
-            };
-
-            container.innerHTML = items.map(item => {
-                const pct = Math.min(100, Math.round((item.saved / item.target) * 100));
-                const remaining = Math.max(0, item.target - item.saved);
-                const months = getMonthsRemaining(item.targetDate);
-                const monthlyNeeded = remaining / months;
-                const isDone = remaining === 0;
-
-                return `
-                    <div class="p-4 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-sm font-bold">${item.name}</h3>
-                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-md border ${badgeColors[item.priority]}">${item.priority}</span>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Target Date: <strong class="text-slate-300">${item.targetDate}</strong> (${months} mo left)</p>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="editWishlistItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-brand-400 rounded-lg">
-                                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                </button>
-                                <button onclick="deleteWishlistItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg">
-                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between text-xs font-semibold mb-1">
-                                <span>${fmt(item.saved)} <span class="text-slate-400 font-normal">allocated of ${fmt(item.target)}</span></span>
-                                <span class="${isDone ? 'text-emerald-400' : 'text-amber-400'}">${pct}%</span>
-                            </div>
-                            <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-vault-850 overflow-hidden">
-                                <div class="h-full rounded-full transition-all duration-500 ${isDone ? 'bg-emerald-400' : 'bg-amber-400'}" style="width:${pct}%"></div>
-                            </div>
-                        </div>
-
-                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                            <div class="text-[11px]">
-                                ${isDone
-                                    ? `<span class="text-emerald-400 font-bold flex items-center gap-1"><i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Fully Funded!</span>`
-                                    : `<span class="text-slate-400">Required: <strong class="text-slate-200">${fmt(monthlyNeeded)}/mo</strong></span>`
-                                }
-                            </div>
-                            <button onclick="openAllocateModal('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 text-xs font-bold transition flex items-center gap-1">
-                                <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Allocate Funds
-                            </button>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function setWishFilter(filter) {
-            currentWishFilter = filter;
-            document.querySelectorAll('.wish-filter-btn').forEach(btn => {
-                btn.className = btn.dataset.wfilter === filter
-                    ? 'wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 text-white'
-                    : 'wish-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-vault-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800';
-            });
-            renderWishlist();
-            lucide.createIcons();
-        }
-
-        function renderInvestments() {
-            const totalVal = vaultData.investments.reduce((s, i) => s + Number(i.value), 0);
-            const totalMonthly = vaultData.investments.reduce((s, i) => s + Number(i.monthlyPlan), 0);
-            const totalTargetGoal = vaultData.investments.reduce((s, i) => s + Number(i.targetGoal || 0), 0);
-
-            document.getElementById('inv-total-value').textContent = fmt(totalVal);
-            document.getElementById('inv-total-monthly').textContent = `+${fmt(totalMonthly)}/mo`;
-            document.getElementById('inv-target-goal-sum').textContent = `Target Goals: ${fmtShort(totalTargetGoal)}`;
-
-            const barEl = document.getElementById('inv-allocation-bar');
-            const listEl = document.getElementById('investments-list');
-
-            if (vaultData.investments.length === 0) {
-                barEl.innerHTML = '';
-                listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-400 bg-white dark:bg-vault-900 rounded-2xl border border-slate-200/60 dark:border-slate-800">No investments tracked yet. Tap "+ Add Asset" to log your portfolio.</div>`;
-            } else {
-                barEl.innerHTML = vaultData.investments.map((inv, idx) => {
-                    const pct = totalVal > 0 ? (inv.value / totalVal) * 100 : (100 / vaultData.investments.length);
-                    const color = INV_COLORS[idx % INV_COLORS.length];
-                    return `<div style="width:${pct}%; background:${color}" class="h-full" title="${inv.name}"></div>`;
-                }).join('');
-
-                listEl.innerHTML = vaultData.investments.map((inv, idx) => {
-                    const color = INV_COLORS[idx % INV_COLORS.length];
-                    const goal = Number(inv.targetGoal) || 0;
-                    const goalPct = goal > 0 ? Math.min(100, Math.round((inv.value / goal) * 100)) : 0;
-
-                    return `
-                        <div class="p-3.5 rounded-2xl bg-white dark:bg-vault-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
-                            <div class="flex items-center justify-between gap-3">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-2.5 h-8 rounded-full shrink-0" style="background:${color}"></span>
-                                    <div class="min-w-0">
-                                        <div class="flex items-center gap-1.5">
-                                            <p class="text-xs font-bold truncate">${inv.name}</p>
-                                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-vault-850 text-slate-400 font-semibold shrink-0">${inv.type}</span>
-                                        </div>
-                                        <p class="text-[11px] text-slate-400 mt-0.5">
-                                            Plan: <span class="text-brand-400 font-semibold">+${fmtShort(inv.monthlyPlan)}/mo</span> ${goal > 0 ? `• Goal: ${fmtShort(goal)} (${goalPct}%)` : ''}
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="text-xs font-extrabold mr-1">${fmtShort(inv.value)}</span>
-                                    <button onclick="editInvestment('${inv.id}')" class="p-1.5 text-slate-400 hover:text-brand-400">
-                                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                    <button onclick="deleteInvestment('${inv.id}')" class="p-1.5 text-slate-400 hover:text-rose-400">
-                                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                    </button>
-                                </div>
-                            </div>
-                            ${goal > 0 ? `
-                                <div class="w-full h-1.5 rounded-full bg-slate-100 dark:bg-vault-850 overflow-hidden">
-                                    <div class="h-full rounded-full" style="width:${goalPct}%; background:${color}"></div>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            updateCompoundCalc();
-        }
-
-        // Compound Growth Simulator + Crisp SVG Area Chart
-        function updateCompoundCalc() {
-            const initial = Number(document.getElementById('slider-initial').value);
-            const monthly = Number(document.getElementById('slider-monthly').value);
-            const rate = Number(document.getElementById('slider-rate').value);
-            const years = Number(document.getElementById('slider-years').value);
-
-            document.getElementById('val-initial').textContent = fmtShort(initial);
-            document.getElementById('val-monthly').textContent = `${fmtShort(monthly)}/mo`;
-            document.getElementById('val-rate').textContent = `${rate}%`;
-            document.getElementById('val-years').textContent = `${years} yrs`;
-            document.getElementById('calc-years-display').textContent = years;
-            document.getElementById('chart-end-year').textContent = `Yr ${years}`;
-
-            const monthlyRate = (rate / 100) / 12;
-            const pointsTotal = [];
-            const pointsPrincipal = [];
-
-            for (let y = 0; y <= years; y++) {
-                const m = y * 12;
-                let fv = initial * Math.pow(1 + monthlyRate, m);
-                if (monthlyRate > 0) {
-                    fv += monthly * ((Math.pow(1 + monthlyRate, m) - 1) / monthlyRate);
-                } else {
-                    fv += monthly * m;
-                }
-                const prin = initial + (monthly * m);
-                pointsTotal.push(fv);
-                pointsPrincipal.push(prin);
-            }
-
-            const finalTotal = pointsTotal[pointsTotal.length - 1];
-            const finalPrin = pointsPrincipal[pointsPrincipal.length - 1];
-            const gains = finalTotal - finalPrin;
-
-            document.getElementById('calc-future-value').textContent = fmtShort(finalTotal);
-            document.getElementById('calc-total-contributed').textContent = fmtShort(finalPrin);
-            document.getElementById('calc-total-gains').textContent = `+${fmtShort(gains)}`;
-
-            renderGrowthSvgChart(pointsTotal, pointsPrincipal);
-        }
-
-        function renderGrowthSvgChart(totalArr, prinArr) {
-            const svg = document.getElementById('growth-svg-chart');
-            const W = 320;
-            const H = 110;
-            const padTop = 8;
-            const padBottom = 4;
-            const usableH = H - padTop - padBottom;
-
-            const maxVal = Math.max(1, ...totalArr);
-            const count = totalArr.length;
-
-            const toCoords = (arr) => arr.map((val, idx) => {
-                const x = count > 1 ? (idx / (count - 1)) * W : 0;
-                const y = H - padBottom - ((val / maxVal) * usableH);
-                return `${x.toFixed(1)},${y.toFixed(1)}`;
-            });
-
-            const totalCoords = toCoords(totalArr);
-            const prinCoords = toCoords(prinArr);
-
-            const totalAreaPath = `M 0,${H} L ${totalCoords.join(' L ')} L ${W},${H} Z`;
-            const totalLinePath = `M ${totalCoords.join(' L ')}`;
-            const prinLinePath = `M ${prinCoords.join(' L ')}`;
-
-            svg.innerHTML = `
-                <defs>
-                    <linearGradient id="vaultAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#6366f1" stop-opacity="0.38"/>
-                        <stop offset="100%" stop-color="#6366f1" stop-opacity="0.02"/>
-                    </linearGradient>
-                </defs>
-                <path d="${totalAreaPath}" fill="url(#vaultAreaGrad)" />
-                <path d="${totalLinePath}" fill="none" stroke="#6366f1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                <path d="${prinLinePath}" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 3" stroke-linecap="round" />
-            `;
-        }
-
-        function syncCalculatorWithPortfolio() {
-            const totalVal = vaultData.investments.reduce((s, i) => s + Number(i.value), 0);
-            const totalMonthly = vaultData.investments.reduce((s, i) => s + Number(i.monthlyPlan), 0);
-            document.getElementById('slider-initial').value = Math.min(150000, Math.round(totalVal));
-            document.getElementById('slider-monthly').value = Math.min(5000, Math.round(totalMonthly));
-            updateCompoundCalc();
-            showToast('Synced with portfolio');
-        }
-
-        // =====================================================================
-        // 5. CRUD OPERATIONS (ALL PERSIST VIA AES-256-GCM ENCRYPTION)
-        // =====================================================================
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        // Transactions
-        function openTransactionModal() {
-            document.getElementById('form-transaction').reset();
-            document.getElementById('tx-id').value = '';
-            document.getElementById('tx-modal-title').textContent = 'Log Cash Flow Entry';
-            document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('tx-adjust-cash-wrap').classList.remove('hidden');
-            setTxType('expense');
-            document.getElementById('modal-transaction').classList.remove('hidden');
-        }
-
-        function editTransaction(id) {
-            const tx = vaultData.transactions.find(t => t.id === id);
-            if (!tx) return;
-            document.getElementById('tx-id').value = tx.id;
-            document.getElementById('tx-modal-title').textContent = 'Edit Cash Flow Entry';
-            setTxType(tx.type);
-            document.getElementById('tx-amount').value = tx.amount;
-            document.getElementById('tx-category').value = tx.category;
-            document.getElementById('tx-date').value = tx.date;
-            document.getElementById('tx-note').value = tx.note;
-            document.getElementById('tx-adjust-cash-wrap').classList.add('hidden');
-            document.getElementById('modal-transaction').classList.remove('hidden');
-        }
-
-        function setTxType(type) {
-            document.getElementById('tx-type').value = type;
-            const btnExp = document.getElementById('btn-type-expense');
-            const btnInc = document.getElementById('btn-type-income');
-            if (type === 'expense') {
-                btnExp.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-vault-900 text-rose-500 shadow-xs transition';
-                btnInc.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 transition';
-            } else {
-                btnInc.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-vault-900 text-emerald-500 shadow-xs transition';
-                btnExp.className = 'py-2 rounded-lg text-xs font-bold text-slate-400 transition';
-            }
-        }
-
-        async function saveTransaction(e) {
-            e.preventDefault();
-            const id = document.getElementById('tx-id').value;
-            const type = document.getElementById('tx-type').value;
-            const amount = parseFloat(document.getElementById('tx-amount').value);
-            const category = document.getElementById('tx-category').value;
-            const date = document.getElementById('tx-date').value;
-            const note = document.getElementById('tx-note').value.trim();
-
-            if (id) {
-                const idx = vaultData.transactions.findIndex(t => t.id === id);
-                if (idx !== -1) {
-                    vaultData.transactions[idx] = { id, type, amount, category, date, note };
-                }
-            } else {
-                vaultData.transactions.unshift({
-                    id: 'tx_' + Date.now(),
-                    type, amount, category, date, note
-                });
-                if (document.getElementById('tx-update-cash').checked) {
-                    vaultData.cashBalance = type === 'income'
-                        ? Number(vaultData.cashBalance) + amount
-                        : Number(vaultData.cashBalance) - amount;
-                }
-            }
-
-            await saveEncryptedVault();
-            closeModal('modal-transaction');
-            renderAll();
-            showToast('Encrypted & Saved');
-        }
-
-        async function deleteTransaction(id) {
-            vaultData.transactions = vaultData.transactions.filter(t => t.id !== id);
-            await saveEncryptedVault();
-            renderAll();
-            showToast('Entry deleted');
-        }
-
-        // Future Plans / Wishlist
-        function openWishlistModal() {
-            document.getElementById('form-wishlist').reset();
-            document.getElementById('wish-id').value = '';
-            document.getElementById('wish-modal-title').textContent = 'Plan Future Purchase';
-            const d = new Date();
-            d.setMonth(d.getMonth() + 4);
-            document.getElementById('wish-date').value = d.toISOString().split('T')[0];
-            document.getElementById('modal-wishlist').classList.remove('hidden');
-        }
-
-        function editWishlistItem(id) {
-            const item = vaultData.wishlist.find(w => w.id === id);
-            if (!item) return;
-            document.getElementById('wish-id').value = item.id;
-            document.getElementById('wish-name').value = item.name;
-            document.getElementById('wish-target').value = item.target;
-            document.getElementById('wish-saved').value = item.saved;
-            document.getElementById('wish-date').value = item.targetDate;
-            document.getElementById('wish-priority').value = item.priority;
-            document.getElementById('wish-modal-title').textContent = 'Edit Future Plan';
-            document.getElementById('modal-wishlist').classList.remove('hidden');
-        }
-
-        async function saveWishlistItem(e) {
-            e.preventDefault();
-            const id = document.getElementById('wish-id').value;
-            const payload = {
-                id: id || 'w_' + Date.now(),
-                name: document.getElementById('wish-name').value.trim(),
-                target: parseFloat(document.getElementById('wish-target').value),
-                saved: parseFloat(document.getElementById('wish-saved').value),
-                targetDate: document.getElementById('wish-date').value,
-                priority: document.getElementById('wish-priority').value
-            };
-
-            if (id) {
-                const idx = vaultData.wishlist.findIndex(w => w.id === id);
-                if (idx !== -1) vaultData.wishlist[idx] = payload;
-            } else {
-                vaultData.wishlist.push(payload);
-            }
-
-            await saveEncryptedVault();
-            closeModal('modal-wishlist');
-            renderAll();
-            showToast('Plan encrypted & saved');
-        }
-
-        async function deleteWishlistItem(id) {
-            vaultData.wishlist = vaultData.wishlist.filter(w => w.id !== id);
-            await saveEncryptedVault();
-            renderAll();
-            showToast('Plan removed');
-        }
-
-        function openAllocateModal(id) {
-            const item = vaultData.wishlist.find(w => w.id === id);
-            if (!item) return;
-            document.getElementById('alloc-goal-id').value = id;
-            document.getElementById('alloc-goal-name').textContent = `Reserving funds toward "${item.name}"`;
-            document.getElementById('alloc-amount').value = '';
-            document.getElementById('modal-allocate').classList.remove('hidden');
-        }
-
-        async function submitAllocation(e) {
-            e.preventDefault();
-            const id = document.getElementById('alloc-goal-id').value;
-            const amount = parseFloat(document.getElementById('alloc-amount').value);
-            const item = vaultData.wishlist.find(w => w.id === id);
-            if (item && amount > 0) {
-                item.saved = Number(item.saved) + amount;
-                await saveEncryptedVault();
-                closeModal('modal-allocate');
-                renderAll();
-                showToast(`Allocated ${fmt(amount)}`);
-            }
-        }
-
-        // Investments
-        function openInvestmentModal() {
-            document.getElementById('form-investment').reset();
-            document.getElementById('inv-id').value = '';
-            document.getElementById('inv-modal-title').textContent = 'Add Investment Holding / Plan';
-            document.getElementById('modal-investment').classList.remove('hidden');
-        }
-
-        function editInvestment(id) {
-            const inv = vaultData.investments.find(i => i.id === id);
-            if (!inv) return;
-            document.getElementById('inv-id').value = inv.id;
-            document.getElementById('inv-name').value = inv.name;
-            document.getElementById('inv-type').value = inv.type;
-            document.getElementById('inv-value').value = inv.value;
-            document.getElementById('inv-monthly').value = inv.monthlyPlan;
-            document.getElementById('inv-target-goal').value = inv.targetGoal || 0;
-            document.getElementById('inv-modal-title').textContent = 'Edit Investment Asset';
-            document.getElementById('modal-investment').classList.remove('hidden');
-        }
-
-        async function saveInvestment(e) {
-            e.preventDefault();
-            const id = document.getElementById('inv-id').value;
-            const payload = {
-                id: id || 'inv_' + Date.now(),
-                name: document.getElementById('inv-name').value.trim(),
-                type: document.getElementById('inv-type').value,
-                value: parseFloat(document.getElementById('inv-value').value),
-                monthlyPlan: parseFloat(document.getElementById('inv-monthly').value),
-                targetGoal: parseFloat(document.getElementById('inv-target-goal').value) || 0
-            };
-
-            if (id) {
-                const idx = vaultData.investments.findIndex(i => i.id === id);
-                if (idx !== -1) vaultData.investments[idx] = payload;
-            } else {
-                vaultData.investments.push(payload);
-            }
-
-            await saveEncryptedVault();
-            closeModal('modal-investment');
-            renderAll();
-            showToast('Asset encrypted & saved');
-        }
-
-        async function deleteInvestment(id) {
-            vaultData.investments = vaultData.investments.filter(i => i.id !== id);
-            await saveEncryptedVault();
-            renderAll();
-            showToast('Asset removed');
-        }
-
-        // Cash Balance
-        function openEditCashModal() {
-            document.getElementById('input-cash-balance').value = vaultData.cashBalance;
-            document.getElementById('modal-cash').classList.remove('hidden');
-        }
-
-        async function saveCashBalance(e) {
-            e.preventDefault();
-            vaultData.cashBalance = parseFloat(document.getElementById('input-cash-balance').value) || 0;
-            await saveEncryptedVault();
-            closeModal('modal-cash');
-            renderAll();
-            showToast('Balance updated');
-        }
-
-        // =====================================================================
-        // 6. DOUBLE-CONFIRMATION DATA WIPE & VAULT DESTRUCTION
-        // =====================================================================
-        function confirmClearAllData() {
-            document.getElementById('confirm-title').textContent = 'Zero All Balances & Lists?';
-            document.getElementById('confirm-desc').textContent = 'Keeps your master passphrase and encryption active, but resets all numbers and lists to €0.';
-            document.getElementById('confirm-action-btn').onclick = async () => {
-                vaultData = getDefaultVaultData(false);
-                vaultData.autoLockMs = document.getElementById('settings-autolock').value === 'immediate'
-                    ? 'immediate'
-                    : Number(document.getElementById('settings-autolock').value);
-                await saveEncryptedVault();
-                closeModal('modal-confirm');
-                renderAll();
-                showToast('Vault cleared to €0');
-            };
-            document.getElementById('modal-confirm').classList.remove('hidden');
-        }
-
-        function promptDestroyEntireVault() {
-            document.getElementById('confirm-title').textContent = 'Permanently Destroy Vault?';
-            document.getElementById('confirm-desc').textContent = 'Deletes the encrypted vault and key from this device permanently. Export a .vault.json backup first if you want to keep your records.';
-            document.getElementById('confirm-action-btn').onclick = () => {
-                localStorage.removeItem(ENVELOPE_STORAGE_KEY);
-                closeModal('modal-confirm');
-                lockVault('Vault destroyed');
-            };
-            document.getElementById('modal-confirm').classList.remove('hidden');
-        }
-
-        function promptWipeLockedVault() {
-            document.getElementById('confirm-title').textContent = 'Reset & Erase Encrypted Vault?';
-            document.getElementById('confirm-desc').textContent = 'If you forgot your passphrase, the AES-256 data cannot be recovered. Confirming will erase the existing vault so you can create a new one.';
-            document.getElementById('confirm-action-btn').onclick = () => {
-                localStorage.removeItem(ENVELOPE_STORAGE_KEY);
-                closeModal('modal-confirm');
-                checkLockScreenState();
-            };
-            document.getElementById('modal-confirm').classList.remove('hidden');
-        }
-
-        // Boot Application
-        window.addEventListener('DOMContentLoaded', () => {
-            initTheme();
-            checkLockScreenState();
-        });
-    </script>
-</body>
-</html>
+            const monthlyNet = monthlyIncome - monthlyExpense;
+
+            document.getElementById("stat-networth").innerText = formatCurrency(netWorth);
+            document.getElementById("stat-liquid").innerText = formatCurrency(totalLiquid - totalReserved);
+            document.getElementById("stat-reserved").innerText = formatCurrency(totalReserved);
+            document.getElementById("stat-monthly-net").innerText = format
