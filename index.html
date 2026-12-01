@@ -30,7 +30,7 @@
                     <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
                     <div class="relative">
                         <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase...">
-                        <button onclick="togglePasswordVisibility()" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
+                        <button onclick="togglePasswordVisibility('passphrase-input', 'eye-icon')" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
                             <i id="eye-icon" class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -110,20 +110,20 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Keytrade & ING</span>
+                            <span>Checking Balances</span>
                             <i class="fa-solid fa-wallet text-emerald-400"></i>
                         </div>
                         <div id="stat-checking" class="text-2xl font-bold text-emerald-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Checking current accounts</div>
+                        <div class="text-xs text-slate-500">Keytrade & ING current accounts</div>
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Mediolanum</span>
+                            <span>Savings Balances</span>
                             <i class="fa-solid fa-piggy-bank text-amber-400"></i>
                         </div>
                         <div id="stat-savings" class="text-2xl font-bold text-amber-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Savings account balance</div>
+                        <div class="text-xs text-slate-500">Mediolanum & reserve pockets</div>
                     </div>
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
@@ -233,16 +233,47 @@
             <!-- VAULT SETTINGS TAB -->
             <section id="tab-vault" class="tab-content space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-bold text-base text-white flex items-center gap-2">
-                            <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
-                        </h2>
-                        <p class="text-xs text-slate-400">Export your AES-256 encrypted vault file (`.vault.json`) to safely move between devices.</p>
-                        
-                        <div class="pt-2 flex flex-col gap-3">
-                            <button onclick="exportVaultFile()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-                                <i class="fa-solid fa-download"></i> Export Encrypted Vault (.vault.json)
-                            </button>
+                    <div class="space-y-6">
+                        <!-- Security / Change Passphrase -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-key text-indigo-400"></i> Update Master Passphrase
+                            </h2>
+                            <p class="text-xs text-slate-400">Change the encryption passphrase for your local vault.</p>
+                            
+                            <div class="space-y-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Passphrase</label>
+                                    <input type="password" id="current-pass-input" placeholder="Verify current passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">New Passphrase</label>
+                                    <input type="password" id="new-pass-input" placeholder="Enter new secure passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div id="pass-update-msg" class="text-xs text-emerald-400 hidden">Passphrase updated and re-encrypted successfully!</div>
+                                <button onclick="updateMasterPassphrase()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
+                                    Update Passphrase
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Encrypted Backup -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
+                            </h2>
+                            <p class="text-xs text-slate-400">Export your AES-256 encrypted vault file (`.vault.json`) to safely move between devices.</p>
+                            
+                            <div class="pt-2 flex flex-col gap-3">
+                                <button onclick="exportVaultFile()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                                    <i class="fa-solid fa-download"></i> Export Encrypted Vault (.vault.json)
+                                </button>
+                                
+                                <label class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
+                                    <i class="fa-solid fa-upload"></i> Import & Restore Vault File
+                                    <input type="file" id="import-file-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
+                                </label>
+                            </div>
                         </div>
                     </div>
 
@@ -276,7 +307,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Checking, Revolut" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Checking, ING, Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
@@ -458,9 +489,9 @@
             }
         };
 
-        function togglePasswordVisibility() {
-            const input = document.getElementById("passphrase-input");
-            const icon = document.getElementById("eye-icon");
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
             if (input.type === "password") { input.type = "text"; icon.className = "fa-regular fa-eye-slash"; }
             else { input.type = "password"; icon.className = "fa-regular fa-eye"; }
         }
@@ -490,6 +521,36 @@
             }
         }
 
+        async function updateMasterPassphrase() {
+            const currentPass = document.getElementById("current-pass-input").value;
+            const newPass = document.getElementById("new-pass-input").value;
+            const msgEl = document.getElementById("pass-update-msg");
+            msgEl.classList.add("hidden");
+            if (!currentPass || !newPass) return;
+
+            try {
+                // Verify current passphrase by decrypting
+                const rawStored = localStorage.getItem(STORAGE_KEY);
+                const envelope = JSON.parse(rawStored);
+                const testKey = await deriveKey(currentPass, new Uint8Array(envelope.salt));
+                vaultData = await decryptData(testKey, envelope.iv, envelope.ciphertext);
+
+                // Re-encrypt with new passphrase and fresh salt/iv
+                const newSalt = crypto.getRandomValues(new Uint8Array(16));
+                vaultKey = await deriveKey(newPass, newSalt);
+                const newEncrypted = await encryptData(vaultKey, vaultData);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(newSalt), ...newEncrypted }));
+
+                // Update input field state
+                document.getElementById("passphrase-input").value = newPass;
+                document.getElementById("current-pass-input").value = "";
+                document.getElementById("new-pass-input").value = "";
+                msgEl.classList.remove("hidden");
+            } catch (err) {
+                alert("Current passphrase was incorrect.");
+            }
+        }
+
         function unlockSuccess() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
@@ -500,7 +561,8 @@
             if (!vaultKey) return;
             const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
             const saltBytes = new Uint8Array(rawStored.salt);
-            const currentKey = await deriveKey(document.getElementById("passphrase-input").value, saltBytes);
+            const currentPass = document.getElementById("passphrase-input").value;
+            const currentKey = await deriveKey(currentPass, saltBytes);
             const encryptedEnvelope = await encryptData(currentKey, vaultData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
         }
@@ -839,6 +901,23 @@
             a.download = `vaultflow-backup-${new Date().toISOString().slice(0, 10)}.vault.json`;
             a.click();
             URL.revokeObjectURL(url);
+        }
+
+        async function importVaultFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    JSON.parse(e.target.result);
+                    localStorage.setItem(STORAGE_KEY, e.target.result);
+                    alert("Vault imported successfully! Please re-unlock with your master passphrase.");
+                    location.reload();
+                } catch (err) {
+                    alert("Invalid vault file format.");
+                }
+            };
+            reader.readAsText(file);
         }
     </script>
 </body>
