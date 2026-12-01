@@ -199,7 +199,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="font-bold text-base text-white">Future Purchases & Sinking Funds</h2>
-                        <p class="text-xs text-slate-400">Plan upcoming expenses, target dates, and reserve funds.</p>
+                        <p class="text-xs text-slate-400">Plan upcoming expenses, target dates, reserve funds, and notes.</p>
                     </div>
                     <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Plan
@@ -296,7 +296,7 @@
                 </div>
             </section>
 
-            <!-- CUSTOM DYNAMIC SECTIONS (Rendered for user-added tabs) -->
+            <!-- CUSTOM DYNAMIC SECTIONS -->
             <div id="custom-dynamic-tabs-container">
                 <!-- Populated dynamically -->
             </div>
@@ -485,7 +485,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v6";
+        const STORAGE_KEY = "vaultflow_encrypted_v7";
         let vaultKey = null;
         let vaultData = {
             accounts: [
@@ -499,11 +499,11 @@
                 { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
             plans: [
-                { id: "pl_1", title: "Workshop Table Saw", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High" }
+                { id: "pl_1", title: "Workshop Table Saw", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High", comments: ["Researching sliding table models.", "Need to check workshop clearance."] }
             ],
             categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"],
             customTabs: [],
-            customTabContent: {} // tabId -> HTML string
+            customTabContent: {}
         };
         let charts = {};
 
@@ -565,6 +565,7 @@
                     if (!vaultData.customTabs) vaultData.customTabs = [];
                     if (!vaultData.customTabContent) vaultData.customTabContent = {};
                     vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
+                    vaultData.plans.forEach(p => { if (!p.comments) p.comments = []; });
                     unlockSuccess();
                 } catch (err) {
                     errorEl.classList.add("hidden");
@@ -643,7 +644,6 @@
                 </button>
             `).join('');
 
-            // Also render dynamic sections for custom tabs
             document.getElementById("custom-dynamic-tabs-container").innerHTML = custom.map(t => `
                 <section id="tab-${t.id}" class="tab-content space-y-6 hidden">
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
@@ -714,7 +714,6 @@
                 else if (cf.type === 'transfer') monthlyTrans += val;
             });
 
-            // Dynamic overview stats cards based on active accounts
             document.getElementById("overview-stats-grid").innerHTML = `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                     <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
@@ -1033,6 +1032,7 @@
         function renderPlans() {
             document.getElementById("plans-grid").innerHTML = vaultData.plans.map(pl => {
                 const pct = Math.min(100, Math.round((pl.saved / pl.target) * 100));
+                const comments = pl.comments || [];
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between">
@@ -1049,13 +1049,57 @@
                         <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
                             <div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div>
                         </div>
-                        <div class="flex justify-end gap-2 pt-2">
-                            <button onclick="openPlanModal('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+
+                        <!-- Comment Section -->
+                        <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-2">
+                            <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">
+                                <span><i class="fa-regular fa-comments mr-1 text-indigo-400"></i> Notes & Comments</span>
+                                <span class="text-[10px] text-slate-500">${comments.length} item(s)</span>
+                            </div>
+                            <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                                ${comments.length === 0 ? '<div class="text-[11px] text-slate-500 italic">No notes added yet.</div>' : ''}
+                                ${comments.map((c, cIdx) => `
+                                    <div class="flex items-start justify-between bg-slate-900/80 rounded-lg p-2 text-xs gap-2">
+                                        <span class="text-slate-200 break-words flex-1">${c}</span>
+                                        <button onclick="deletePlanComment('${pl.id}', ${cIdx})" class="text-rose-400 hover:text-rose-300 text-[10px]"><i class="fa-solid fa-xmark"></i></button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <div class="flex gap-2 pt-1">
+                                <input type="text" id="comment-input-${pl.id}" placeholder="Add a note or update..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlanComment('${pl.id}')">
+                                <button onclick="addPlanComment('${pl.id}')" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs transition">Add</button>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end gap-2 pt-1 border-t border-slate-800/60">
+                            <button onclick="openPlanModal('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
+                            <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
                         </div>
                     </div>
                 `;
             }).join('');
+        }
+
+        async function addPlanComment(planId) {
+            const input = document.getElementById(`comment-input-${planId}`);
+            const val = input.value.trim();
+            if (!val) return;
+            const plan = vaultData.plans.find(p => p.id === planId);
+            if (plan) {
+                if (!plan.comments) plan.comments = [];
+                plan.comments.push(val);
+                await persistVault();
+                renderPlans();
+            }
+        }
+
+        async function deletePlanComment(planId, commentIdx) {
+            const plan = vaultData.plans.find(p => p.id === planId);
+            if (plan && plan.comments) {
+                plan.comments.splice(commentIdx, 1);
+                await persistVault();
+                renderPlans();
+            }
         }
 
         function openPlanModal(id = null) {
@@ -1091,7 +1135,7 @@
                 const pl = vaultData.plans.find(p => p.id === id);
                 pl.title = title; pl.target = target; pl.saved = saved; pl.date = date; pl.priority = priority;
             } else {
-                vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, date, priority });
+                vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, date, priority, comments: [] });
             }
             closeModal("plan-modal");
             await persistVault();
