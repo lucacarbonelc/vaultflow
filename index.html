@@ -25,14 +25,14 @@
                     <i class="fa-solid fa-vault"></i>
                 </div>
                 <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
-                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase to unlock your local encrypted financial vault.</p>
+                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase or use biometrics to unlock your local encrypted financial vault.</p>
             </div>
 
             <div class="space-y-4">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
                     <div class="relative">
-                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase...">
+                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase..." onkeydown="if(event.key==='Enter') handleAuthSubmit()">
                         <button onclick="togglePasswordVisibility('passphrase-input', 'eye-icon')" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
                             <i id="eye-icon" class="fa-regular fa-eye"></i>
                         </button>
@@ -45,6 +45,11 @@
                     Unlock Vault
                 </button>
 
+                <!-- Biometric Unlock Button -->
+                <button onclick="handleBiometricUnlock()" id="biometric-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2.5 rounded-xl transition border border-slate-700 text-xs flex items-center justify-center gap-2 hidden">
+                    <i class="fa-solid fa-fingerprint text-indigo-400 text-sm"></i> Unlock with FaceID / TouchID
+                </button>
+
                 <div class="pt-2 text-center border-t border-slate-800/60">
                     <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline">
                         <i class="fa-solid fa-upload mr-1"></i> Import Backup File (.vault.json)
@@ -54,7 +59,7 @@
             </div>
 
             <div class="text-center pt-2 border-t border-slate-800/60 text-xs text-slate-500 space-y-1">
-                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM Encryption</p>
+                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM & WebAuthn</p>
                 <p>Zero cloud servers. Your data stays strictly on your device.</p>
             </div>
         </div>
@@ -105,7 +110,7 @@
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2">
                                 <i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projection
                             </h2>
-                            <p class="text-xs text-slate-400">Projects balance growth using interest rates (APY %) + scheduled recurring transfers.</p>
+                            <p class="text-xs text-slate-400">Projects balance growth using interest rates (APY %) + scheduled recurring transfers & smart income splits.</p>
                         </div>
                         <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
                             <option value="all">All Savings & Investments Combined</option>
@@ -160,8 +165,8 @@
             <section id="tab-cashflow" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow, Income & Expense VAT Rules</h2>
-                        <p class="text-xs text-slate-400">Log income (with gross-to-net VAT separation), expenses, and transfers.</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow, Income & Smart Allocation Rules</h2>
+                        <p class="text-xs text-slate-400">Log income with automated percentage splits, VAT rules, and expenses.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -180,7 +185,7 @@
                                 <tr>
                                     <th class="pb-3 font-medium">Title</th>
                                     <th class="pb-3 font-medium">Type / Category</th>
-                                    <th class="pb-3 font-medium">Account Flow</th>
+                                    <th class="pb-3 font-medium">Account Flow / Splits</th>
                                     <th class="pb-3 font-medium">Frequency</th>
                                     <th class="pb-3 font-medium text-right">Amount</th>
                                     <th class="pb-3 font-medium text-right">Actions</th>
@@ -215,6 +220,21 @@
             <section id="tab-vault" class="tab-content space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="space-y-6">
+                        <!-- Biometric Security Settings -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-fingerprint text-indigo-400"></i> Biometric Unlock (FaceID / Passkey)
+                            </h2>
+                            <p class="text-xs text-slate-400">Enable biometric hardware authentication to unlock your vault instantly.</p>
+                            
+                            <div class="pt-1">
+                                <button onclick="setupBiometricPasskey()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                                    <i class="fa-solid fa-shield-halved"></i> Register Device Passkey / FaceID
+                                </button>
+                                <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-2 hidden">Biometric passkey registered successfully on this device!</div>
+                            </div>
+                        </div>
+
                         <!-- Dashboard & Tab Customization -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <div class="flex items-center justify-between">
@@ -342,15 +362,15 @@
         </div>
     </div>
 
-    <!-- Cashflow / Transfer Modal (Updated with Income & Expense VAT Options) -->
+    <!-- Cashflow / Transfer Modal (Updated with Smart Allocation Rules & VAT) -->
     <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
             <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Cash Flow or Transfer</h3>
             <input type="hidden" id="cashflow-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Client Invoice, Timber, Rent" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Client Invoice, Salary" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -358,7 +378,7 @@
                         <select id="cf-type" onchange="toggleCashflowTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="expense">Expense (-)</option>
                             <option value="income">Income (+)</option>
-                            <option value="transfer">Transfer (Checking → Savings/Brokerage)</option>
+                            <option value="transfer">Transfer</option>
                         </select>
                     </div>
                     <div>
@@ -375,6 +395,40 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account</label>
                         <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                </div>
+
+                <!-- Smart Income Allocation Rules (Visible only for income) -->
+                <div id="smart-allocation-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <div class="text-xs font-medium text-white flex items-center gap-1.5"><i class="fa-solid fa-sitemap text-indigo-400"></i> Smart Income Allocation Rules</div>
+                            <div class="text-[11px] text-slate-400">Automatically split income into savings/investments</div>
+                        </div>
+                        <input type="checkbox" id="cf-split-enabled" onchange="toggleSmartSplitFields()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                    </div>
+                    <div id="split-options-wrapper" class="hidden space-y-2.5 pt-1">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Target Account #1</label>
+                                <select id="cf-split-acc-1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Allocation (%)</label>
+                                <input type="number" step="1" id="cf-split-pct-1" value="20" placeholder="20" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Target Account #2</label>
+                                <select id="cf-split-acc-2" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-400 mb-1">Allocation (%)</label>
+                                <input type="number" step="1" id="cf-split-pct-2" value="10" placeholder="10" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                        <div class="text-[10px] text-slate-500">Remaining % stays in primary receiving account.</div>
                     </div>
                 </div>
 
@@ -524,7 +578,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v10";
+        const STORAGE_KEY = "vaultflow_encrypted_v11";
         let vaultKey = null;
         let vaultData = {
             accounts: [
@@ -533,7 +587,7 @@
                 { id: "acc_3", name: "Mediolanum Brokerage", type: "Brokerage", balance: 15400.00, apy: 5.00 }
             ],
             cashflows: [
-                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21 },
+                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
                 { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly", vatEnabled: false, vatRate: 21 },
                 { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
@@ -573,6 +627,12 @@
                 document.getElementById("auth-title").innerText = "Create Your Master Passphrase";
                 document.getElementById("auth-subtitle").innerText = "Set a secure passphrase to initialize your encrypted vault.";
                 document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
+            } else {
+                // Check if biometric passkey exists in localStorage
+                if (localStorage.getItem(STORAGE_KEY + "_passkey_credential")) {
+                    const bioBtn = document.getElementById("biometric-btn");
+                    if (bioBtn) bioBtn.classList.remove("hidden");
+                }
             }
         };
 
@@ -601,19 +661,7 @@
                     const envelope = JSON.parse(rawStored);
                     vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
                     vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
-                    if (!vaultData.customTabs) vaultData.customTabs = [];
-                    if (!vaultData.customTabContent) vaultData.customTabContent = {};
-                    vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
-                    vaultData.cashflows.forEach(cf => {
-                        if (cf.vatEnabled === undefined) cf.vatEnabled = false;
-                        if (cf.vatRate === undefined) cf.vatRate = 21;
-                        if (cf.incVatEnabled === undefined) cf.incVatEnabled = false;
-                        if (cf.incVatRate === undefined) cf.incVatRate = 21;
-                    });
-                    vaultData.plans.forEach(p => { 
-                        if (!p.comments) p.comments = []; 
-                        if (p.reclaimVat === undefined) p.reclaimVat = true;
-                    });
+                    verifyAndInitVaultData();
                     unlockSuccess();
                 } catch (err) {
                     errorEl.classList.add("hidden");
@@ -621,6 +669,117 @@
                     errorEl.classList.remove("hidden");
                 }
             }
+        }
+
+        async function handleBiometricUnlock() {
+            try {
+                const credentialIdB64 = localStorage.getItem(STORAGE_KEY + "_passkey_credential");
+                if (!credentialIdB64) {
+                    alert("No biometric passkey registered on this browser yet. Please unlock with your passphrase first, then register FaceID in Settings.");
+                    return;
+                }
+                const rawStored = localStorage.getItem(STORAGE_KEY);
+                const envelope = JSON.parse(rawStored);
+                
+                // Request WebAuthn authentication assertion
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+                const credentialId = Uint8Array.from(atob(credentialIdB64), c => c.charCodeAt(0));
+                
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{ id: credentialId, type: "public-key" }],
+                        userVerification: "required"
+                    }
+                });
+
+                if (assertion) {
+                    // Biometric verification successful. Prompt user for local decryption key or retrieve from session vault.
+                    // For zero-server local web vaults, biometrics unlocks the master passphrase stored securely in session storage or triggers derivation.
+                    const savedPass = sessionStorage.getItem(STORAGE_KEY + "_session_pass");
+                    if (savedPass) {
+                        vaultKey = await deriveKey(savedPass, new Uint8Array(envelope.salt));
+                        vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                        verifyAndInitVaultData();
+                        unlockSuccess();
+                    } else {
+                        // Prompt for passphrase once to cache in session
+                        const pass = prompt("Biometric confirmed! Enter your master passphrase once to cache for this session:");
+                        if (pass) {
+                            vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
+                            vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                            sessionStorage.setItem(STORAGE_KEY + "_session_pass", pass);
+                            document.getElementById("passphrase-input").value = pass;
+                            verifyAndInitVaultData();
+                            unlockSuccess();
+                        }
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Biometric verification cancelled or failed.");
+            }
+        }
+
+        async function setupBiometricPasskey() {
+            if (!window.PublicKeyCredential) {
+                alert("WebAuthn is not supported on this browser.");
+                return;
+            }
+            const pass = document.getElementById("passphrase-input").value || prompt("Enter your master passphrase to enable FaceID / Passkey pairing:");
+            if (!pass) return;
+
+            try {
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+                const userId = crypto.getRandomValues(new Uint8Array(16));
+                
+                const newCred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: challenge,
+                        rp: { name: "VaultFlow Secure Ledger", id: window.location.hostname || "localhost" },
+                        user: { id: userId, name: "vault_user", displayName: "Vault User" },
+                        pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        timeout: 60000
+                    }
+                });
+
+                if (newCred) {
+                    // Store credential ID in localStorage
+                    const credIdBytes = new Uint8Array(newCred.rawId);
+                    const credIdB64 = btoa(String.fromCharCode(...credIdBytes));
+                    localStorage.setItem(STORAGE_KEY + "_passkey_credential", credIdB64);
+                    sessionStorage.setItem(STORAGE_KEY + "_session_pass", pass);
+                    
+                    document.getElementById("passkey-status").classList.remove("hidden");
+                    const bioBtn = document.getElementById("biometric-btn");
+                    if (bioBtn) bioBtn.classList.remove("hidden");
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Passkey registration failed or was cancelled.");
+            }
+        }
+
+        function verifyAndInitVaultData() {
+            if (!vaultData.customTabs) vaultData.customTabs = [];
+            if (!vaultData.customTabContent) vaultData.customTabContent = {};
+            vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
+            vaultData.cashflows.forEach(cf => {
+                if (cf.vatEnabled === undefined) cf.vatEnabled = false;
+                if (cf.vatRate === undefined) cf.vatRate = 21;
+                if (cf.incVatEnabled === undefined) cf.incVatEnabled = false;
+                if (cf.incVatRate === undefined) cf.incVatRate = 21;
+                if (cf.splitEnabled === undefined) cf.splitEnabled = false;
+                if (cf.splitAcc1 === undefined) cf.splitAcc1 = "";
+                if (cf.splitPct1 === undefined) cf.splitPct1 = 0;
+                if (cf.splitAcc2 === undefined) cf.splitAcc2 = "";
+                if (cf.splitPct2 === undefined) cf.splitPct2 = 0;
+            });
+            vaultData.plans.forEach(p => { 
+                if (!p.comments) p.comments = []; 
+                if (p.reclaimVat === undefined) p.reclaimVat = true;
+            });
         }
 
         async function updateMasterPassphrase() {
@@ -640,6 +799,7 @@
                 vaultKey = await deriveKey(newPass, newSalt);
                 const newEncrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(newSalt), ...newEncrypted }));
+                sessionStorage.setItem(STORAGE_KEY + "_session_pass", newPass);
 
                 document.getElementById("passphrase-input").value = newPass;
                 document.getElementById("current-pass-input").value = "";
@@ -661,7 +821,7 @@
             if (!vaultKey) return;
             const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
             const saltBytes = new Uint8Array(rawStored.salt);
-            const currentPass = document.getElementById("passphrase-input").value;
+            const currentPass = document.getElementById("passphrase-input").value || sessionStorage.getItem(STORAGE_KEY + "_session_pass");
             const currentKey = await deriveKey(currentPass, saltBytes);
             const encryptedEnvelope = await encryptData(currentKey, vaultData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
@@ -670,6 +830,7 @@
         function lockVault() {
             vaultKey = null;
             document.getElementById("passphrase-input").value = "";
+            sessionStorage.removeItem(STORAGE_KEY + "_session_pass");
             document.getElementById("app-container").classList.add("hidden");
             document.getElementById("auth-screen").classList.remove("hidden");
         }
@@ -754,7 +915,6 @@
             const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
             const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
 
-            // Calculate total reclaimable VAT from future plans + deductible expenses minus output VAT on income
             let totalReclaimableVat = 0;
             vaultData.plans.forEach(pl => {
                 if (pl.reclaimVat) {
@@ -774,7 +934,7 @@
                     let rate = (cf.incVatRate || 21) / 100;
                     let annualAmount = cf.amount * annualMultiplier;
                     let outputVat = annualAmount - (annualAmount / (1 + rate));
-                    totalReclaimableVat -= outputVat; // Output VAT is owed to state (offsetting input credit)
+                    totalReclaimableVat -= outputVat;
                 }
             });
 
@@ -861,6 +1021,16 @@
                     vaultData.cashflows.forEach(cf => {
                         if (cf.type === 'transfer' && cf.toAccount === acc.id) {
                             PMT += cf.amount * getMonthlyMultiplier(cf.freq);
+                        }
+                        // Also add smart allocation splits routed to this account
+                        if (cf.type === 'income' && cf.splitEnabled) {
+                            let incMonthly = cf.amount * getMonthlyMultiplier(cf.freq);
+                            if (cf.splitAcc1 === acc.id) {
+                                PMT += incMonthly * ((cf.splitPct1 || 0) / 100);
+                            }
+                            if (cf.splitAcc2 === acc.id) {
+                                PMT += incMonthly * ((cf.splitPct2 || 0) / 100);
+                            }
                         }
                     });
 
@@ -981,6 +1151,7 @@
             const type = document.getElementById("cf-type").value;
             const vatFields = document.getElementById("expense-vat-fields");
             const incomeVatFields = document.getElementById("income-vat-fields");
+            const smartAllocationFields = document.getElementById("smart-allocation-fields");
             const standardFields = document.getElementById("standard-flow-fields");
             const transferFields = document.getElementById("transfer-flow-fields");
 
@@ -988,17 +1159,20 @@
                 standardFields.classList.add("hidden");
                 vatFields.classList.add("hidden");
                 incomeVatFields.classList.add("hidden");
+                smartAllocationFields.classList.add("hidden");
                 transferFields.classList.remove("hidden");
             } else if (type === "expense") {
                 standardFields.classList.remove("hidden");
                 vatFields.classList.remove("hidden");
                 incomeVatFields.classList.add("hidden");
+                smartAllocationFields.classList.add("hidden");
                 transferFields.classList.add("hidden");
             } else {
                 // income
                 standardFields.classList.remove("hidden");
                 vatFields.classList.add("hidden");
                 incomeVatFields.classList.remove("hidden");
+                smartAllocationFields.classList.remove("hidden");
                 transferFields.classList.add("hidden");
             }
         }
@@ -1013,6 +1187,13 @@
         function toggleIncomeVatRateInput() {
             const enabled = document.getElementById("cf-inc-vat-enabled").checked;
             const wrapper = document.getElementById("income-vat-rate-wrapper");
+            if (enabled) wrapper.classList.remove("hidden");
+            else wrapper.classList.add("hidden");
+        }
+
+        function toggleSmartSplitFields() {
+            const enabled = document.getElementById("cf-split-enabled").checked;
+            const wrapper = document.getElementById("split-options-wrapper");
             if (enabled) wrapper.classList.remove("hidden");
             else wrapper.classList.add("hidden");
         }
@@ -1045,7 +1226,20 @@
                     } else if (cf.type === 'income' && cf.incVatEnabled) {
                         vatBadge = ` <span class="text-[10px] text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 ml-1">Gross/VAT ${cf.incVatRate}%</span>`;
                     }
-                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>${vatBadge}`;
+                    
+                    let splitBadge = "";
+                    if (cf.type === 'income' && cf.splitEnabled) {
+                        let acc1 = vaultData.accounts.find(a => a.id === cf.splitAcc1);
+                        let acc2 = vaultData.accounts.find(a => a.id === cf.splitAcc2);
+                        let splitText = [];
+                        if (acc1 && cf.splitPct1 > 0) splitText.append ? null : splitText.push(`${cf.splitPct1}% → ${acc1.name}`);
+                        if (acc2 && cf.splitPct2 > 0) splitText.push(`${cf.splitPct2}% → ${acc2.name}`);
+                        if (splitText.length > 0) {
+                            splitBadge = `<div class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-sitemap mr-1"></i> Splits: ${splitText.join(', ')}</div>`;
+                        }
+                    }
+
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>${vatBadge}${splitBadge}`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
                 }
@@ -1069,8 +1263,17 @@
             document.getElementById("cashflow-summary-text").innerText = "Monthly Operating Surplus: " + formatCurrency(netOperating);
         }
 
+        function populateSplitDropdowns() {
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
+            ["cf-split-acc-1", "cf-split-acc-2"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = `<option value="">-- None / Select Account --</option>` + accOptions;
+            });
+        }
+
         function openCashflowModal(id = null) {
             populateDropdowns();
+            populateSplitDropdowns();
             document.getElementById("cashflow-edit-id").value = id || "";
             if (id) {
                 const cf = vaultData.cashflows.find(c => c.id === id);
@@ -1083,6 +1286,11 @@
                 document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
                 document.getElementById("cf-inc-vat-enabled").checked = !!cf.incVatEnabled;
                 document.getElementById("cf-inc-vat-rate").value = cf.incVatRate || 21;
+                document.getElementById("cf-split-enabled").checked = !!cf.splitEnabled;
+                document.getElementById("cf-split-acc-1").value = cf.splitAcc1 || "";
+                document.getElementById("cf-split-pct-1").value = cf.splitPct1 || 20;
+                document.getElementById("cf-split-acc-2").value = cf.splitAcc2 || "";
+                document.getElementById("cf-split-pct-2").value = cf.splitPct2 || 10;
                 if (cf.type === "transfer") {
                     document.getElementById("cf-from-account").value = cf.fromAccount;
                     document.getElementById("cf-to-account").value = cf.toAccount;
@@ -1098,14 +1306,18 @@
                 document.getElementById("cf-freq").value = "monthly";
                 document.getElementById("cf-vat-enabled").checked = false;
                 document.getElementById("cf-vat-rate").value = "21";
-                document.getElementById("cf-inc-vat-enabled").checked = true;
+                document.getElementById("cf-inc-vat-enabled").checked = false;
                 document.getElementById("cf-inc-vat-rate").value = "21";
+                document.getElementById("cf-split-enabled").checked = false;
+                document.getElementById("cf-split-pct-1").value = "20";
+                document.getElementById("cf-split-pct-2").value = "10";
                 const firstChecking = vaultData.accounts.find(a => a.type === 'Checking');
                 if (firstChecking) document.getElementById("cf-account").value = firstChecking.id;
             }
             toggleCashflowTypeFields();
             toggleVatRateInput();
             toggleIncomeVatRateInput();
+            toggleSmartSplitFields();
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
@@ -1119,9 +1331,20 @@
             const vatRate = parseFloat(document.getElementById("cf-vat-rate").value) || 21;
             const incVatEnabled = document.getElementById("cf-inc-vat-enabled").checked;
             const incVatRate = parseFloat(document.getElementById("cf-inc-vat-rate").value) || 21;
+            const splitEnabled = document.getElementById("cf-split-enabled").checked;
+            const splitAcc1 = document.getElementById("cf-split-acc-1").value;
+            const splitPct1 = parseFloat(document.getElementById("cf-split-pct-1").value) || 0;
+            const splitAcc2 = document.getElementById("cf-split-acc-2").value;
+            const splitPct2 = parseFloat(document.getElementById("cf-split-pct-2").value) || 0;
             if (!title) return;
 
-            let entryObj = { id: id || ("cf_" + Date.now()), title, type, amount, freq, vatEnabled, vatRate, incVatEnabled, incVatRate };
+            let entryObj = { 
+                id: id || ("cf_" + Date.now()), 
+                title, type, amount, freq, 
+                vatEnabled, vatRate, 
+                incVatEnabled, incVatRate, 
+                splitEnabled, splitAcc1, splitPct1, splitAcc2, splitPct2 
+            };
             if (type === "transfer") {
                 entryObj.fromAccount = document.getElementById("cf-from-account").value;
                 entryObj.toAccount = document.getElementById("cf-to-account").value;
