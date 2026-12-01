@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VaultFlow - Multi-Account Financial Ledger & Tracker</title>
+    <title>VaultFlow - Secure Personal Finance & Multi-Account Ledger</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -14,8 +14,51 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+            <div class="text-center space-y-2">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 text-2xl mb-2">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
+                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase to unlock your local encrypted financial vault.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
+                    <div class="relative">
+                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase...">
+                        <button onclick="togglePasswordVisibility('passphrase-input', 'eye-icon')" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="auth-error" class="text-xs text-rose-400 text-center hidden">Incorrect passphrase or corrupted vault data.</div>
+
+                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
+                    Unlock Vault
+                </button>
+
+                <div class="pt-2 text-center border-t border-slate-800/60">
+                    <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline">
+                        <i class="fa-solid fa-upload mr-1"></i> Import Backup File (.vault.json)
+                        <input type="file" id="mobile-import-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+
+            <div class="text-center pt-2 border-t border-slate-800/60 text-xs text-slate-500 space-y-1">
+                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM Encryption</p>
+                <p>Zero cloud servers. Your data stays strictly on your device.</p>
+            </div>
+        </div>
+    </div>
+
     <!-- MAIN APP CONTAINER -->
-    <div id="app-container" class="flex-1 flex flex-col max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24 space-y-6">
+    <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
         
         <!-- HEADER -->
         <header class="flex items-center justify-between pb-6 border-b border-slate-800">
@@ -25,21 +68,21 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
-                        VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active Ledger</span>
+                        VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Multi-Account Financial Tracker & Cash Flow</p>
+                    <p class="text-xs text-slate-400">Multi-Account Financial Ledger & Tracker</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2">
-                <button onclick="exportBackup()" title="Export JSON Backup" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
-                    <i class="fa-solid fa-download text-indigo-400"></i> <span class="hidden sm:inline">Export Backup</span>
+                <button onclick="lockVault()" title="Lock Vault Now" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-rose-400"></i> <span class="hidden sm:inline">Lock Vault</span>
                 </button>
             </div>
         </header>
 
         <!-- NAVIGATION TABS -->
-        <nav class="flex gap-2 overflow-x-auto py-2 no-scrollbar">
+        <nav class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
             <button onclick="switchTab('overview')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap" data-tab="overview">
                 <i class="fa-solid fa-chart-pie"></i> Overview
             </button>
@@ -52,13 +95,13 @@
             <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
                 <i class="fa-solid fa-bullseye"></i> Future Plans
             </button>
-            <button onclick="switchTab('settings')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="settings">
-                <i class="fa-solid fa-gear"></i> Settings
+            <button onclick="switchTab('vault')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="vault">
+                <i class="fa-solid fa-shield-keyhole"></i> Vault Settings
             </button>
         </nav>
 
         <!-- MAIN CONTENT SECTIONS -->
-        <main class="flex-1 space-y-6">
+        <main class="flex-1 space-y-6 pt-2">
 
             <!-- OVERVIEW TAB -->
             <section id="tab-overview" class="tab-content space-y-6">
@@ -194,24 +237,50 @@
                 </div>
             </section>
 
-            <!-- SETTINGS TAB -->
-            <section id="tab-settings" class="tab-content space-y-6 hidden">
+            <!-- VAULT SETTINGS TAB -->
+            <section id="tab-vault" class="tab-content space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-bold text-base text-white flex items-center gap-2">
-                            <i class="fa-solid fa-file-arrow-down text-indigo-400"></i> Backup & Cross-Device Sync
-                        </h2>
-                        <p class="text-xs text-slate-400">Export or import your ledger backup JSON file to sync smoothly between your Mac laptop and iPhone.</p>
-                        
-                        <div class="pt-2 flex flex-col gap-3">
-                            <button onclick="exportBackup()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-                                <i class="fa-solid fa-download"></i> Export Backup (.json)
-                            </button>
+                    <div class="space-y-6">
+                        <!-- Update Passphrase -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-key text-indigo-400"></i> Update Master Passphrase
+                            </h2>
+                            <p class="text-xs text-slate-400">Change the encryption passphrase for your local vault.</p>
                             
-                            <label class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
-                                <i class="fa-solid fa-upload"></i> Import Backup (.json)
-                                <input type="file" id="import-file-input" accept=".json" onchange="importBackup(event)" class="hidden">
-                            </label>
+                            <div class="space-y-3 pt-1">
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Passphrase</label>
+                                    <input type="password" id="current-pass-input" placeholder="Verify current passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-slate-400 mb-1">New Passphrase</label>
+                                    <input type="password" id="new-pass-input" placeholder="Enter new secure passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                </div>
+                                <div id="pass-update-msg" class="text-xs text-emerald-400 hidden">Passphrase updated and re-encrypted successfully!</div>
+                                <button onclick="updateMasterPassphrase()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
+                                    Update Passphrase
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Encrypted Backup -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
+                            </h2>
+                            <p class="text-xs text-slate-400">Export your AES-256 encrypted vault file (`.vault.json`) to safely move between devices.</p>
+                            
+                            <div class="pt-2 flex flex-col gap-3">
+                                <button onclick="exportVaultFile()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                                    <i class="fa-solid fa-download"></i> Export Encrypted Vault (.vault.json)
+                                </button>
+                                
+                                <label class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer border border-slate-700">
+                                    <i class="fa-solid fa-upload"></i> Import & Restore Vault File
+                                    <input type="file" id="import-file-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
+                                </label>
+                            </div>
                         </div>
                     </div>
 
@@ -376,9 +445,10 @@
         </div>
     </div>
 
-    <!-- APP SCRIPT -->
+    <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_ledger_state_v4";
+        const STORAGE_KEY = "vaultflow_encrypted_v4";
+        let vaultKey = null;
         let vaultData = {
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00 },
@@ -396,20 +466,116 @@
         };
         let charts = {};
 
+        async function deriveKey(passphrase, saltBytes, iterations = 310000) {
+            const enc = new TextEncoder();
+            const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]);
+            return await crypto.subtle.deriveKey(
+                { name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" },
+                baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+            );
+        }
+
+        async function encryptData(secretKey, dataObj) {
+            const iv = crypto.getRandomValues(new Uint8Array(12));
+            const encoded = new TextEncoder().encode(JSON.stringify(dataObj));
+            const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, secretKey, encoded);
+            return { iv: Array.from(iv), ciphertext: Array.from(new Uint8Array(ciphertext)) };
+        }
+
+        async function decryptData(secretKey, ivArr, ciphertextArr) {
+            const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(ivArr) }, secretKey, new Uint8Array(ciphertextArr));
+            return JSON.parse(new TextDecoder().decode(decrypted));
+        }
+
         window.onload = function() {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                try {
-                    vaultData = JSON.parse(saved);
-                } catch(e) { console.error(e); }
-            } else {
-                persistState();
+            const rawStored = localStorage.getItem(STORAGE_KEY);
+            if (!rawStored) {
+                document.getElementById("auth-title").innerText = "Create Your Master Passphrase";
+                document.getElementById("auth-subtitle").innerText = "Set a secure passphrase to initialize your encrypted vault.";
+                document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
             }
-            refreshAllViews();
         };
 
-        function persistState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(vaultData));
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === "password") { input.type = "text"; icon.className = "fa-regular fa-eye-slash"; }
+            else { input.type = "password"; icon.className = "fa-regular fa-eye"; }
+        }
+
+        async function handleAuthSubmit() {
+            const pass = document.getElementById("passphrase-input").value;
+            const rawStored = localStorage.getItem(STORAGE_KEY);
+            const errorEl = document.getElementById("auth-error");
+            errorEl.classList.add("hidden");
+            if (!pass) return;
+
+            if (!rawStored) {
+                const salt = crypto.getRandomValues(new Uint8Array(16));
+                vaultKey = await deriveKey(pass, salt);
+                const encrypted = await encryptData(vaultKey, vaultData);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
+                unlockSuccess();
+            } else {
+                try {
+                    const envelope = JSON.parse(rawStored);
+                    vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
+                    vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                    unlockSuccess();
+                } catch (err) {
+                    errorEl.classList.remove("hidden");
+                }
+            }
+        }
+
+        async function updateMasterPassphrase() {
+            const currentPass = document.getElementById("current-pass-input").value;
+            const newPass = document.getElementById("new-pass-input").value;
+            const msgEl = document.getElementById("pass-update-msg");
+            msgEl.classList.add("hidden");
+            if (!currentPass || !newPass) return;
+
+            try {
+                const rawStored = localStorage.getItem(STORAGE_KEY);
+                const envelope = JSON.parse(rawStored);
+                const testKey = await deriveKey(currentPass, new Uint8Array(envelope.salt));
+                vaultData = await decryptData(testKey, envelope.iv, envelope.ciphertext);
+
+                const newSalt = crypto.getRandomValues(new Uint8Array(16));
+                vaultKey = await deriveKey(newPass, newSalt);
+                const newEncrypted = await encryptData(vaultKey, vaultData);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(newSalt), ...newEncrypted }));
+
+                document.getElementById("passphrase-input").value = newPass;
+                document.getElementById("current-pass-input").value = "";
+                document.getElementById("new-pass-input").value = "";
+                msgEl.classList.remove("hidden");
+            } catch (err) {
+                alert("Current passphrase was incorrect.");
+            }
+        }
+
+        function unlockSuccess() {
+            document.getElementById("auth-screen").classList.add("hidden");
+            document.getElementById("app-container").classList.remove("hidden");
+            refreshAllViews();
+        }
+
+        async function persistVault() {
+            if (!vaultKey) return;
+            const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+            const saltBytes = new Uint8Array(rawStored.salt);
+            const currentPass = document.getElementById("passphrase-input").value;
+            const currentKey = await deriveKey(currentPass, saltBytes);
+            const encryptedEnvelope = await encryptData(currentKey, vaultData);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
+        }
+
+        function lockVault() {
+            vaultKey = null;
+            document.getElementById("passphrase-input").value = "";
+            document.getElementById("app-container").classList.add("hidden");
+            document.getElementById("auth-screen").classList.remove("hidden");
         }
 
         function switchTab(tabId) {
@@ -424,7 +590,7 @@
             if (tabId === "accounts") renderAccounts();
             if (tabId === "cashflow") renderCashflow();
             if (tabId === "plans") renderPlans();
-            if (tabId === "settings") renderSettings();
+            if (tabId === "vault") renderVaultSettings();
         }
 
         function refreshAllViews() {
@@ -432,7 +598,7 @@
             renderAccounts();
             renderCashflow();
             renderPlans();
-            renderSettings();
+            renderVaultSettings();
             populateDropdowns();
         }
 
@@ -525,7 +691,7 @@
             document.getElementById("account-modal").classList.remove("hidden");
         }
 
-        function saveAccount() {
+        async function saveAccount() {
             const id = document.getElementById("account-edit-id").value;
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
@@ -539,24 +705,19 @@
                 vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance });
             }
             closeModal("account-modal");
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
-        function deleteAccount(id) {
+        async function deleteAccount(id) {
             vaultData.accounts = vaultData.accounts.filter(a => a.id !== id);
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
         function renderCashflow() {
-            let totalMonthly = 0;
             document.getElementById("cashflow-table-body").innerHTML = vaultData.cashflows.map(cf => {
                 const acc = vaultData.accounts.find(a => a.id === cf.account);
-                let m = cf.freq === 'weekly' ? 4.33 : (cf.freq === 'quarterly' ? 1/3 : (cf.freq === 'annual' ? 1/12 : (cf.freq === 'one-time' ? 0 : 1)));
-                let val = cf.amount * m;
-                if (cf.type === 'income') totalMonthly += val; else totalMonthly -= val;
-
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3 font-medium text-white">${cf.title}</td>
@@ -573,7 +734,6 @@
                     </tr>
                 `;
             }).join('');
-            document.getElementById("cashflow-summary-text").innerText = "Prerated Monthly Net: " + formatCurrency(totalMonthly);
         }
 
         function openCashflowModal(id = null) {
@@ -596,7 +756,7 @@
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
-        function saveCashflow() {
+        async function saveCashflow() {
             const id = document.getElementById("cashflow-edit-id").value;
             const title = document.getElementById("cf-title").value;
             const type = document.getElementById("cf-type").value;
@@ -613,13 +773,13 @@
                 vaultData.cashflows.push({ id: "cf_" + Date.now(), title, type, amount, category, account, freq });
             }
             closeModal("cashflow-modal");
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
-        function deleteCashflow(id) {
+        async function deleteCashflow(id) {
             vaultData.cashflows = vaultData.cashflows.filter(c => c.id !== id);
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
@@ -671,7 +831,7 @@
             document.getElementById("plan-modal").classList.remove("hidden");
         }
 
-        function savePlan() {
+        async function savePlan() {
             const id = document.getElementById("plan-edit-id").value;
             const title = document.getElementById("pl-title").value;
             const target = parseFloat(document.getElementById("pl-target").value) || 0;
@@ -687,17 +847,17 @@
                 vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, date, priority });
             }
             closeModal("plan-modal");
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
-        function deletePlan(id) {
+        async function deletePlan(id) {
             vaultData.plans = vaultData.plans.filter(p => p.id !== id);
-            persistState();
+            await persistVault();
             refreshAllViews();
         }
 
-        function renderSettings() {
+        function renderVaultSettings() {
             document.getElementById("categories-list").innerHTML = vaultData.categories.map((cat, idx) => `
                 <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
                     <span class="text-white">${cat}</span>
@@ -711,21 +871,21 @@
             document.getElementById("category-modal").classList.remove("hidden");
         }
 
-        function saveCategory() {
+        async function saveCategory() {
             const name = document.getElementById("cat-name").value.trim();
             if (name && !vaultData.categories.includes(name)) {
                 vaultData.categories.push(name);
                 closeModal("category-modal");
-                persistState();
-                renderSettings();
+                await persistVault();
+                renderVaultSettings();
                 populateDropdowns();
             }
         }
 
-        function deleteCategory(idx) {
+        async function deleteCategory(idx) {
             vaultData.categories.splice(idx, 1);
-            persistState();
-            renderSettings();
+            await persistVault();
+            renderVaultSettings();
             populateDropdowns();
         }
 
@@ -736,33 +896,29 @@
             if (accSelect) accSelect.innerHTML = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
         }
 
-        function exportBackup() {
-            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(vaultData, null, 2));
+        function exportVaultFile() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            const blob = new Blob([raw], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
-            a.href = dataStr;
-            a.download = `vaultflow-backup-${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(a);
+            a.href = url;
+            a.download = `vaultflow-backup-${new Date().toISOString().slice(0, 10)}.vault.json`;
             a.click();
-            a.remove();
+            URL.revokeObjectURL(url);
         }
 
-        function importBackup(event) {
+        async function importVaultFile(event) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = async function(e) {
                 try {
-                    const parsed = JSON.parse(e.target.result);
-                    if (parsed.accounts && parsed.cashflows) {
-                        vaultData = parsed;
-                        persistState();
-                        alert("Backup imported successfully!");
-                        refreshAllViews();
-                    } else {
-                        alert("Invalid backup file structure.");
-                    }
-                } catch(err) {
-                    alert("Could not parse JSON file.");
+                    JSON.parse(e.target.result);
+                    localStorage.setItem(STORAGE_KEY, e.target.result);
+                    alert("Vault imported successfully! Please re-unlock with your master passphrase.");
+                    location.reload();
+                } catch (err) {
+                    alert("Invalid vault file format.");
                 }
             };
             reader.readAsText(file);
