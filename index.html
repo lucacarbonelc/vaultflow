@@ -714,4 +714,457 @@
             document.getElementById("stat-networth").innerText = formatCurrency(netWorth);
             document.getElementById("stat-liquid").innerText = formatCurrency(totalLiquid - totalReserved);
             document.getElementById("stat-reserved").innerText = formatCurrency(totalReserved);
-            document.getElementById("stat-monthly-net").innerText = format
+            document.getElementById("stat-monthly-net").innerText = formatCurrency(monthlyNet);
+
+            // Render Charts
+            renderOverviewAccountChart();
+            renderOverviewCashflowChart(monthlyIncome, monthlyExpense);
+        }
+
+        function renderOverviewAccountChart() {
+            const ctx = document.getElementById("overviewAccountChart").getContext("2d");
+            if (charts.overviewAccount) charts.overviewAccount.destroy();
+
+            charts.overviewAccount = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: vaultData.accounts.map(a => a.name),
+                    datasets: [{
+                        data: vaultData.accounts.map(a => a.balance),
+                        backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } }
+                }
+            });
+        }
+
+        function renderOverviewCashflowChart(inc, exp) {
+            const ctx = document.getElementById("overviewCashflowChart").getContext("2d");
+            if (charts.overviewCashflow) charts.overviewCashflow.destroy();
+
+            charts.overviewCashflow = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Monthly Income', 'Monthly Expenses'],
+                    datasets: [{
+                        data: [inc, exp],
+                        backgroundColor: ['#10b981', '#f43f5e'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e293b' } }
+                    }
+                }
+            });
+        }
+
+        // --- ACCOUNTS TAB ---
+        function renderAccounts() {
+            const listEl = document.getElementById("accounts-list");
+            listEl.innerHTML = vaultData.accounts.map(acc => `
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                    <div class="space-y-1">
+                        <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                        <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
+                        <p class="text-xs text-slate-400">Balance</p>
+                    </div>
+                    <div class="text-right space-y-2">
+                        <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
+                        <div class="flex gap-2 justify-end">
+                            <button onclick="editAccount('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                            <button onclick="deleteAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openAccountModal(id = null) {
+            document.getElementById("account-edit-id").value = id || "";
+            if (id) {
+                const acc = vaultData.accounts.find(a => a.id === id);
+                document.getElementById("account-modal-title").innerText = "Edit Account";
+                document.getElementById("acc-name").value = acc.name;
+                document.getElementById("acc-type").value = acc.type;
+                document.getElementById("acc-balance").value = acc.balance;
+            } else {
+                document.getElementById("account-modal-title").innerText = "Add Account";
+                document.getElementById("acc-name").value = "";
+                document.getElementById("acc-type").value = "Checking";
+                document.getElementById("acc-balance").value = "";
+            }
+            document.getElementById("account-modal").classList.remove("hidden");
+        }
+
+        async function saveAccount() {
+            const id = document.getElementById("account-edit-id").value;
+            const name = document.getElementById("acc-name").value;
+            const type = document.getElementById("acc-type").value;
+            const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
+
+            if (!name) return;
+
+            if (id) {
+                const acc = vaultData.accounts.find(a => a.id === id);
+                acc.name = name; acc.type = type; acc.balance = balance;
+            } else {
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance });
+            }
+
+            closeModal("account-modal");
+            await persistVault();
+            refreshAllViews();
+        }
+
+        async function deleteAccount(id) {
+            vaultData.accounts = vaultData.accounts.filter(a => a.id !== id);
+            await persistVault();
+            refreshAllViews();
+        }
+
+        // --- CASH FLOW TAB ---
+        function renderCashflow() {
+            const tbody = document.getElementById("cashflow-table-body");
+            tbody.innerHTML = vaultData.cashflows.map(cf => {
+                const acc = vaultData.accounts.find(a => a.id === cf.account);
+                const accName = acc ? acc.name : "Unassigned";
+                const isInc = cf.type === 'income';
+                return `
+                    <tr class="hover:bg-slate-800/40 transition">
+                        <td class="py-3 font-medium text-white">${cf.title}</td>
+                        <td class="py-3"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span></td>
+                        <td class="py-3 text-slate-400">${accName}</td>
+                        <td class="py-3 capitalize text-slate-400">${cf.freq}</td>
+                        <td class="py-3 text-right font-bold ${isInc ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${isInc ? '+' : '-'}${formatCurrency(cf.amount)}
+                        </td>
+                        <td class="py-3 text-right space-x-2">
+                            <button onclick="editCashflow('${cf.id}')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="deleteCashflow('${cf.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openCashflowModal(id = null) {
+            populateDropdowns();
+            document.getElementById("cashflow-edit-id").value = id || "";
+            if (id) {
+                const cf = vaultData.cashflows.find(c => c.id === id);
+                document.getElementById("cashflow-modal-title").innerText = "Edit Transaction";
+                document.getElementById("cf-title").value = cf.title;
+                document.getElementById("cf-type").value = cf.type;
+                document.getElementById("cf-amount").value = cf.amount;
+                document.getElementById("cf-category").value = cf.category;
+                document.getElementById("cf-account").value = cf.account;
+                document.getElementById("cf-freq").value = cf.freq;
+            } else {
+                document.getElementById("cashflow-modal-title").innerText = "Add Transaction / Recurring";
+                document.getElementById("cf-title").value = "";
+                document.getElementById("cf-amount").value = "";
+            }
+            document.getElementById("cashflow-modal").classList.remove("hidden");
+        }
+
+        async function saveCashflow() {
+            const id = document.getElementById("cashflow-edit-id").value;
+            const title = document.getElementById("cf-title").value;
+            const type = document.getElementById("cf-type").value;
+            const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
+            const category = document.getElementById("cf-category").value;
+            const account = document.getElementById("cf-account").value;
+            const freq = document.getElementById("cf-freq").value;
+
+            if (!title) return;
+
+            if (id) {
+                const cf = vaultData.cashflows.find(c => c.id === id);
+                cf.title = title; cf.type = type; cf.amount = amount; cf.category = category; cf.account = account; cf.freq = freq;
+            } else {
+                vaultData.cashflows.push({ id: "cf_" + Date.now(), title, type, amount, category, account, freq });
+            }
+
+            closeModal("cashflow-modal");
+            await persistVault();
+            refreshAllViews();
+        }
+
+        async function deleteCashflow(id) {
+            vaultData.cashflows = vaultData.cashflows.filter(c => c.id !== id);
+            await persistVault();
+            refreshAllViews();
+        }
+
+        // --- PLANS & WISHLIST TAB ---
+        function renderPlans() {
+            const grid = document.getElementById("plans-grid");
+            grid.innerHTML = vaultData.plans.map(pl => {
+                const pct = Math.min(100, Math.round((pl.saved / pl.target) * 100));
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">${pl.priority} Priority</span>
+                            <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${pl.date}</span>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-base text-white">${pl.title}</h3>
+                            <div class="flex justify-between text-xs text-slate-400 mt-1">
+                                <span>Saved: <strong class="text-white">${formatCurrency(pl.saved)}</strong></span>
+                                <span>Target: <strong class="text-white">${formatCurrency(pl.target)}</strong></span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
+                            <div class="bg-indigo-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center pt-2">
+                            <button onclick="allocatePlanFunds('${pl.id}')" class="px-3 py-1.5 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Allocate Funds
+                            </button>
+                            <div class="flex gap-2">
+                                <button onclick="editPlan('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openPlanModal(id = null) {
+            document.getElementById("plan-edit-id").value = id || "";
+            if (id) {
+                const pl = vaultData.plans.find(p => p.id === id);
+                document.getElementById("plan-modal-title").innerText = "Edit Plan";
+                document.getElementById("pl-title").value = pl.title;
+                document.getElementById("pl-target").value = pl.target;
+                document.getElementById("pl-saved").value = pl.saved;
+                document.getElementById("pl-date").value = pl.date;
+                document.getElementById("pl-priority").value = pl.priority;
+            } else {
+                document.getElementById("plan-modal-title").innerText = "Add Future Plan";
+                document.getElementById("pl-title").value = "";
+                document.getElementById("pl-target").value = "";
+                document.getElementById("pl-saved").value = "";
+                document.getElementById("pl-date").value = "";
+            }
+            document.getElementById("plan-modal").classList.remove("hidden");
+        }
+
+        async function savePlan() {
+            const id = document.getElementById("plan-edit-id").value;
+            const title = document.getElementById("pl-title").value;
+            const target = parseFloat(document.getElementById("pl-target").value) || 0;
+            const saved = parseFloat(document.getElementById("pl-saved").value) || 0;
+            const date = document.getElementById("pl-date").value;
+            const priority = document.getElementById("pl-priority").value;
+
+            if (!title) return;
+
+            if (id) {
+                const pl = vaultData.plans.find(p => p.id === id);
+                pl.title = title; pl.target = target; pl.saved = saved; pl.date = date; pl.priority = priority;
+            } else {
+                vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, date, priority });
+            }
+
+            closeModal("plan-modal");
+            await persistVault();
+            refreshAllViews();
+        }
+
+        async function allocatePlanFunds(id) {
+            const amountStr = prompt("Enter amount to add to savings goal (€):");
+            const amt = parseFloat(amountStr);
+            if (!isNaN(amt) && amt > 0) {
+                const pl = vaultData.plans.find(p => p.id === id);
+                if (pl) {
+                    pl.saved += amt;
+                    await persistVault();
+                    refreshAllViews();
+                }
+            }
+        }
+
+        async function deletePlan(id) {
+            vaultData.plans = vaultData.plans.filter(p => p.id !== id);
+            await persistVault();
+            refreshAllViews();
+        }
+
+        // --- INVESTMENTS & GROWTH SIMULATOR ---
+        function runSimulator() {
+            const principal = parseFloat(document.getElementById("sim-principal").value) || 0;
+            const monthly = parseFloat(document.getElementById("sim-monthly").value) || 0;
+            const rate = (parseFloat(document.getElementById("sim-rate").value) || 0) / 100;
+            const years = parseInt(document.getElementById("sim-years").value) || 10;
+
+            let labels = [];
+            let dataPoints = [];
+            let totalContribArr = [];
+
+            let currentVal = principal;
+            let totalContrib = principal;
+
+            for (let y = 0; y <= years; y++) {
+                labels.push(`Year ${y}`);
+                dataPoints.push(Math.round(currentVal));
+                totalContribArr.push(Math.round(totalContrib));
+
+                if (y < years) {
+                    for (let m = 0; m < 12; m++) {
+                        currentVal = (currentVal + monthly) * (1 + rate / 12);
+                        totalContrib += monthly;
+                    }
+                }
+            }
+
+            const finalVal = dataPoints[dataPoints.length - 1];
+            const interestEarned = finalVal - totalContrib;
+
+            document.getElementById("sim-total-contributions").innerText = formatCurrency(totalContrib);
+            document.getElementById("sim-total-interest").innerText = formatCurrency(interestEarned);
+            document.getElementById("sim-final-value").innerText = formatCurrency(finalVal);
+
+            const ctx = document.getElementById("simulatorChart").getContext("2d");
+            if (charts.simulator) charts.simulator.destroy();
+
+            charts.simulator = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Total Portfolio Value',
+                            data: dataPoints,
+                            borderColor: '#6366f1',
+                            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Total Principal Contributed',
+                            data: totalContribArr,
+                            borderColor: '#10b981',
+                            borderDash: [5, 5],
+                            fill: false,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#94a3b8', font: { size: 11 } } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+                        y: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { color: '#1e293b' } }
+                    }
+                }
+            });
+        }
+
+        // --- CATEGORIES & VAULT SETTINGS ---
+        function renderVaultSettings() {
+            const list = document.getElementById("categories-list");
+            list.innerHTML = vaultData.categories.map((cat, idx) => `
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
+                    <span class="text-white">${cat}</span>
+                    <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function openCategoryModal() {
+            document.getElementById("cat-name").value = "";
+            document.getElementById("category-modal").classList.remove("hidden");
+        }
+
+        async function saveCategory() {
+            const name = document.getElementById("cat-name").value.trim();
+            if (name && !vaultData.categories.includes(name)) {
+                vaultData.categories.push(name);
+                closeModal("category-modal");
+                await persistVault();
+                renderVaultSettings();
+                populateDropdowns();
+            }
+        }
+
+        async function deleteCategory(idx) {
+            vaultData.categories.splice(idx, 1);
+            await persistVault();
+            renderVaultSettings();
+            populateDropdowns();
+        }
+
+        function populateDropdowns() {
+            const catSelect = document.getElementById("cf-category");
+            if (catSelect) {
+                catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            }
+
+            const accSelect = document.getElementById("cf-account");
+            if (accSelect) {
+                accSelect.innerHTML = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            }
+        }
+
+        // --- EXPORT & IMPORT BACKUP ---
+        function exportVaultFile() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            const blob = new Blob([raw], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `vaultflow-backup-${new Date().toISOString().slice(0, 10)}.vault.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        async function importVaultFile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const content = e.target.result;
+                    JSON.parse(content); // Validate JSON format
+                    localStorage.setItem(STORAGE_KEY, content);
+                    alert("Vault backup imported successfully! Please re-unlock with your passphrase.");
+                    location.reload();
+                } catch (err) {
+                    alert("Invalid vault file format.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function changePassphrase() {
+            const newPass = document.getElementById("new-passphrase").value;
+            if (!newPass || newPass.length < 6) {
+                alert("Passphrase must be at least 6 characters.");
+                return;
+            }
+            document.getElementById("passphrase-input").value = newPass;
+            await persistVault();
+            alert("Master passphrase updated and vault successfully re-encrypted!");
+            document.getElementById("new-passphrase").value = "";
+        }
+
+        // Run initialization check
+        window.onload = initAppOnLoad;
+    </script>
+</body>
+</html>
