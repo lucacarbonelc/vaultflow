@@ -2,11 +2,11 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VaultFlow</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>VaultFlow - Secure Personal Finance & Multi-Account Ledger</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="VaultFlow">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VaultFlow">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -73,7 +73,7 @@
                     <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
                         VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Multi-Account Financial Ledger & Tracker</p>
+                    <p class="text-xs text-slate-400">Multi-Account Financial Ledger & Growth Tracker</p>
                 </div>
             </div>
 
@@ -93,7 +93,7 @@
                 <i class="fa-solid fa-wallet"></i> Accounts
             </button>
             <button onclick="switchTab('cashflow')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="cashflow">
-                <i class="fa-solid fa-right-left"></i> Cash Flow
+                <i class="fa-solid fa-right-left"></i> Cash Flow & Transfers
             </button>
             <button onclick="switchTab('plans')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="plans">
                 <i class="fa-solid fa-bullseye"></i> Future Plans
@@ -138,11 +138,30 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                         <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                            <span>Monthly Net Cash Flow</span>
-                            <i class="fa-solid fa-scale-balanced text-sky-400"></i>
+                            <span>Monthly Savings Flow</span>
+                            <i class="fa-solid fa-arrow-trend-up text-sky-400"></i>
                         </div>
-                        <div id="stat-monthly-net" class="text-2xl font-bold text-sky-400 tracking-tight">€0.00</div>
-                        <div class="text-xs text-slate-500">Income vs recurring expenses</div>
+                        <div id="stat-monthly-transfer" class="text-2xl font-bold text-sky-400 tracking-tight">€0.00</div>
+                        <div class="text-xs text-slate-500">Recurring transfers to savings</div>
+                    </div>
+                </div>
+
+                <!-- Savings Account Growth Projector -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings Account Compound Growth Projection
+                            </h2>
+                            <p class="text-xs text-slate-400">Projects balance growth using each savings account's interest rate (APY %) + scheduled recurring transfers.</p>
+                        </div>
+                        <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <option value="all">All Savings Accounts Combined</option>
+                        </select>
+                    </div>
+
+                    <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                        <!-- Populated dynamically -->
                     </div>
                 </div>
 
@@ -159,7 +178,7 @@
 
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income vs Expenses
+                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & Savings
                         </h2>
                         <div class="h-64 flex items-center justify-center">
                             <canvas id="overviewCashflowChart"></canvas>
@@ -173,7 +192,7 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Manage checking, savings, and future accounts (Keytrade, ING, Mediolanum, etc.).</p>
+                        <p class="text-xs text-slate-400">Set balances and annual interest rates (APY %) for Keytrade, ING, Mediolanum, etc.</p>
                     </div>
                     <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
@@ -185,22 +204,22 @@
                 </div>
             </section>
 
-            <!-- CASH FLOW TAB -->
+            <!-- CASH FLOW & TRANSFERS TAB -->
             <section id="tab-cashflow" class="tab-content space-y-6 hidden">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow & Recurring Expenses</h2>
-                        <p class="text-xs text-slate-400">Log one-time or recurring items (monthly, weekly, quarterly, annual).</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow, Expenses & Savings Transfers</h2>
+                        <p class="text-xs text-slate-400">Log income, expenses, or recurring transfers from Checking to Savings accounts.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
-                        <i class="fa-solid fa-plus"></i> Add Entry / Recurring
+                        <i class="fa-solid fa-plus"></i> Add Entry / Transfer
                     </button>
                 </div>
 
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-sm text-white">Transaction Ledger</h3>
-                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Prerated Monthly Total: €0.00</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="font-semibold text-sm text-white">Transaction & Transfer Ledger</h3>
+                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Monthly Net: €0.00</div>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -208,8 +227,8 @@
                             <thead class="text-slate-500 border-b border-slate-800">
                                 <tr>
                                     <th class="pb-3 font-medium">Title</th>
-                                    <th class="pb-3 font-medium">Category</th>
-                                    <th class="pb-3 font-medium">Account</th>
+                                    <th class="pb-3 font-medium">Type / Category</th>
+                                    <th class="pb-3 font-medium">Account Flow</th>
                                     <th class="pb-3 font-medium">Frequency</th>
                                     <th class="pb-3 font-medium text-right">Amount</th>
                                     <th class="pb-3 font-medium text-right">Actions</th>
@@ -317,16 +336,22 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Checking, ING" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Checking, Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                    <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="Checking">Checking Account</option>
-                        <option value="Savings">Savings Account</option>
-                        <option value="Brokerage">Brokerage / Investments</option>
-                        <option value="Crypto">Crypto Wallet</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
+                        <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Checking">Checking Account</option>
+                            <option value="Savings">Savings Account</option>
+                            <option value="Brokerage">Brokerage / Investments</option>
+                            <option value="Crypto">Crypto Wallet</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Annual Interest (APY %)</label>
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 2.50" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Current Balance (€)</label>
@@ -340,30 +365,33 @@
         </div>
     </div>
 
-    <!-- Cashflow Modal -->
+    <!-- Cashflow / Transfer Modal -->
     <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
-            <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Transaction / Recurring Rule</h3>
+            <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Cash Flow or Transfer</h3>
             <input type="hidden" id="cashflow-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Salary, Rent, Netflix" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer, Rent" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Type</label>
-                        <select id="cf-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <option value="income">Income (+)</option>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Flow Type</label>
+                        <select id="cf-type" onchange="toggleTransferFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="expense">Expense (-)</option>
+                            <option value="income">Income (+)</option>
+                            <option value="transfer">Transfer (Checking → Savings)</option>
                         </select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="cf-amount" placeholder="300.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+
+                <!-- Standard Account & Category (for Income / Expense) -->
+                <div id="standard-flow-fields" class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
                         <select id="cf-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
@@ -373,14 +401,27 @@
                         <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                 </div>
+
+                <!-- Transfer From / To Dropdowns -->
+                <div id="transfer-flow-fields" class="grid grid-cols-2 gap-2 hidden">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">From Account (Source)</label>
+                        <select id="cf-from-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">To Account (Destination)</label>
+                        <select id="cf-to-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Frequency</label>
                     <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="one-time">One-Time</option>
+                        <option value="monthly" selected>Monthly</option>
                         <option value="weekly">Weekly</option>
-                        <option value="monthly">Monthly</option>
                         <option value="quarterly">Quarterly</option>
                         <option value="annual">Annual</option>
+                        <option value="one-time">One-Time</option>
                     </select>
                 </div>
             </div>
@@ -450,17 +491,18 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v4";
+        const STORAGE_KEY = "vaultflow_encrypted_v5";
         let vaultKey = null;
         let vaultData = {
             accounts: [
-                { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00 },
-                { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00 },
-                { id: "acc_3", name: "Mediolanum Savings", type: "Savings", balance: 15400.00 }
+                { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
+                { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
+                { id: "acc_3", name: "Mediolanum Savings", type: "Savings", balance: 15400.00, apy: 2.50 }
             ],
             cashflows: [
                 { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly" },
-                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" }
+                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly" },
+                { id: "cf_3", title: "Monthly Savings Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
             plans: [
                 { id: "pl_1", title: "Workshop Table Saw", target: 2500.00, saved: 1800.00, date: "2026-08-01", priority: "High" }
@@ -524,6 +566,8 @@
                     const envelope = JSON.parse(rawStored);
                     vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
                     vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                    // Ensure apy exists on older accounts
+                    vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
                     unlockSuccess();
                 } catch (err) {
                     errorEl.classList.remove("hidden");
@@ -597,6 +641,7 @@
         }
 
         function refreshAllViews() {
+            populateProjectionDropdown();
             renderOverview();
             renderAccounts();
             renderCashflow();
@@ -613,25 +658,95 @@
             document.getElementById(modalId).classList.add("hidden");
         }
 
+        function getMonthlyMultiplier(freq) {
+            if (freq === 'weekly') return 4.333;
+            if (freq === 'quarterly') return 1 / 3;
+            if (freq === 'annual') return 1 / 12;
+            if (freq === 'one-time') return 0;
+            return 1;
+        }
+
         function renderOverview() {
             const checkingTotal = vaultData.accounts.filter(a => a.type === 'Checking').reduce((s, a) => s + a.balance, 0);
             const savingsTotal = vaultData.accounts.filter(a => a.type === 'Savings').reduce((s, a) => s + a.balance, 0);
             const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
 
-            let monthlyInc = 0, monthlyExp = 0;
+            let monthlyInc = 0, monthlyExp = 0, monthlyTrans = 0;
             vaultData.cashflows.forEach(cf => {
-                let m = cf.freq === 'weekly' ? 4.33 : (cf.freq === 'quarterly' ? 1/3 : (cf.freq === 'annual' ? 1/12 : (cf.freq === 'one-time' ? 0 : 1)));
-                let val = cf.amount * m;
-                if (cf.type === 'income') monthlyInc += val; else monthlyExp += val;
+                let val = cf.amount * getMonthlyMultiplier(cf.freq);
+                if (cf.type === 'income') monthlyInc += val;
+                else if (cf.type === 'expense') monthlyExp += val;
+                else if (cf.type === 'transfer') monthlyTrans += val;
             });
 
             document.getElementById("stat-networth").innerText = formatCurrency(totalNet);
             document.getElementById("stat-checking").innerText = formatCurrency(checkingTotal);
             document.getElementById("stat-savings").innerText = formatCurrency(savingsTotal);
-            document.getElementById("stat-monthly-net").innerText = formatCurrency(monthlyInc - monthlyExp);
+            document.getElementById("stat-monthly-transfer").innerText = formatCurrency(monthlyTrans);
 
+            renderGrowthProjection();
             renderOverviewAccountChart();
-            renderOverviewCashflowChart(monthlyInc, monthlyExp);
+            renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyTrans);
+        }
+
+        function populateProjectionDropdown() {
+            const sel = document.getElementById("projection-account-select");
+            if (!sel) return;
+            const currentVal = sel.value;
+            const savingsAccs = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage');
+            sel.innerHTML = `<option value="all">All Savings Accounts Combined</option>` + 
+                savingsAccs.map(a => `<option value="${a.id}">${a.name} (${a.apy || 0}% APY)</option>`).join('');
+            if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
+                sel.value = currentVal;
+            }
+        }
+
+        function renderGrowthProjection() {
+            const targetId = document.getElementById("projection-account-select").value;
+            const savingsAccs = targetId === "all" 
+                ? vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage')
+                : vaultData.accounts.filter(a => a.id === targetId);
+
+            const horizons = [1, 3, 5, 10];
+            const cardsHtml = horizons.map(years => {
+                let totalProjected = 0;
+                let totalPrincipal = 0;
+
+                savingsAccs.forEach(acc => {
+                    const P = acc.balance;
+                    const r = (acc.apy || 0) / 100;
+                    const monthlyRate = r / 12;
+                    const months = years * 12;
+
+                    // Sum recurring transfers going into this specific account
+                    let PMT = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        if (cf.type === 'transfer' && cf.toAccount === acc.id) {
+                            PMT += cf.amount * getMonthlyMultiplier(cf.freq);
+                        }
+                    });
+
+                    totalPrincipal += P + (PMT * months);
+                    if (monthlyRate > 0) {
+                        const fvPrincipal = P * Math.pow(1 + monthlyRate, months);
+                        const fvSeries = PMT * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+                        totalProjected += fvPrincipal + fvSeries;
+                    } else {
+                        totalProjected += P + (PMT * months);
+                    }
+                });
+
+                const interestEarned = Math.max(0, totalProjected - totalPrincipal);
+                return `
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
+                        <div class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
+                        <div class="text-base font-bold text-white">${formatCurrency(totalProjected)}</div>
+                        <div class="text-[11px] text-emerald-400">+${formatCurrency(interestEarned)} interest</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById("projection-cards").innerHTML = cardsHtml;
         }
 
         function renderOverviewAccountChart() {
@@ -647,14 +762,14 @@
             });
         }
 
-        function renderOverviewCashflowChart(inc, exp) {
+        function renderOverviewCashflowChart(inc, exp, trans) {
             const ctx = document.getElementById("overviewCashflowChart").getContext("2d");
             if (charts.cf) charts.cf.destroy();
             charts.cf = new Chart(ctx, {
                 type: 'bar',
                 data: {
-                    labels: ['Monthly Income', 'Monthly Expenses'],
-                    datasets: [{ data: [inc, exp], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 8 }]
+                    labels: ['Income', 'Expenses', 'Savings Transfers'],
+                    datasets: [{ data: [inc, exp, trans], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
             });
@@ -664,7 +779,10 @@
             document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => `
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
                     <div class="space-y-1">
-                        <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                            ${acc.apy > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
+                        </div>
                         <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
                     </div>
                     <div class="text-right space-y-2">
@@ -685,10 +803,12 @@
                 document.getElementById("account-modal-title").innerText = "Edit Account";
                 document.getElementById("acc-name").value = acc.name;
                 document.getElementById("acc-type").value = acc.type;
+                document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
+                document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
             }
             document.getElementById("account-modal").classList.remove("hidden");
@@ -698,14 +818,15 @@
             const id = document.getElementById("account-edit-id").value;
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
+            const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.balance = balance;
+                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, apy, balance });
             }
             closeModal("account-modal");
             await persistVault();
@@ -718,17 +839,52 @@
             refreshAllViews();
         }
 
+        function toggleTransferFields() {
+            const type = document.getElementById("cf-type").value;
+            if (type === "transfer") {
+                document.getElementById("standard-flow-fields").classList.add("hidden");
+                document.getElementById("transfer-flow-fields").classList.remove("hidden");
+            } else {
+                document.getElementById("standard-flow-fields").classList.remove("hidden");
+                document.getElementById("transfer-flow-fields").classList.add("hidden");
+            }
+        }
+
         function renderCashflow() {
+            let netOperating = 0;
             document.getElementById("cashflow-table-body").innerHTML = vaultData.cashflows.map(cf => {
-                const acc = vaultData.accounts.find(a => a.id === cf.account);
+                let m = getMonthlyMultiplier(cf.freq);
+                if (cf.type === 'income') netOperating += cf.amount * m;
+                else if (cf.type === 'expense') netOperating -= cf.amount * m;
+
+                let accountFlowLabel = "";
+                let typeBadge = "";
+                let amountColor = "";
+                let sign = "";
+
+                if (cf.type === "transfer") {
+                    const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
+                    const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
+                    accountFlowLabel = `<span class="text-sky-400 font-medium">${fromAcc ? fromAcc.name : '?'} <i class="fa-solid fa-arrow-right text-[10px] mx-1"></i> ${toAcc ? toAcc.name : '?'}</span>`;
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[10px]">Savings Transfer</span>`;
+                    amountColor = "text-sky-400";
+                    sign = "→ ";
+                } else {
+                    const acc = vaultData.accounts.find(a => a.id === cf.account);
+                    accountFlowLabel = acc ? acc.name : 'Unassigned';
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
+                    amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
+                    sign = cf.type === 'income' ? '+' : '-';
+                }
+
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3 font-medium text-white">${cf.title}</td>
-                        <td class="py-3"><span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span></td>
-                        <td class="py-3 text-slate-400">${acc ? acc.name : 'Unassigned'}</td>
+                        <td class="py-3">${typeBadge}</td>
+                        <td class="py-3 text-slate-400">${accountFlowLabel}</td>
                         <td class="py-3 capitalize text-slate-400">${cf.freq}</td>
-                        <td class="py-3 text-right font-bold ${cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}">
-                            ${cf.type === 'income' ? '+' : '-'}${formatCurrency(cf.amount)}
+                        <td class="py-3 text-right font-bold ${amountColor}">
+                            ${sign}${formatCurrency(cf.amount)}
                         </td>
                         <td class="py-3 text-right space-x-2">
                             <button onclick="openCashflowModal('${cf.id}')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-pen text-xs"></i></button>
@@ -737,6 +893,7 @@
                     </tr>
                 `;
             }).join('');
+            document.getElementById("cashflow-summary-text").innerText = "Monthly Operating Surplus (Before Savings): " + formatCurrency(netOperating);
         }
 
         function openCashflowModal(id = null) {
@@ -744,18 +901,31 @@
             document.getElementById("cashflow-edit-id").value = id || "";
             if (id) {
                 const cf = vaultData.cashflows.find(c => c.id === id);
-                document.getElementById("cashflow-modal-title").innerText = "Edit Transaction";
+                document.getElementById("cashflow-modal-title").innerText = "Edit Entry / Transfer";
                 document.getElementById("cf-title").value = cf.title;
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
-                document.getElementById("cf-category").value = cf.category;
-                document.getElementById("cf-account").value = cf.account;
                 document.getElementById("cf-freq").value = cf.freq;
+                if (cf.type === "transfer") {
+                    document.getElementById("cf-from-account").value = cf.fromAccount;
+                    document.getElementById("cf-to-account").value = cf.toAccount;
+                } else {
+                    document.getElementById("cf-category").value = cf.category;
+                    document.getElementById("cf-account").value = cf.account;
+                }
             } else {
-                document.getElementById("cashflow-modal-title").innerText = "Add Transaction / Recurring";
+                document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow or Transfer";
                 document.getElementById("cf-title").value = "";
+                document.getElementById("cf-type").value = "transfer";
                 document.getElementById("cf-amount").value = "";
+                document.getElementById("cf-freq").value = "monthly";
+                // Pre-select first checking and first savings if available
+                const firstChecking = vaultData.accounts.find(a => a.type === 'Checking');
+                const firstSavings = vaultData.accounts.find(a => a.type === 'Savings');
+                if (firstChecking) document.getElementById("cf-from-account").value = firstChecking.id;
+                if (firstSavings) document.getElementById("cf-to-account").value = firstSavings.id;
             }
+            toggleTransferFields();
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
@@ -764,16 +934,23 @@
             const title = document.getElementById("cf-title").value;
             const type = document.getElementById("cf-type").value;
             const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
-            const category = document.getElementById("cf-category").value;
-            const account = document.getElementById("cf-account").value;
             const freq = document.getElementById("cf-freq").value;
             if (!title) return;
 
-            if (id) {
-                const cf = vaultData.cashflows.find(c => c.id === id);
-                cf.title = title; cf.type = type; cf.amount = amount; cf.category = category; cf.account = account; cf.freq = freq;
+            let entryObj = { id: id || ("cf_" + Date.now()), title, type, amount, freq };
+            if (type === "transfer") {
+                entryObj.fromAccount = document.getElementById("cf-from-account").value;
+                entryObj.toAccount = document.getElementById("cf-to-account").value;
             } else {
-                vaultData.cashflows.push({ id: "cf_" + Date.now(), title, type, amount, category, account, freq });
+                entryObj.category = document.getElementById("cf-category").value;
+                entryObj.account = document.getElementById("cf-account").value;
+            }
+
+            if (id) {
+                const idx = vaultData.cashflows.findIndex(c => c.id === id);
+                vaultData.cashflows[idx] = entryObj;
+            } else {
+                vaultData.cashflows.push(entryObj);
             }
             closeModal("cashflow-modal");
             await persistVault();
@@ -895,8 +1072,11 @@
         function populateDropdowns() {
             const catSelect = document.getElementById("cf-category");
             if (catSelect) catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            const accSelect = document.getElementById("cf-account");
-            if (accSelect) accSelect.innerHTML = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name}</option>`).join('');
+            ["cf-account", "cf-from-account", "cf-to-account"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = accOptions;
+            });
         }
 
         function exportVaultFile() {
@@ -916,9 +1096,13 @@
             const reader = new FileReader();
             reader.onload = async function(e) {
                 try {
-                    JSON.parse(e.target.result);
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed.salt || !parsed.iv || !parsed.ciphertext) {
+                        alert("This file is not an encrypted .vault.json envelope.");
+                        return;
+                    }
                     localStorage.setItem(STORAGE_KEY, e.target.result);
-                    alert("Vault imported successfully! Please re-unlock with your master passphrase.");
+                    alert("Encrypted vault imported! Enter your master passphrase to unlock.");
                     location.reload();
                 } catch (err) {
                     alert("Invalid vault file format.");
