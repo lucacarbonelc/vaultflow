@@ -46,7 +46,7 @@
                 </button>
 
                 <!-- Biometric Unlock Button -->
-                <button onclick="handleBiometricUnlock()" id="biometric-btn" class="w-full bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 font-medium py-3 rounded-xl transition border border-emerald-500/30 text-xs flex items-center justify-center gap-2 hidden">
+                <button onclick="handleBiometricUnlock(false)" id="biometric-btn" class="w-full bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 font-medium py-3 rounded-xl transition border border-emerald-500/30 text-xs flex items-center justify-center gap-2 hidden">
                     <i class="fa-solid fa-face-smile text-emerald-400 text-base"></i> Instant Unlock with FaceID / TouchID
                 </button>
 
@@ -108,12 +108,56 @@
             <section id="tab-overview" class="tab-content space-y-6">
                 <div id="overview-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
+                <!-- Cadence Rollover & Scenario Simulator Widget -->
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2">
+                                <i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Rollover Engine & Scenario Simulator
+                            </h2>
+                            <p class="text-xs text-slate-400">Simulate future months with exact weekly, monthly, quarterly & annual schedules without changing live balances.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate-right"></i> Reset to Current
+                            </button>
+                            <button onclick="commitSimulatorRollover()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-1.5">
+                                <i class="fa-solid fa-check"></i> Commit Simulation
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                            <label class="block text-[11px] font-medium text-slate-400">Live Rollover Marker</label>
+                            <div id="sim-live-marker" class="text-sm font-bold text-white">--</div>
+                            <div class="text-[10px] text-slate-500">Last synchronized actual month</div>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                            <label class="block text-[11px] font-medium text-slate-400">Simulate Forward Horizon</label>
+                            <select id="sim-months-select" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                <option value="1">1 Month Ahead</option>
+                                <option value="3">3 Months Ahead (1 Quarter)</option>
+                                <option value="6">6 Months Ahead</option>
+                                <option value="12" selected>12 Months Ahead (Full Year)</option>
+                            </select>
+                        </div>
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
+                            <label class="block text-[11px] font-medium text-slate-400">Target Simulation Month</label>
+                            <div id="sim-target-marker" class="text-sm font-bold text-indigo-400">--</div>
+                            <div class="text-[10px] text-slate-500" id="sim-delta-summary">Net Projected Change: €0.00</div>
+                        </div>
+                    </div>
+
+                    <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"></div>
+                </div>
+
                 <!-- Savings / Investment Growth Projector -->
                 <div id="widget-projection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projection
+                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projector
                             </h2>
                             <p class="text-xs text-slate-400">Projects balance growth using interest rates (APY %) + scheduled recurring transfers & smart income splits.</p>
                         </div>
@@ -631,6 +675,10 @@
             } else {
                 if (localStorage.getItem(BIO_CRED_KEY) && localStorage.getItem(BIO_WRAPPED_KEY)) {
                     document.getElementById("biometric-btn").classList.remove("hidden");
+                    // Automatically trigger FaceID / TouchID prompt on load
+                    setTimeout(() => {
+                        handleBiometricUnlock(true);
+                    }, 150);
                 }
             }
         };
@@ -748,7 +796,7 @@
             }
         }
 
-        async function handleBiometricUnlock() {
+        async function handleBiometricUnlock(isAuto = false) {
             try {
                 const credB64 = localStorage.getItem(BIO_CRED_KEY);
                 const saltB64 = localStorage.getItem(BIO_SALT_KEY);
@@ -756,7 +804,7 @@
                 const rawStored = localStorage.getItem(STORAGE_KEY);
 
                 if (!credB64 || !wrappedRaw || !rawStored) {
-                    alert("Please unlock with your passphrase first and re-enable FaceID in Settings.");
+                    if (!isAuto) alert("Please unlock with your passphrase first and re-enable FaceID in Settings.");
                     return;
                 }
 
@@ -813,31 +861,33 @@
                 await unlockSuccess();
             } catch (err) {
                 console.error(err);
-                const errorEl = document.getElementById("auth-error");
-                errorEl.innerText = "FaceID unlock failed. Please unlock with your master passphrase and re-pair FaceID in Settings.";
-                errorEl.classList.remove("hidden");
+                if (!isAuto) {
+                    const errorEl = document.getElementById("auth-error");
+                    errorEl.innerText = "FaceID unlock failed. Please unlock with your master passphrase and re-pair FaceID in Settings.";
+                    errorEl.classList.remove("hidden");
+                }
             }
         }
 
-        function applySingleEntryToAccounts(entryObj, multiplier = 1) {
+        function applySingleEntryToAccounts(accountsList, entryObj, multiplier = 1) {
             const effectiveAmount = entryObj.amount * multiplier;
             if (effectiveAmount === 0) return 0;
 
             if (entryObj.type === "income" && entryObj.account) {
-                const primaryAcc = vaultData.accounts.find(a => a.id === entryObj.account);
+                const primaryAcc = accountsList.find(a => a.id === entryObj.account);
                 let split1Amt = 0;
                 let split2Amt = 0;
 
                 if (entryObj.splitEnabled) {
                     if (entryObj.splitAcc1 && entryObj.splitPct1 > 0) {
-                        const acc1 = vaultData.accounts.find(a => a.id === entryObj.splitAcc1);
+                        const acc1 = accountsList.find(a => a.id === entryObj.splitAcc1);
                         if (acc1) {
                             split1Amt = effectiveAmount * (entryObj.splitPct1 / 100);
                             acc1.balance += split1Amt;
                         }
                     }
                     if (entryObj.splitAcc2 && entryObj.splitPct2 > 0) {
-                        const acc2 = vaultData.accounts.find(a => a.id === entryObj.splitAcc2);
+                        const acc2 = accountsList.find(a => a.id === entryObj.splitAcc2);
                         if (acc2) {
                             split2Amt = effectiveAmount * (entryObj.splitPct2 / 100);
                             acc2.balance += split2Amt;
@@ -850,14 +900,14 @@
                 }
                 return effectiveAmount;
             } else if (entryObj.type === "expense" && entryObj.account) {
-                const acc = vaultData.accounts.find(a => a.id === entryObj.account);
+                const acc = accountsList.find(a => a.id === entryObj.account);
                 if (acc) {
                     acc.balance -= effectiveAmount;
                 }
                 return -effectiveAmount;
             } else if (entryObj.type === "transfer" && entryObj.fromAccount && entryObj.toAccount) {
-                const fromAcc = vaultData.accounts.find(a => a.id === entryObj.fromAccount);
-                const toAcc = vaultData.accounts.find(a => a.id === entryObj.toAccount);
+                const fromAcc = accountsList.find(a => a.id === entryObj.fromAccount);
+                const toAcc = accountsList.find(a => a.id === entryObj.toAccount);
                 if (fromAcc) fromAcc.balance -= effectiveAmount;
                 if (toAcc) toAcc.balance += effectiveAmount;
                 return 0;
@@ -866,7 +916,7 @@
         }
 
         // --- STRICT CADENCE-AWARE MONTHLY ROLLOVER ENGINE ---
-        function applyCashFlowCycleMonthByMonth(targetYM) {
+        function applyCashFlowCycleMonthByMonth(accountsList, targetYM) {
             let { year: targetY, month: targetM } = parseYearMonth(targetYM);
             let totalNetDelta = 0;
 
@@ -874,18 +924,16 @@
                 if (cf.freq === 'one-time') return; // One-timers never repeat
 
                 if (cf.freq === 'monthly') {
-                    totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                    totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
                 } else if (cf.freq === 'weekly') {
-                    totalNetDelta += applySingleEntryToAccounts(cf, 4.333);
+                    totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 4.333);
                 } else if (cf.freq === 'quarterly') {
-                    // Quarterly items apply strictly every 3 months (March=3, June=6, September=9, December=12)
                     if (targetM % 3 === 0) {
-                        totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                        totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
                     }
                 } else if (cf.freq === 'annual') {
-                    // Annual items apply strictly once a year (in December, month 12)
                     if (targetM === 12) {
-                        totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                        totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
                     }
                 }
             });
@@ -896,16 +944,15 @@
             const currentYM = getCurrentYearMonth();
             if (!vaultData.lastRolloverMonth) {
                 vaultData.lastRolloverMonth = currentYM;
-                return 0;
+                return { monthsAppliedCount: 0, totalDeltaAcrossMonths: 0 };
             }
 
             let processingYM = getNextMonthYM(vaultData.lastRolloverMonth);
             let totalDeltaAcrossMonths = 0;
             let monthsAppliedCount = 0;
 
-            // Iterate month by month from last rollover up to the current real calendar month
             while (processingYM <= currentYM) {
-                totalDeltaAcrossMonths += applyCashFlowCycleMonthByMonth(processingYM);
+                totalDeltaAcrossMonths += applyCashFlowCycleMonthByMonth(vaultData.accounts, processingYM);
                 vaultData.lastRolloverMonth = processingYM;
                 processingYM = getNextMonthYM(processingYM);
                 monthsAppliedCount++;
@@ -920,15 +967,14 @@
                 await persistVault();
                 const banner = document.getElementById("rollover-banner");
                 const bannerText = document.getElementById("rollover-banner-text");
-                bannerText.innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) accurately matching weekly, monthly, quarterly & annual schedules (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
+                bannerText.innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) accurately matching schedules (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
                 banner.classList.remove("hidden");
             }
         }
 
         async function manualTriggerRollover() {
-            // Simulate advancing 1 month forward
             const nextYM = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
-            const delta = applyCashFlowCycleMonthByMonth(nextYM);
+            const delta = applyCashFlowCycleMonthByMonth(vaultData.accounts, nextYM);
             vaultData.lastRolloverMonth = nextYM;
             await persistVault();
             refreshAllViews();
@@ -937,6 +983,55 @@
             const bannerText = document.getElementById("rollover-banner-text");
             bannerText.innerText = `Simulated Month (${nextYM}): Applied schedule-matching cash flows (${delta >= 0 ? '+' : ''}${formatCurrency(delta)} net change).`;
             banner.classList.remove("hidden");
+        }
+
+        // --- SIMULATOR WIDGET LOGIC ---
+        function runSimulation() {
+            const monthsAhead = parseInt(document.getElementById("sim-months-select").value) || 1;
+            let currentMarker = vaultData.lastRolloverMonth || getCurrentYearMonth();
+            
+            // Deep clone accounts for simulation
+            let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
+            let totalSimDelta = 0;
+            let targetMarker = currentMarker;
+
+            for (let i = 0; i < monthsAhead; i++) {
+                targetMarker = getNextMonthYM(targetMarker);
+                totalSimDelta += applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
+            }
+
+            document.getElementById("sim-live-marker").innerText = currentMarker;
+            document.getElementById("sim-target-marker").innerText = targetMarker;
+            document.getElementById("sim-delta-summary").innerText = `Net Projected Change: ${totalSimDelta >= 0 ? '+' : ''}${formatCurrency(totalSimDelta)}`;
+
+            document.getElementById("sim-account-breakdown").innerHTML = simAccounts.map(acc => {
+                const originalAcc = vaultData.accounts.find(a => a.id === acc.id);
+                const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <div class="text-[11px] text-slate-400 font-medium">${acc.name}</div>
+                        <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
+                        <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} simulated</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function resetSimulatorToLive() {
+            document.getElementById("sim-months-select").value = "1";
+            runSimulation();
+        }
+
+        async function commitSimulatorRollover() {
+            const monthsAhead = parseInt(document.getElementById("sim-months-select").value) || 1;
+            let totalDelta = 0;
+            for (let i = 0; i < monthsAhead; i++) {
+                vaultData.lastRolloverMonth = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
+                totalDelta += applyCashFlowCycleMonthByMonth(vaultData.accounts, vaultData.lastRolloverMonth);
+            }
+            await persistVault();
+            refreshAllViews();
+            alert(`Simulation committed successfully! Advanced ${monthsAhead} month(s) through ${vaultData.lastRolloverMonth}.`);
         }
 
         function verifyAndInitVaultData() {
@@ -1041,7 +1136,10 @@
             const targetBtn = document.querySelector(`[data-tab="${tabId}"]`);
             if (targetBtn) targetBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
 
-            if (tabId === "overview") renderOverview();
+            if (tabId === "overview") {
+                renderOverview();
+                runSimulation();
+            }
             if (tabId === "accounts") renderAccounts();
             if (tabId === "cashflow") renderCashflow();
             if (tabId === "plans") renderPlans();
@@ -1057,6 +1155,7 @@
             renderPlans();
             renderVaultSettings();
             populateDropdowns();
+            runSimulation();
         }
 
         function formatCurrency(val) {
@@ -1517,7 +1616,7 @@
             }
 
             if (!id && freq === "one-time") {
-                applySingleEntryToAccounts(entryObj, 1);
+                applySingleEntryToAccounts(vaultData.accounts, entryObj, 1);
                 entryObj.appliedOnce = true;
             }
 
@@ -1526,7 +1625,7 @@
                 const prev = vaultData.cashflows[idx];
                 if (prev && prev.appliedOnce) entryObj.appliedOnce = true;
                 if (freq === "one-time" && !entryObj.appliedOnce) {
-                    applySingleEntryToAccounts(entryObj, 1);
+                    applySingleEntryToAccounts(vaultData.accounts, entryObj, 1);
                     entryObj.appliedOnce = true;
                 }
                 vaultData.cashflows[idx] = entryObj;
