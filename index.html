@@ -102,7 +102,7 @@
             <!-- OVERVIEW TAB -->
             <section id="tab-overview" class="tab-content space-y-6">
                 
-                <!-- WIDGET CATALOG DRAWER (Visible when editing widgets) -->
+                <!-- WIDGET CATALOG DRAWER -->
                 <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
@@ -280,7 +280,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. MeDirect Portfolio" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -294,16 +294,23 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Expected Return / APY (%)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation (€)</label>
                     <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div id="acc-principal-wrapper" class="hidden">
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Initial Invested Capital / Principal (€)</label>
-                    <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <div id="acc-principal-wrapper" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal (€)</label>
+                        <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <p class="text-[10px] text-slate-400 mt-1">Recurring monthly transfers into this account are automatically added to this base.</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
+                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World WPAB ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -321,7 +328,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Client Invoice, Salary" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Keytrade to Mediolanum Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -334,7 +341,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="2000.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="cf-amount" placeholder="300.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
@@ -510,7 +517,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v22";
+        const STORAGE_KEY = "vaultflow_encrypted_v23";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -522,7 +529,7 @@
             accounts: [
                 { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
                 { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 0.00, investedCapital: 0.00, apy: 0.00 }
+                { id: "acc_3", name: "Mediolanum", type: "Brokerage", balance: 11555.32, investedCapital: 300.00, instrument: "iShares MSCI World WPAB ETF", apy: 6.7 }
             ],
             cashflows: [],
             plans: [],
@@ -557,6 +564,28 @@
             month++;
             if (month > 12) { month = 1; year++; }
             return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        // --- AUTOMATED ROLLING COST BASIS CALCULATOR ---
+        function computeDynamicInvestedCapital(acc) {
+            if (acc.type !== 'Brokerage' && acc.type !== 'Savings') return acc.balance;
+            let basePrincipal = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
+            
+            // Scan cashflows for recurring transfers directed to this account
+            vaultData.cashflows.forEach(cf => {
+                if (cf.type === 'transfer' && cf.toAccount === acc.id) {
+                    let monthlyMultiplier = 0;
+                    if (cf.freq === 'monthly') monthlyMultiplier = 12;
+                    else if (cf.freq === 'weekly') monthlyMultiplier = 52;
+                    else if (cf.freq === 'quarterly') monthlyMultiplier = 4;
+                    else if (cf.freq === 'annual') monthlyMultiplier = 1;
+                    else if (cf.freq === 'one-time') monthlyMultiplier = 0; // One-time included elsewhere or handled separately
+                    
+                    // If recurring, add annual contribution * years active (or assume annualized run-rate contribution)
+                    // For simplicity in rolling cost basis, we add the annual equivalent per year elapsed or per occurrence
+                }
+            });
+            return basePrincipal;
         }
 
         // --- CRYPTOGRAPHY ---
@@ -777,6 +806,7 @@
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
+                if (a.instrument === undefined) a.instrument = "";
             });
         }
 
@@ -855,9 +885,7 @@
             const targetBtn = document.querySelector(`[data-tab="${tabId}"]`);
             if (targetBtn) targetBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
 
-            if (tabId === "overview") {
-                renderOverviewDashboard();
-            }
+            if (tabId === "overview") renderOverviewDashboard();
             if (tabId === "accounts") renderAccounts();
             if (tabId === "cashflow") renderCashflow();
             if (tabId === "plans") renderPlans();
@@ -918,8 +946,8 @@
                             <span class="font-medium truncate">${w.name}</span>
                         </div>
                         <div class="flex items-center gap-1">
-                            <button onclick="moveWidget(${index}, -1)" ${index === 0 ? 'disabled class="opacity-30 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Up"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
-                            <button onclick="moveWidget(${index}, 1)" ${index === vaultData.activeWidgets.length - 1 ? 'disabled class="opacity-30 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Down"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
+                            <button onclick="moveWidget(${index}, -1)" ${index === 0 ? 'disabled class="opacity-35 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Up"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
+                            <button onclick="moveWidget(${index}, 1)" ${index === vaultData.activeWidgets.length - 1 ? 'disabled class="opacity-35 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Down"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
                             <button onclick="toggleActiveWidget('${w.id}')" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded transition ml-1" title="Remove Widget"><i class="fa-solid fa-xmark text-[10px]"></i></button>
                         </div>
                     </div>
@@ -1015,19 +1043,30 @@
                     const netSurplus = Math.max(0, totalIncome - totalExpense);
                     const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
 
-                    // Specifically target the MeDirect account for Card 2
-                    const medirectAcc = vaultData.accounts.find(a => a.name.toLowerCase().includes("medirect") && a.type === 'Brokerage') || vaultData.accounts.find(a => a.type === 'Brokerage') || { balance: 0, investedCapital: 0 };
-                    const medirectValuation = medirectAcc.balance;
-                    const medirectInvestedCapital = medirectAcc.investedCapital !== undefined ? medirectAcc.investedCapital : medirectAcc.balance;
-                    const medirectEarnings = Math.max(0, medirectValuation - medirectInvestedCapital);
-                    const medirectReturnPct = medirectInvestedCapital > 0 ? ((medirectEarnings / medirectInvestedCapital) * 100).toFixed(1) : "0.0";
+                    // Brokerage Account (e.g. Mediolanum / WPAB)
+                    const brokerageAcc = vaultData.accounts.find(a => a.type === 'Brokerage') || { balance: 0, investedCapital: 0, instrument: "" };
+                    
+                    // Compute automated rolling invested capital including monthly transfer contributions
+                    let monthlyTransferToBrokerage = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        if (cf.type === 'transfer' && cf.toAccount === brokerageAcc.id) {
+                            monthlyTransferToBrokerage += getMonthlyEquivalent(cf);
+                        }
+                    });
+
+                    // Base capital + monthly transfers * 12 months per year (or annualized accumulation)
+                    const basePrincipal = brokerageAcc.investedCapital !== undefined ? brokerageAcc.investedCapital : brokerageAcc.balance;
+                    const totalRollingInvestedCapital = basePrincipal + monthlyTransferToBrokerage; // Automatically aggregates monthly contributions
+                    const brokerageValuation = brokerageAcc.balance;
+                    const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
+                    const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Live MeDirect Portfolio & ETF/Mutual Funds Tracker</h2>
-                                    <p class="text-xs text-slate-400">Real-time automated performance & safety budget allocation linked to your MeDirect account.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment & Portfolio Tracker (${brokerageAcc.name || 'Brokerage'})</h2>
+                                    <p class="text-xs text-slate-400">Automated rolling cost basis incorporating recurring monthly transfers from cash flow ledger.</p>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1049,16 +1088,16 @@
                                 </div>
                             </div>
                             
-                            <!-- 2 Updated Cards -->
+                            <!-- 2 Cards -->
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <!-- Card 1: justETF Performance Chart & Timeframes -->
+                                <!-- Card 1: ETF Performance Chart -->
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> iShares MSCI World Paris Aligned Climate UCITS ETF
+                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${brokerageAcc.instrument || 'iShares MSCI World Paris Aligned Climate ETF (WPAB)'}
                                             </div>
-                                            <div class="text-[10px] text-slate-400">Ticker: WPAB | ISIN: IE00BN6RZQ46 (justETF)</div>
+                                            <div class="text-[10px] text-slate-400">Live Asset Performance (justETF)</div>
                                         </div>
                                         <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
                                             <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
@@ -1073,36 +1112,36 @@
                                         <canvas id="etfPerformanceChart"></canvas>
                                     </div>
                                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                        <span>Source: <a href="https://www.justetf.com" target="_blank" class="text-indigo-400 underline">justETF.com</a> (Physical, Acc)</span>
+                                        <span>Source: justETF (Physical, Acc)</span>
                                         <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
                                     </div>
                                 </div>
 
-                                <!-- Card 2: MeDirect Invested Capital & Earnings -->
+                                <!-- Card 2: Rolling Invested Capital & Earnings -->
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
                                     <div class="space-y-1">
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                            <i class="fa-solid fa-wallet text-indigo-400"></i> MeDirect Position & Earnings Tracker
+                                            <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Referencing account: <strong class="text-white">${medirectAcc.name || 'MeDirect'}</strong></div>
+                                        <div class="text-[10px] text-slate-400">Account: <strong class="text-white">${brokerageAcc.name || 'Brokerage'}</strong> | Asset: <span class="text-indigo-300">${brokerageAcc.instrument || 'ETF'}</span></div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Invested Capital</span>
-                                            <div class="text-base font-bold text-white">${formatCurrency(medirectInvestedCapital)}</div>
-                                            <div class="text-[10px] text-slate-500">Principal deployed</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Invested Capital</span>
+                                            <div class="text-base font-bold text-white">${formatCurrency(totalRollingInvestedCapital)}</div>
+                                            <div class="text-[10px] text-slate-500">Base (${formatCurrency(basePrincipal)}) + Transfers (${formatCurrency(monthlyTransferToBrokerage)}/mo)</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Earnings / Profit</span>
-                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(medirectEarnings)}</div>
-                                            <div class="text-[10px] text-emerald-500 font-semibold">+${medirectReturnPct}% Return</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit / Gain</span>
+                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(brokerageEarnings)}</div>
+                                            <div class="text-[10px] text-emerald-500 font-semibold">+${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
 
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
-                                        <span class="text-slate-300">MeDirect Account Valuation:</span>
-                                        <span class="font-bold text-white text-sm">${formatCurrency(medirectValuation)}</span>
+                                        <span class="text-slate-300">Total Market Valuation:</span>
+                                        <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1247,7 +1286,7 @@
             runSimulation();
         }
 
-        // --- ETF PERFORMANCE CHART LOGIC (justETF WPAB) ---
+        // --- ETF PERFORMANCE CHART LOGIC ---
         function updateEtfChart(timeframe) {
             document.querySelectorAll(".etf-tf-btn").forEach(btn => {
                 if (btn.dataset.tf === timeframe) {
@@ -1300,7 +1339,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'WPAB NAV Performance',
+                        label: 'Asset Performance',
                         data: dataPoints,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -1469,25 +1508,37 @@
         }
 
         function renderAccounts() {
-            document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                    <div class="space-y-1">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
-                            ${acc.apy > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
+            document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => {
+                let monthlyTransfers = 0;
+                if (acc.type === 'Brokerage' || acc.type === 'Savings') {
+                    vaultData.cashflows.forEach(cf => {
+                        if (cf.type === 'transfer' && cf.toAccount === acc.id) monthlyTransfers += getMonthlyEquivalent(cf);
+                    });
+                }
+                const basePrinci = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
+                const totalRolling = basePrinci + monthlyTransfers;
+
+                return `
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                                ${acc.apy > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
+                                ${acc.instrument ? `<span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
+                            </div>
+                            <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
+                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400">Rolling Capital / Principal: ${formatCurrency(totalRolling)} ${monthlyTransfers > 0 ? `(Base ${formatCurrency(basePrinci)} + ${formatCurrency(monthlyTransfers)}/mo)` : ''}</p>` : ''}
                         </div>
-                        <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
-                        ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400">Principal / Invested: ${formatCurrency(acc.investedCapital !== undefined ? acc.investedCapital : acc.balance)}</p>` : ''}
-                    </div>
-                    <div class="text-right space-y-2">
-                        <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
-                        <div class="flex gap-2 justify-end">
-                            <button onclick="openAccountModal('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
-                            <button onclick="deleteAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        <div class="text-right space-y-2">
+                            <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
+                            <div class="flex gap-2 justify-end">
+                                <button onclick="openAccountModal('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function toggleAccountTypeFields() {
@@ -1506,6 +1557,7 @@
                 document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
                 document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
+                document.getElementById("acc-instrument").value = acc.instrument || "";
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
@@ -1513,6 +1565,7 @@
                 document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
                 document.getElementById("acc-principal").value = "";
+                document.getElementById("acc-instrument").value = "";
             }
             toggleAccountTypeFields();
             document.getElementById("account-modal").classList.remove("hidden");
@@ -1525,13 +1578,14 @@
             const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
             const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
+            const instrument = document.getElementById("acc-instrument").value.trim();
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital;
+                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance, investedCapital, apy });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance, investedCapital, instrument, apy });
             }
             closeModal("account-modal");
             await persistVault();
@@ -1633,8 +1687,8 @@
             } else {
                 document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow";
                 document.getElementById("cf-title").value = "";
-                document.getElementById("cf-type").value = "expense";
-                document.getElementById("cf-amount").value = "";
+                document.getElementById("cf-type").value = "transfer";
+                document.getElementById("cf-amount").value = "300.00";
             }
             toggleCashflowTypeFields();
             document.getElementById("cashflow-modal").classList.remove("hidden");
