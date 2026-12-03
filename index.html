@@ -520,19 +520,13 @@
             lastRolloverMonth: getCurrentYearMonth(),
             activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             accounts: [
-                { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
-                { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
-                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 15400.00, investedCapital: 13750.00, apy: 6.00 }
+                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
+                { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, apy: 0.00 },
+                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 0.00, investedCapital: 0.00, apy: 0.00 }
             ],
-            cashflows: [
-                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3400.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
-                { id: "cf_2", title: "Apartment Rent & Bills", type: "expense", amount: 1911.67, category: "Housing", account: "acc_1", freq: "monthly", vatEnabled: false, vatRate: 21 },
-                { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 1500.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
-            ],
-            plans: [
-                { id: "pl_1", title: "Workshop Table Saw", target: 2420.00, saved: 1800.00, reclaimVat: true, date: "2026-08-01", priority: "High", comments: ["Researching sliding table models.", "21% VAT = €420 to reclaim."] }
-            ],
-            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"]
+            cashflows: [],
+            plans: [],
+            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Entertainment", "Other"]
         };
         let charts = {};
         let widgetEditMode = false;
@@ -549,7 +543,8 @@
         ];
 
         function getCurrentYearMonth() {
-            return "2026-12";
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         }
 
         function parseYearMonth(ymStr) {
@@ -659,7 +654,7 @@
                     publicKey: {
                         challenge: challenge,
                         rp: { name: "VaultFlow Secure Ledger", id: window.location.hostname || "localhost" },
-                        user: { id: userId, name: "luca_vault", displayName: "VaultFlow Owner" },
+                        user: { id: userId, name: "vault_owner", displayName: "VaultFlow Owner" },
                         pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
                         authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
                         extensions: { prf: { eval: { first: prfSalt } } },
@@ -1063,7 +1058,7 @@
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                                 <i class="fa-solid fa-chart-line text-emerald-400"></i> iShares MSCI World Paris Aligned Climate UCITS ETF
                                             </div>
-                                            <div class="text-[10px] text-slate-400">Ticker: WPPB | ISIN: IE00BN6RZQ46 (justETF)</div>
+                                            <div class="text-[10px] text-slate-400">Ticker: WPAB | ISIN: IE00BN6RZQ46 (justETF)</div>
                                         </div>
                                         <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
                                             <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
@@ -1252,7 +1247,7 @@
             runSimulation();
         }
 
-        // --- ETF PERFORMANCE CHART LOGIC (justETF WPPB) ---
+        // --- ETF PERFORMANCE CHART LOGIC (justETF WPAB) ---
         function updateEtfChart(timeframe) {
             document.querySelectorAll(".etf-tf-btn").forEach(btn => {
                 if (btn.dataset.tf === timeframe) {
@@ -1305,7 +1300,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'WPPB NAV Performance',
+                        label: 'WPAB NAV Performance',
                         data: dataPoints,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -1698,7 +1693,7 @@
                 const reclaimVat = pl.reclaimVat !== false;
                 const vatAmount = reclaimVat ? (grossTarget - (grossTarget / 1.21)) : 0;
                 const netTarget = grossTarget - vatAmount;
-                const pct = Math.min(100, Math.round((pl.saved / netTarget) * 100));
+                const pct = netTarget > 0 ? Math.min(100, Math.round((pl.saved / netTarget) * 100)) : 0;
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
