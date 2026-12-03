@@ -280,7 +280,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum Brokerage" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. MeDirect Mutual Funds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -288,13 +288,13 @@
                         <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="Checking">Checking Account</option>
                             <option value="Savings">Savings Account</option>
-                            <option value="Brokerage">Brokerage / Investments</option>
+                            <option value="Brokerage">Brokerage / Funds</option>
                             <option value="Crypto">Crypto Wallet</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Annual Return / APY (%)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 5.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Expected Return / APY (%)</label>
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
@@ -506,7 +506,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v20";
+        const STORAGE_KEY = "vaultflow_encrypted_v21";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -518,7 +518,7 @@
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
-                { id: "acc_3", name: "Mediolanum Brokerage", type: "Brokerage", balance: 15400.00, apy: 5.00 }
+                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 15400.00, apy: 6.00 }
             ],
             cashflows: [
                 { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
@@ -992,7 +992,7 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Smart Investment & Safety Buffer Calculator</h2>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Smart Investment & Safety Buffer Planner</h2>
                                     <p class="text-xs text-slate-400">Calculates monthly safe investable surplus based on your cash flow and 6-month emergency buffer targets.</p>
                                 </div>
                             </div>
@@ -1015,22 +1015,22 @@
                                 </div>
                             </div>
                             <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
-                                <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-400"></i> Recommended ETF & Asset Allocation Guide (EU / Belgium)</div>
+                                <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-400"></i> MeDirect Portfolio & Mutual Funds / ETF Tracker</div>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-300">
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">1. Core Global Equities (80-90%)</div>
-                                        <div class="text-[11px] text-slate-400">Accumulating UCITS ETFs tracking global markets. Low TER (0.07%-0.20%), tax-efficient in Belgium (0.12% TOB on accumulation).</div>
-                                        <div class="text-indigo-400 font-semibold pt-1">Tickers: VWCE, SPYL, EUNL</div>
+                                        <div class="font-bold text-white">1. MeDirect Account Setup</div>
+                                        <div class="text-[11px] text-slate-400">Configure your MeDirect brokerage account to automatically execute monthly regular savings plans (DCA) into your selected ETFs or mutual funds.</div>
+                                        <div class="text-indigo-400 font-semibold pt-1">Active Brokerage Link</div>
                                     </div>
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">2. Safety Buffer / Cash (10-20%)</div>
-                                        <div class="text-[11px] text-slate-400">Held in high-yield savings accounts or short-term European government bond ETFs for immediate liquidity and safety.</div>
-                                        <div class="text-emerald-400 font-semibold pt-1">Target: 3-6 mos expenses</div>
+                                        <div class="font-bold text-white">2. Mutual Funds & ETFs Tracker</div>
+                                        <div class="text-[11px] text-slate-400">Track daily Net Asset Value (NAV) updates, units held, and compounding yields across your active fund portfolio directly in your account ledger.</div>
+                                        <div class="text-emerald-400 font-semibold pt-1">Daily Live Performance</div>
                                     </div>
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">3. Execution Strategy</div>
-                                        <div class="text-[11px] text-slate-400">Set up a monthly standing order (DCA - Dollar Cost Averaging) right after income arrives to remove emotion and automate growth.</div>
-                                        <div class="text-sky-400 font-semibold pt-1">Automated DCA</div>
+                                        <div class="font-bold text-white">3. Safety & Liquidity Buffer</div>
+                                        <div class="text-[11px] text-slate-400">Ensure your 3-6 month safety budget remains fully liquid in high-yield savings before channeling monthly surplus into your portfolio funds.</div>
+                                        <div class="text-sky-400 font-semibold pt-1">Risk-Managed Allocation</div>
                                     </div>
                                 </div>
                             </div>
