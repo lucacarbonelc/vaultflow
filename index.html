@@ -328,7 +328,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Keytrade to Mediolanum Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -341,7 +341,7 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="300.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
@@ -462,7 +462,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Gross Price (incl. VAT) (€)</label>
-                        <input type="number" step="0.01" id="pl-target" placeholder="2420.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Already Saved (€)</label>
@@ -517,7 +517,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v24";
+        const STORAGE_KEY = "vaultflow_encrypted_v25";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -529,8 +529,8 @@
             selectedInvestmentAccountId: null,
             accounts: [
                 { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
-                { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "Mediolanum", type: "Brokerage", balance: 11555.32, investedCapital: 300.00, instrument: "iShares MSCI World WPAB ETF", apy: 6.7 }
+                { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
+                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00 }
             ],
             cashflows: [],
             plans: [],
@@ -1032,14 +1032,12 @@
                     const netSurplus = Math.max(0, totalIncome - totalExpense);
                     const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
 
-                    // Get available brokerage accounts
                     const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
                     if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
                         vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
                     }
                     const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', balance: 0, investedCapital: 0, instrument: '' };
                     
-                    // Compute automated rolling invested capital including monthly transfers directed to this account
                     let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
                         if (cf.type === 'transfer' && cf.toAccount === activeBrokerageAcc.id) {
@@ -1052,6 +1050,7 @@
                     const brokerageValuation = activeBrokerageAcc.balance;
                     const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
+                    const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
@@ -1088,42 +1087,50 @@
                                 </div>
                             </div>
                             
-                            <!-- 2 Cards -->
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <!-- Card 1: ETF Performance Chart -->
-                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3">
+                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 flex flex-col justify-between">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${activeBrokerageAcc.instrument || 'Selected Asset / Fund'}
+                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? activeBrokerageAcc.instrument : 'No Instrument Assigned'}
                                             </div>
                                             <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
                                         </div>
-                                        <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
-                                            <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
-                                            <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
-                                            <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
-                                            <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
-                                            <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
-                                            <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
+                                        ${hasInstrument ? `
+                                            <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
+                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
+                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
+                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
+                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
+                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
+                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                    
+                                    ${hasInstrument ? `
+                                        <div class="h-40 flex items-center justify-center relative">
+                                            <canvas id="etfPerformanceChart"></canvas>
                                         </div>
-                                    </div>
-                                    <div class="h-40 flex items-center justify-center relative">
-                                        <canvas id="etfPerformanceChart"></canvas>
-                                    </div>
-                                    <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                        <span>Source: Live Market Data</span>
-                                        <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
-                                    </div>
+                                        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
+                                            <span>Source: Live Market Data</span>
+                                            <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
+                                        </div>
+                                    ` : `
+                                        <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
+                                            <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
+                                            <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
+                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name (e.g. iShares MSCI World ETF) to display performance charts.</p>
+                                        </div>
+                                    `}
                                 </div>
 
-                                <!-- Card 2: Rolling Invested Capital & Earnings -->
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
                                     <div class="space-y-1">
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                             <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> | Instrument: <span class="text-indigo-300">${activeBrokerageAcc.instrument || 'None specified'}</span></div>
+                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> | Instrument: <span class="text-indigo-300">${hasInstrument ? activeBrokerageAcc.instrument : 'None specified'}</span></div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-3">
@@ -1152,8 +1159,8 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (with Compound APY)</h2>
-                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including monthly APY return compounding & scheduled cash flows.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (with Compound APY & Transfers)</h2>
+                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including monthly APY return compounding & scheduled cash transfers.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset to Current Date</button>
@@ -1177,7 +1184,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projector</h2>
-                                    <p class="text-xs text-slate-400">Forecast compound balance growth using interest rates (APY %).</p>
+                                    <p class="text-xs text-slate-400">Forecast compound balance growth using interest rates (APY %) and recurring transfer DCA rules.</p>
                                 </div>
                                 <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
                                     <option value="all">All Savings & Investments Combined</option>
@@ -1282,7 +1289,11 @@
                 }
             });
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
-            renderEtfPerformanceChart('1M');
+
+            const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
+            if (activeBrokerageAcc && activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "") {
+                renderEtfPerformanceChart('1M');
+            }
             runSimulation();
         }
 
@@ -1456,19 +1467,14 @@
             let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
             let targetMarker = liveMarker;
 
-            // Simulate month by month with APY compounding & cash flows
             for (let i = 0; i < monthsAhead; i++) {
                 targetMarker = getNextMonthYM(targetMarker);
-                
-                // 1. Apply monthly APY return compounding to each account
                 simAccounts.forEach(acc => {
                     if (acc.apy && acc.apy > 0) {
                         const monthlyRate = (acc.apy / 100) / 12;
                         acc.balance += acc.balance * monthlyRate;
                     }
                 });
-
-                // 2. Apply cash flow cycle for that month
                 applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
             }
 
@@ -1696,13 +1702,31 @@
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
                 document.getElementById("cf-freq").value = cf.freq;
+                document.getElementById("cf-vat-enabled").checked = cf.vatEnabled || false;
+                document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
+                document.getElementById("cf-inc-vat-enabled").checked = cf.incVatEnabled || false;
+                document.getElementById("cf-inc-vat-rate").value = cf.incVatRate || 21;
+                document.getElementById("cf-split-enabled").checked = cf.splitEnabled || false;
+                if (cf.type === "transfer") {
+                    document.getElementById("cf-from-account").value = cf.fromAccount || "";
+                    document.getElementById("cf-to-account").value = cf.toAccount || "";
+                } else {
+                    document.getElementById("cf-category").value = cf.category || "";
+                    document.getElementById("cf-account").value = cf.account || "";
+                }
             } else {
                 document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow";
                 document.getElementById("cf-title").value = "";
                 document.getElementById("cf-type").value = "transfer";
-                document.getElementById("cf-amount").value = "300.00";
+                document.getElementById("cf-amount").value = "";
+                document.getElementById("cf-vat-enabled").checked = false;
+                document.getElementById("cf-inc-vat-enabled").checked = false;
+                document.getElementById("cf-split-enabled").checked = false;
             }
             toggleCashflowTypeFields();
+            toggleVatRateInput();
+            toggleIncomeVatRateInput();
+            toggleSmartSplitFields();
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
