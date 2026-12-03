@@ -523,7 +523,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v17";
+        const STORAGE_KEY = "vaultflow_encrypted_v18";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -552,7 +552,7 @@
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
-            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Simulate future months matching weekly/monthly/quarterly/annual schedules." },
+            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
             { id: "runwayCalculator", name: "Emergency Financial Runway", icon: "fa-shield-heart", desc: "Calculates how many months of fixed expenses are covered by liquid reserves." },
@@ -561,8 +561,7 @@
         ];
 
         function getCurrentYearMonth() {
-            const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            return "2026-12"; // Anchored current reference date
         }
 
         function parseYearMonth(ymStr) {
@@ -789,34 +788,8 @@
             return totalNetDelta;
         }
 
-        function runRolloverCatchup() {
-            const currentYM = getCurrentYearMonth();
-            if (!vaultData.lastRolloverMonth) { vaultData.lastRolloverMonth = currentYM; return { monthsAppliedCount: 0, totalDeltaAcrossMonths: 0 }; }
-
-            let processingYM = getNextMonthYM(vaultData.lastRolloverMonth);
-            let totalDeltaAcrossMonths = 0, monthsAppliedCount = 0;
-
-            while (processingYM <= currentYM) {
-                totalDeltaAcrossMonths += applyCashFlowCycleMonthByMonth(vaultData.accounts, processingYM);
-                vaultData.lastRolloverMonth = processingYM;
-                processingYM = getNextMonthYM(processingYM);
-                monthsAppliedCount++;
-            }
-            return { monthsAppliedCount, totalDeltaAcrossMonths };
-        }
-
-        async function processAutomaticMonthlyRollover() {
-            const result = runRolloverCatchup();
-            if (result.monthsAppliedCount > 0) {
-                await persistVault();
-                const banner = document.getElementById("rollover-banner");
-                document.getElementById("rollover-banner-text").innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
-                banner.classList.remove("hidden");
-            }
-        }
-
         function verifyAndInitVaultData() {
-            if (!vaultData.lastRolloverMonth) vaultData.lastRolloverMonth = getCurrentYearMonth();
+            vaultData.lastRolloverMonth = getCurrentYearMonth(); // Always locked to current date reference
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
         }
@@ -850,7 +823,7 @@
         async function unlockSuccess() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
-            await processAutomaticMonthlyRollover();
+            vaultData.lastRolloverMonth = getCurrentYearMonth();
             renderNavigationTabs();
             refreshAllViews();
         }
@@ -906,7 +879,7 @@
         }
 
         function refreshAllViews() {
-            document.getElementById("header-rollover-status").innerText = `Cadence Synced through ${vaultData.lastRolloverMonth || getCurrentYearMonth()}`;
+            document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getCurrentYearMonth()}`;
             renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
@@ -1042,34 +1015,21 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
-                                    <p class="text-xs text-slate-400">Simulate future months matching weekly, monthly, quarterly & annual schedules.</p>
+                                    <p class="text-xs text-slate-400">Drag the slider to project future balances across weekly, monthly, quarterly & annual schedules.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset</button>
-                                    <button onclick="commitSimulatorRollover()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20"><i class="fa-solid fa-check"></i> Commit</button>
+                                    <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset to Current Date</button>
                                 </div>
                             </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <label class="block text-[11px] font-medium text-slate-400">Live Marker</label>
-                                    <div id="sim-live-marker" class="text-sm font-bold text-white">--</div>
+                            <div class="space-y-3 pt-2">
+                                <div class="flex justify-between text-xs text-slate-400">
+                                    <span>Base Date: <strong class="text-white" id="sim-live-marker">--</strong></span>
+                                    <span>Simulation Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
+                                    <span>Target Date: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
                                 </div>
-                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <label class="block text-[11px] font-medium text-slate-400">Simulation Horizon</label>
-                                    <select id="sim-months-select" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none">
-                                        <option value="0">Current Live State (0 mo)</option>
-                                        <option value="1">1 Month Ahead</option>
-                                        <option value="3">3 Months Ahead (1 Quarter)</option>
-                                        <option value="6">6 Months Ahead</option>
-                                        <option value="12" selected>12 Months Ahead (Full Year)</option>
-                                    </select>
-                                </div>
-                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <label class="block text-[11px] font-medium text-slate-400">Target Month & Net Delta</label>
-                                    <div id="sim-target-marker" class="text-sm font-bold text-indigo-400">--</div>
-                                    <div class="text-[10px] text-slate-500" id="sim-delta-summary">Net: €0.00</div>
-                                </div>
+                                <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-2 rounded-lg">
                             </div>
+                            <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: €0.00</div>
                             <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"></div>
                         </div>
                     `;
@@ -1279,12 +1239,12 @@
         }
 
         function runSimulation() {
-            const sel = document.getElementById("sim-months-select");
-            if (!sel) return;
-            const monthsAhead = parseInt(sel.value) || 0;
-            let currentMarker = vaultData.lastRolloverMonth || getCurrentYearMonth();
+            const slider = document.getElementById("sim-months-slider");
+            if (!slider) return;
+            const monthsAhead = parseInt(slider.value) || 0;
+            const liveMarker = getCurrentYearMonth(); // Always current date reference
             let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
-            let totalSimDelta = 0, targetMarker = currentMarker;
+            let totalSimDelta = 0, targetMarker = liveMarker;
 
             for (let i = 0; i < monthsAhead; i++) {
                 targetMarker = getNextMonthYM(targetMarker);
@@ -1293,9 +1253,12 @@
 
             const liveEl = document.getElementById("sim-live-marker");
             const targetEl = document.getElementById("sim-target-marker");
+            const sliderLbl = document.getElementById("sim-slider-label");
             const sumEl = document.getElementById("sim-delta-summary");
-            if (liveEl) liveEl.innerText = currentMarker;
+
+            if (liveEl) liveEl.innerText = liveMarker;
             if (targetEl) targetEl.innerText = targetMarker;
+            if (sliderLbl) sliderLbl.innerText = `${monthsAhead} ${monthsAhead === 1 ? 'Month' : 'Months'} Ahead`;
             if (sumEl) sumEl.innerText = `Net Projected Change: ${totalSimDelta >= 0 ? '+' : ''}${formatCurrency(totalSimDelta)}`;
 
             const bk = document.getElementById("sim-account-breakdown");
@@ -1304,10 +1267,10 @@
                     const originalAcc = vaultData.accounts.find(a => a.id === acc.id);
                     const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
                     return `
-                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1">
+                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                             <div class="text-[11px] text-slate-400 font-medium">${acc.name}</div>
                             <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
-                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} simulated</div>
+                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
                         </div>
                     `;
                 }).join('');
@@ -1315,27 +1278,9 @@
         }
 
         function resetSimulatorToLive() {
-            const sel = document.getElementById("sim-months-select");
-            if (sel) sel.value = "0";
+            const slider = document.getElementById("sim-months-slider");
+            if (slider) slider.value = "0";
             runSimulation();
-        }
-
-        async function commitSimulatorRollover() {
-            const sel = document.getElementById("sim-months-select");
-            if (!sel) return;
-            const monthsAhead = parseInt(sel.value) || 0;
-            if (monthsAhead === 0) {
-                alert("Please select a future horizon greater than 0 months to commit.");
-                return;
-            }
-            let totalDelta = 0;
-            for (let i = 0; i < monthsAhead; i++) {
-                vaultData.lastRolloverMonth = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
-                totalDelta += applyCashFlowCycleMonthByMonth(vaultData.accounts, vaultData.lastRolloverMonth);
-            }
-            await persistVault();
-            refreshAllViews();
-            alert(`Simulation committed successfully! Advanced ${monthsAhead} month(s) through ${vaultData.lastRolloverMonth}.`);
         }
 
         function renderAccounts() {
