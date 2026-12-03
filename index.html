@@ -285,7 +285,7 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                        <select id="acc-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="Checking">Checking Account</option>
                             <option value="Savings">Savings Account</option>
                             <option value="Brokerage">Brokerage / Funds</option>
@@ -298,8 +298,12 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Balance (€)</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation (€)</label>
                     <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div id="acc-principal-wrapper" class="hidden">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Initial Invested Capital / Principal (€)</label>
+                    <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
             </div>
             <div class="flex justify-end gap-2 pt-2">
@@ -518,7 +522,7 @@
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
-                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 15400.00, apy: 6.00 }
+                { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 15400.00, investedCapital: 13750.00, apy: 6.00 }
             ],
             cashflows: [
                 { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3400.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
@@ -775,7 +779,10 @@
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
-            vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
+            vaultData.accounts.forEach(a => { 
+                if (a.apy === undefined) a.apy = 0; 
+                if (a.investedCapital === undefined) a.investedCapital = a.balance;
+            });
         }
 
         async function updateMasterPassphrase() {
@@ -988,12 +995,12 @@
                     const netSurplus = Math.max(0, totalIncome - totalExpense);
                     const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
 
-                    // Calculations for Portfolio Position in Card 2
-                    const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
+                    // Calculations for Portfolio Position in Card 2 based on exact account investedCapital
+                    const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage' || a.type === 'Savings');
                     const portfolioValuation = brokerageAccs.reduce((sum, a) => sum + a.balance, 0);
-                    // Let's estimate principal vs earnings (assuming ~12% overall cumulative growth on brokerage)
-                    const estimatedPrincipal = portfolioValuation / 1.12;
-                    const estimatedEarnings = Math.max(0, portfolioValuation - estimatedPrincipal);
+                    const totalInvestedCapital = brokerageAccs.reduce((sum, a) => sum + (a.investedCapital !== undefined ? a.investedCapital : a.balance), 0);
+                    const totalEarnings = Math.max(0, portfolioValuation - totalInvestedCapital);
+                    const totalReturnPct = totalInvestedCapital > 0 ? ((totalEarnings / totalInvestedCapital) * 100).toFixed(1) : "0.0";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
@@ -1047,7 +1054,7 @@
                                     </div>
                                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
                                         <span>Source: <a href="https://www.justetf.com" target="_blank" class="text-indigo-400 underline">justETF.com</a> (Physical, Acc)</span>
-                                        <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1Y)</span>
+                                        <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
                                     </div>
                                 </div>
 
@@ -1063,13 +1070,13 @@
                                     <div class="grid grid-cols-2 gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Total Invested Capital</span>
-                                            <div class="text-base font-bold text-white">${formatCurrency(estimatedPrincipal)}</div>
+                                            <div class="text-base font-bold text-white">${formatCurrency(totalInvestedCapital)}</div>
                                             <div class="text-[10px] text-slate-500">Cumulative DCA principal</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Total Earnings / Profit</span>
-                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(estimatedEarnings)}</div>
-                                            <div class="text-[10px] text-emerald-500 font-semibold">+12.0% All-Time Return</div>
+                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(totalEarnings)}</div>
+                                            <div class="text-[10px] text-emerald-500 font-semibold">+${totalReturnPct}% All-Time Return</div>
                                         </div>
                                     </div>
 
@@ -1450,6 +1457,7 @@
                             ${acc.apy > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
                         </div>
                         <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
+                        ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400">Principal / Invested: ${formatCurrency(acc.investedCapital !== undefined ? acc.investedCapital : acc.balance)}</p>` : ''}
                     </div>
                     <div class="text-right space-y-2">
                         <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
@@ -1462,6 +1470,12 @@
             `).join('');
         }
 
+        function toggleAccountTypeFields() {
+            const type = document.getElementById("acc-type").value;
+            const principalWrapper = document.getElementById("acc-principal-wrapper");
+            principalWrapper.classList.toggle("hidden", type !== "Brokerage" && type !== "Savings");
+        }
+
         function openAccountModal(id = null) {
             document.getElementById("account-edit-id").value = id || "";
             if (id) {
@@ -1471,12 +1485,16 @@
                 document.getElementById("acc-type").value = acc.type;
                 document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
+                document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
+                document.getElementById("acc-type").value = "Checking";
                 document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
+                document.getElementById("acc-principal").value = "";
             }
+            toggleAccountTypeFields();
             document.getElementById("account-modal").classList.remove("hidden");
         }
 
@@ -1486,13 +1504,14 @@
             const type = document.getElementById("acc-type").value;
             const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
+            const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance;
+                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, apy, balance });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance, investedCapital, apy });
             }
             closeModal("account-modal");
             await persistVault();
