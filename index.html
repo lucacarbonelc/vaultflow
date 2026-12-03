@@ -13,6 +13,15 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .widget-card { user-select: none; transition: all 0.2s ease; }
+        .widget-card.wiggle { animation: wiggle 0.3s infinite ease-in-out; }
+        @keyframes wiggle {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-0.8deg); }
+            50% { transform: rotate(0deg); }
+            75% { transform: rotate(0.8deg); }
+            100% { transform: rotate(0deg); }
+        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -92,6 +101,9 @@
             </div>
 
             <div class="flex items-center gap-2">
+                <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i> <span class="hidden sm:inline" id="customize-btn-text">Customize Dashboard</span>
+                </button>
                 <button onclick="lockVault()" title="Lock Vault Now" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
                     <i class="fa-solid fa-lock text-rose-400"></i> <span class="hidden sm:inline">Lock Vault</span>
                 </button>
@@ -106,89 +118,24 @@
 
             <!-- OVERVIEW TAB -->
             <section id="tab-overview" class="tab-content space-y-6">
-                <div id="overview-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-                <!-- Cadence Rollover & Scenario Simulator Widget -->
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                
+                <!-- WIDGET CATALOG DRAWER (Visible when editing widgets) -->
+                <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 space-y-3 animate-pulse">
+                    <div class="flex items-center justify-between">
                         <div>
-                            <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Rollover Engine & Scenario Simulator
-                            </h2>
-                            <p class="text-xs text-slate-400">Simulate future months with exact weekly, monthly, quarterly & annual schedules without changing live balances.</p>
+                            <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                                <i class="fa-solid fa-puzzle-piece text-indigo-400"></i> Widget Customization Drawer
+                            </h3>
+                            <p class="text-xs text-slate-400">Press & hold any widget card below for 1.5 seconds to toggle edit mode. Click (+) to add or (-) to remove widgets.</p>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700 flex items-center gap-1.5">
-                                <i class="fa-solid fa-rotate-right"></i> Reset to Current
-                            </button>
-                            <button onclick="commitSimulatorRollover()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-1.5">
-                                <i class="fa-solid fa-check"></i> Commit Simulation
-                            </button>
-                        </div>
+                        <button onclick="toggleWidgetEditMode()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-medium">Done Editing</button>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                            <label class="block text-[11px] font-medium text-slate-400">Live Rollover Marker</label>
-                            <div id="sim-live-marker" class="text-sm font-bold text-white">--</div>
-                            <div class="text-[10px] text-slate-500">Last synchronized actual month</div>
-                        </div>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                            <label class="block text-[11px] font-medium text-slate-400">Simulate Forward Horizon</label>
-                            <select id="sim-months-select" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500">
-                                <option value="1">1 Month Ahead</option>
-                                <option value="3">3 Months Ahead (1 Quarter)</option>
-                                <option value="6">6 Months Ahead</option>
-                                <option value="12" selected>12 Months Ahead (Full Year)</option>
-                            </select>
-                        </div>
-                        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1.5">
-                            <label class="block text-[11px] font-medium text-slate-400">Target Simulation Month</label>
-                            <div id="sim-target-marker" class="text-sm font-bold text-indigo-400">--</div>
-                            <div class="text-[10px] text-slate-500" id="sim-delta-summary">Net Projected Change: €0.00</div>
-                        </div>
-                    </div>
-
-                    <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"></div>
+                    <div id="widget-catalog-items" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2"></div>
                 </div>
 
-                <!-- Savings / Investment Growth Projector -->
-                <div id="widget-projection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                            <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projector
-                            </h2>
-                            <p class="text-xs text-slate-400">Projects balance growth using interest rates (APY %) + scheduled recurring transfers & smart income splits.</p>
-                        </div>
-                        <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            <option value="all">All Savings & Investments Combined</option>
-                        </select>
-                    </div>
+                <!-- DYNAMIC RENDERED WIDGET CONTAINER -->
+                <div id="dashboard-widgets-container" class="space-y-6"></div>
 
-                    <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
-                </div>
-
-                <!-- Charts -->
-                <div id="widget-charts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-pie text-indigo-400"></i> Balance by Account
-                        </h2>
-                        <div class="h-64 flex items-center justify-center">
-                            <canvas id="overviewAccountChart"></canvas>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                        <h2 class="font-semibold text-sm text-white flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & VAT Deductible
-                        </h2>
-                        <div class="h-64 flex items-center justify-center">
-                            <canvas id="overviewCashflowChart"></canvas>
-                        </div>
-                    </div>
-                </div>
             </section>
 
             <!-- ACCOUNTS TAB -->
@@ -274,21 +221,6 @@
                                 </button>
                                 <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-1 hidden">FaceID / TouchID linked! Future unlocks will not require your password.</div>
                             </div>
-                        </div>
-
-                        <!-- Monthly Automation Controls -->
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                            <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                <i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Auto-Rollover Engine
-                            </h2>
-                            <p class="text-xs text-slate-400">Evaluates month-by-month elapsed time. Monthly/weekly items apply every month; quarterly items apply every 3 months; annual items apply once a year.</p>
-                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs flex items-center justify-between">
-                                <span class="text-slate-400">Last Processed Month:</span>
-                                <span id="settings-last-rollover" class="font-bold text-white">--</span>
-                            </div>
-                            <button onclick="manualTriggerRollover()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition border border-slate-700 flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-forward-step text-indigo-400"></i> Simulate 1 Month Rollover Now
-                            </button>
                         </div>
 
                         <!-- Update Passphrase -->
@@ -591,7 +523,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v15";
+        const STORAGE_KEY = "vaultflow_encrypted_v16";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -599,6 +531,7 @@
         let vaultKey = null;
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
+            activeWidgets: ["statsGrid", "simulator", "projection", "accountChart", "cashflowChart"],
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
@@ -615,6 +548,16 @@
             categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"]
         };
         let charts = {};
+        let widgetEditMode = false;
+        let holdTimer = null;
+
+        const AVAILABLE_WIDGETS = [
+            { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
+            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Simulate future months matching weekly/monthly/quarterly/annual schedules." },
+            { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
+            { id: "accountChart", name: "Account Balances Chart", icon: "fa-chart-pie", desc: "Doughnut chart breakdown of balances across all accounts." },
+            { id: "cashflowChart", name: "Monthly Cash Flow Chart", icon: "fa-chart-simple", desc: "Bar chart comparing monthly income, expenses, and VAT." }
+        ];
 
         function getCurrentYearMonth() {
             const now = new Date();
@@ -623,7 +566,7 @@
 
         function parseYearMonth(ymStr) {
             const [y, m] = ymStr.split('-').map(Number);
-            return { year: y, month: m }; // month: 1 to 12
+            return { year: y, month: m };
         }
 
         function getNextMonthYM(ymStr) {
@@ -675,10 +618,7 @@
             } else {
                 if (localStorage.getItem(BIO_CRED_KEY) && localStorage.getItem(BIO_WRAPPED_KEY)) {
                     document.getElementById("biometric-btn").classList.remove("hidden");
-                    // Automatically trigger FaceID / TouchID prompt on load
-                    setTimeout(() => {
-                        handleBiometricUnlock(true);
-                    }, 150);
+                    setTimeout(() => { handleBiometricUnlock(true); }, 150);
                 }
             }
         };
@@ -718,16 +658,9 @@
             }
         }
 
-        // --- ZERO-PASSWORD WEBAUTHN PRF BIOMETRIC UNLOCK ---
         async function setupBiometricPasskey() {
-            if (!window.PublicKeyCredential) {
-                alert("WebAuthn is not supported on this browser.");
-                return;
-            }
-            if (!vaultKey) {
-                alert("Please unlock your vault first.");
-                return;
-            }
+            if (!window.PublicKeyCredential) { alert("WebAuthn not supported."); return; }
+            if (!vaultKey) { alert("Unlock vault first."); return; }
 
             try {
                 const challenge = crypto.getRandomValues(new Uint8Array(32));
@@ -745,54 +678,26 @@
                         timeout: 60000
                     }
                 });
-
                 if (!newCred) return;
 
                 const extResults = newCred.getClientExtensionResults();
                 const rawMasterKeyBytes = await crypto.subtle.exportKey("raw", vaultKey);
+                const prfKeyMaterial = await crypto.subtle.importKey("raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]);
+                const wrappingKey = await crypto.subtle.deriveKey(
+                    { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
+                    prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                );
+                const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+                const wrappedCipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: wrapIv }, wrappingKey, rawMasterKeyBytes);
 
-                if (extResults.prf && extResults.prf.results && extResults.prf.results.first) {
-                    const prfKeyMaterial = await crypto.subtle.importKey(
-                        "raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]
-                    );
-                    const wrappingKey = await crypto.subtle.deriveKey(
-                        { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
-                        prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
-                    );
-                    const wrapIv = crypto.getRandomValues(new Uint8Array(12));
-                    const wrappedCipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: wrapIv }, wrappingKey, rawMasterKeyBytes);
-
-                    localStorage.setItem(BIO_CRED_KEY, bufToB64(newCred.rawId));
-                    localStorage.setItem(BIO_SALT_KEY, bufToB64(prfSalt));
-                    localStorage.setItem(BIO_WRAPPED_KEY, JSON.stringify({
-                        mode: "prf",
-                        iv: Array.from(wrapIv),
-                        ciphertext: Array.from(new Uint8Array(wrappedCipher))
-                    }));
-                } else {
-                    const credBytes = new Uint8Array(newCred.rawId);
-                    const deviceKeyMaterial = await crypto.subtle.importKey("raw", credBytes, "PBKDF2", false, ["deriveKey"]);
-                    const wrappingKey = await crypto.subtle.deriveKey(
-                        { name: "PBKDF2", salt: prfSalt, iterations: 100000, hash: "SHA-256" },
-                        deviceKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
-                    );
-                    const wrapIv = crypto.getRandomValues(new Uint8Array(12));
-                    const wrappedCipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: wrapIv }, wrappingKey, rawMasterKeyBytes);
-
-                    localStorage.setItem(BIO_CRED_KEY, bufToB64(newCred.rawId));
-                    localStorage.setItem(BIO_SALT_KEY, bufToB64(prfSalt));
-                    localStorage.setItem(BIO_WRAPPED_KEY, JSON.stringify({
-                        mode: "assertion-gated",
-                        iv: Array.from(wrapIv),
-                        ciphertext: Array.from(new Uint8Array(wrappedCipher))
-                    }));
-                }
+                localStorage.setItem(BIO_CRED_KEY, bufToB64(newCred.rawId));
+                localStorage.setItem(BIO_SALT_KEY, bufToB64(prfSalt));
+                localStorage.setItem(BIO_WRAPPED_KEY, JSON.stringify({ mode: "prf", iv: Array.from(wrapIv), ciphertext: Array.from(new Uint8Array(wrappedCipher)) }));
 
                 document.getElementById("passkey-status").classList.remove("hidden");
                 document.getElementById("biometric-btn").classList.remove("hidden");
             } catch (err) {
-                console.error(err);
-                alert("FaceID / Passkey registration failed: " + err.message);
+                alert("Passkey registration failed: " + err.message);
             }
         }
 
@@ -802,11 +707,7 @@
                 const saltB64 = localStorage.getItem(BIO_SALT_KEY);
                 const wrappedRaw = localStorage.getItem(BIO_WRAPPED_KEY);
                 const rawStored = localStorage.getItem(STORAGE_KEY);
-
-                if (!credB64 || !wrappedRaw || !rawStored) {
-                    if (!isAuto) alert("Please unlock with your passphrase first and re-enable FaceID in Settings.");
-                    return;
-                }
+                if (!credB64 || !wrappedRaw || !rawStored) return;
 
                 const credBytes = b64ToBuf(credB64);
                 const prfSalt = b64ToBuf(saltB64);
@@ -814,56 +715,27 @@
                 const challenge = crypto.getRandomValues(new Uint8Array(32));
 
                 const assertion = await navigator.credentials.get({
-                    publicKey: {
-                        challenge: challenge,
-                        allowCredentials: [{ id: credBytes, type: "public-key" }],
-                        userVerification: "required",
-                        extensions: wrappedObj.mode === "prf" ? { prf: { eval: { first: prfSalt } } } : {}
-                    }
+                    publicKey: { challenge: challenge, allowCredentials: [{ id: credBytes, type: "public-key" }], userVerification: "required", extensions: { prf: { eval: { first: prfSalt } } } }
                 });
-
                 if (!assertion) return;
 
-                let wrappingKey;
-                if (wrappedObj.mode === "prf") {
-                    const extResults = assertion.getClientExtensionResults();
-                    if (!extResults.prf || !extResults.prf.results || !extResults.prf.results.first) {
-                        throw new Error("PRF biometric key unavailable.");
-                    }
-                    const prfKeyMaterial = await crypto.subtle.importKey(
-                        "raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]
-                    );
-                    wrappingKey = await crypto.subtle.deriveKey(
-                        { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
-                        prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
-                    );
-                } else {
-                    const deviceKeyMaterial = await crypto.subtle.importKey("raw", credBytes, "PBKDF2", false, ["deriveKey"]);
-                    wrappingKey = await crypto.subtle.deriveKey(
-                        { name: "PBKDF2", salt: prfSalt, iterations: 100000, hash: "SHA-256" },
-                        deviceKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
-                    );
-                }
-
-                const rawMasterKeyBytes = await crypto.subtle.decrypt(
-                    { name: "AES-GCM", iv: new Uint8Array(wrappedObj.iv) },
-                    wrappingKey,
-                    new Uint8Array(wrappedObj.ciphertext)
+                const extResults = assertion.getClientExtensionResults();
+                const prfKeyMaterial = await crypto.subtle.importKey("raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]);
+                const wrappingKey = await crypto.subtle.deriveKey(
+                    { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
+                    prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
                 );
+                const rawMasterKeyBytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(wrappedObj.iv) }, wrappingKey, new Uint8Array(wrappedObj.ciphertext));
 
-                vaultKey = await crypto.subtle.importKey(
-                    "raw", rawMasterKeyBytes, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]
-                );
-
+                vaultKey = await crypto.subtle.importKey("raw", rawMasterKeyBytes, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
                 const envelope = JSON.parse(rawStored);
                 vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
                 verifyAndInitVaultData();
                 await unlockSuccess();
             } catch (err) {
-                console.error(err);
                 if (!isAuto) {
                     const errorEl = document.getElementById("auth-error");
-                    errorEl.innerText = "FaceID unlock failed. Please unlock with your master passphrase and re-pair FaceID in Settings.";
+                    errorEl.innerText = "FaceID unlock failed.";
                     errorEl.classList.remove("hidden");
                 }
             }
@@ -875,35 +747,22 @@
 
             if (entryObj.type === "income" && entryObj.account) {
                 const primaryAcc = accountsList.find(a => a.id === entryObj.account);
-                let split1Amt = 0;
-                let split2Amt = 0;
-
+                let split1Amt = 0, split2Amt = 0;
                 if (entryObj.splitEnabled) {
                     if (entryObj.splitAcc1 && entryObj.splitPct1 > 0) {
                         const acc1 = accountsList.find(a => a.id === entryObj.splitAcc1);
-                        if (acc1) {
-                            split1Amt = effectiveAmount * (entryObj.splitPct1 / 100);
-                            acc1.balance += split1Amt;
-                        }
+                        if (acc1) { split1Amt = effectiveAmount * (entryObj.splitPct1 / 100); acc1.balance += split1Amt; }
                     }
                     if (entryObj.splitAcc2 && entryObj.splitPct2 > 0) {
                         const acc2 = accountsList.find(a => a.id === entryObj.splitAcc2);
-                        if (acc2) {
-                            split2Amt = effectiveAmount * (entryObj.splitPct2 / 100);
-                            acc2.balance += split2Amt;
-                        }
+                        if (acc2) { split2Amt = effectiveAmount * (entryObj.splitPct2 / 100); acc2.balance += split2Amt; }
                     }
                 }
-
-                if (primaryAcc) {
-                    primaryAcc.balance += (effectiveAmount - split1Amt - split2Amt);
-                }
+                if (primaryAcc) primaryAcc.balance += (effectiveAmount - split1Amt - split2Amt);
                 return effectiveAmount;
             } else if (entryObj.type === "expense" && entryObj.account) {
                 const acc = accountsList.find(a => a.id === entryObj.account);
-                if (acc) {
-                    acc.balance -= effectiveAmount;
-                }
+                if (acc) acc.balance -= effectiveAmount;
                 return -effectiveAmount;
             } else if (entryObj.type === "transfer" && entryObj.fromAccount && entryObj.toAccount) {
                 const fromAcc = accountsList.find(a => a.id === entryObj.fromAccount);
@@ -915,41 +774,26 @@
             return 0;
         }
 
-        // --- STRICT CADENCE-AWARE MONTHLY ROLLOVER ENGINE ---
         function applyCashFlowCycleMonthByMonth(accountsList, targetYM) {
             let { year: targetY, month: targetM } = parseYearMonth(targetYM);
             let totalNetDelta = 0;
 
             vaultData.cashflows.forEach(cf => {
-                if (cf.freq === 'one-time') return; // One-timers never repeat
-
-                if (cf.freq === 'monthly') {
-                    totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
-                } else if (cf.freq === 'weekly') {
-                    totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 4.333);
-                } else if (cf.freq === 'quarterly') {
-                    if (targetM % 3 === 0) {
-                        totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
-                    }
-                } else if (cf.freq === 'annual') {
-                    if (targetM === 12) {
-                        totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
-                    }
-                }
+                if (cf.freq === 'one-time') return;
+                if (cf.freq === 'monthly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
+                else if (cf.freq === 'weekly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 4.333);
+                else if (cf.freq === 'quarterly' && targetM % 3 === 0) totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
+                else if (cf.freq === 'annual' && targetM === 12) totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
             });
             return totalNetDelta;
         }
 
         function runRolloverCatchup() {
             const currentYM = getCurrentYearMonth();
-            if (!vaultData.lastRolloverMonth) {
-                vaultData.lastRolloverMonth = currentYM;
-                return { monthsAppliedCount: 0, totalDeltaAcrossMonths: 0 };
-            }
+            if (!vaultData.lastRolloverMonth) { vaultData.lastRolloverMonth = currentYM; return { monthsAppliedCount: 0, totalDeltaAcrossMonths: 0 }; }
 
             let processingYM = getNextMonthYM(vaultData.lastRolloverMonth);
-            let totalDeltaAcrossMonths = 0;
-            let monthsAppliedCount = 0;
+            let totalDeltaAcrossMonths = 0, monthsAppliedCount = 0;
 
             while (processingYM <= currentYM) {
                 totalDeltaAcrossMonths += applyCashFlowCycleMonthByMonth(vaultData.accounts, processingYM);
@@ -957,7 +801,6 @@
                 processingYM = getNextMonthYM(processingYM);
                 monthsAppliedCount++;
             }
-
             return { monthsAppliedCount, totalDeltaAcrossMonths };
         }
 
@@ -966,93 +809,15 @@
             if (result.monthsAppliedCount > 0) {
                 await persistVault();
                 const banner = document.getElementById("rollover-banner");
-                const bannerText = document.getElementById("rollover-banner-text");
-                bannerText.innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) accurately matching schedules (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
+                document.getElementById("rollover-banner-text").innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
                 banner.classList.remove("hidden");
             }
         }
 
-        async function manualTriggerRollover() {
-            const nextYM = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
-            const delta = applyCashFlowCycleMonthByMonth(vaultData.accounts, nextYM);
-            vaultData.lastRolloverMonth = nextYM;
-            await persistVault();
-            refreshAllViews();
-
-            const banner = document.getElementById("rollover-banner");
-            const bannerText = document.getElementById("rollover-banner-text");
-            bannerText.innerText = `Simulated Month (${nextYM}): Applied schedule-matching cash flows (${delta >= 0 ? '+' : ''}${formatCurrency(delta)} net change).`;
-            banner.classList.remove("hidden");
-        }
-
-        // --- SIMULATOR WIDGET LOGIC ---
-        function runSimulation() {
-            const monthsAhead = parseInt(document.getElementById("sim-months-select").value) || 1;
-            let currentMarker = vaultData.lastRolloverMonth || getCurrentYearMonth();
-            
-            // Deep clone accounts for simulation
-            let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
-            let totalSimDelta = 0;
-            let targetMarker = currentMarker;
-
-            for (let i = 0; i < monthsAhead; i++) {
-                targetMarker = getNextMonthYM(targetMarker);
-                totalSimDelta += applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
-            }
-
-            document.getElementById("sim-live-marker").innerText = currentMarker;
-            document.getElementById("sim-target-marker").innerText = targetMarker;
-            document.getElementById("sim-delta-summary").innerText = `Net Projected Change: ${totalSimDelta >= 0 ? '+' : ''}${formatCurrency(totalSimDelta)}`;
-
-            document.getElementById("sim-account-breakdown").innerHTML = simAccounts.map(acc => {
-                const originalAcc = vaultData.accounts.find(a => a.id === acc.id);
-                const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
-                return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1">
-                        <div class="text-[11px] text-slate-400 font-medium">${acc.name}</div>
-                        <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
-                        <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} simulated</div>
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function resetSimulatorToLive() {
-            document.getElementById("sim-months-select").value = "1";
-            runSimulation();
-        }
-
-        async function commitSimulatorRollover() {
-            const monthsAhead = parseInt(document.getElementById("sim-months-select").value) || 1;
-            let totalDelta = 0;
-            for (let i = 0; i < monthsAhead; i++) {
-                vaultData.lastRolloverMonth = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
-                totalDelta += applyCashFlowCycleMonthByMonth(vaultData.accounts, vaultData.lastRolloverMonth);
-            }
-            await persistVault();
-            refreshAllViews();
-            alert(`Simulation committed successfully! Advanced ${monthsAhead} month(s) through ${vaultData.lastRolloverMonth}.`);
-        }
-
         function verifyAndInitVaultData() {
             if (!vaultData.lastRolloverMonth) vaultData.lastRolloverMonth = getCurrentYearMonth();
+            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
-            vaultData.cashflows.forEach(cf => {
-                if (cf.vatEnabled === undefined) cf.vatEnabled = false;
-                if (cf.vatRate === undefined) cf.vatRate = 21;
-                if (cf.incVatEnabled === undefined) cf.incVatEnabled = false;
-                if (cf.incVatRate === undefined) cf.incVatRate = 21;
-                if (cf.splitEnabled === undefined) cf.splitEnabled = false;
-                if (cf.splitAcc1 === undefined) cf.splitAcc1 = "";
-                if (cf.splitPct1 === undefined) cf.splitPct1 = 0;
-                if (cf.splitAcc2 === undefined) cf.splitAcc2 = "";
-                if (cf.splitPct2 === undefined) cf.splitPct2 = 0;
-                if (cf.freq === 'one-time' && cf.appliedOnce === undefined) cf.appliedOnce = true;
-            });
-            vaultData.plans.forEach(p => { 
-                if (!p.comments) p.comments = []; 
-                if (p.reclaimVat === undefined) p.reclaimVat = true;
-            });
         }
 
         async function updateMasterPassphrase() {
@@ -1076,15 +841,9 @@
                 localStorage.removeItem(BIO_CRED_KEY);
                 localStorage.removeItem(BIO_WRAPPED_KEY);
                 document.getElementById("biometric-btn").classList.add("hidden");
-
-                document.getElementById("passphrase-input").value = "";
-                document.getElementById("current-pass-input").value = "";
-                document.getElementById("new-pass-input").value = "";
-                msgEl.innerText = "Passphrase updated! Re-enable FaceID above to link the new key.";
+                msgEl.innerText = "Passphrase updated successfully!";
                 msgEl.classList.remove("hidden");
-            } catch (err) {
-                alert("Current passphrase was incorrect.");
-            }
+            } catch (err) { alert("Incorrect current passphrase."); }
         }
 
         async function unlockSuccess() {
@@ -1137,8 +896,7 @@
             if (targetBtn) targetBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
 
             if (tabId === "overview") {
-                renderOverview();
-                runSimulation();
+                renderOverviewDashboard();
             }
             if (tabId === "accounts") renderAccounts();
             if (tabId === "cashflow") renderCashflow();
@@ -1148,104 +906,230 @@
 
         function refreshAllViews() {
             document.getElementById("header-rollover-status").innerText = `Cadence Synced through ${vaultData.lastRolloverMonth || getCurrentYearMonth()}`;
-            populateProjectionDropdown();
-            renderOverview();
+            renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
             renderPlans();
             renderVaultSettings();
             populateDropdowns();
-            runSimulation();
         }
 
         function formatCurrency(val) {
             return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
         }
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).classList.add("hidden");
-        }
+        function closeModal(modalId) { document.getElementById(modalId).classList.add("hidden"); }
 
         function getMonthlyEquivalent(cf) {
             if (cf.freq === 'monthly') return cf.amount;
             if (cf.freq === 'weekly') return cf.amount * 4.333;
             if (cf.freq === 'quarterly') return cf.amount / 3;
             if (cf.freq === 'annual') return cf.amount / 12;
-            return 0; // one-time
+            return 0;
         }
 
-        function renderOverview() {
-            const checkingTotal = vaultData.accounts.filter(a => a.type === 'Checking').reduce((s, a) => s + a.balance, 0);
-            const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
-            const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
+        // --- DASHBOARD WIDGET SYSTEM & PRESS-AND-HOLD ---
+        function toggleWidgetEditMode() {
+            widgetEditMode = !widgetEditMode;
+            const drawer = document.getElementById("widget-catalog-drawer");
+            const btnText = document.getElementById("customize-btn-text");
+            if (widgetEditMode) {
+                drawer.classList.remove("hidden");
+                btnText.innerText = "Done Editing";
+                renderWidgetCatalog();
+            } else {
+                drawer.classList.add("hidden");
+                btnText.innerText = "Customize Dashboard";
+            }
+            renderOverviewDashboard();
+        }
 
-            let monthlyNetVat = 0;
-            vaultData.cashflows.forEach(cf => {
-                let monthlyAmt = getMonthlyEquivalent(cf);
-                if (monthlyAmt === 0) return;
-                if (cf.type === 'expense' && cf.vatEnabled) {
-                    let rate = (cf.vatRate || 21) / 100;
-                    monthlyNetVat += monthlyAmt - (monthlyAmt / (1 + rate));
-                } else if (cf.type === 'income' && cf.incVatEnabled) {
-                    let rate = (cf.incVatRate || 21) / 100;
-                    monthlyNetVat -= monthlyAmt - (monthlyAmt / (1 + rate));
+        function renderWidgetCatalog() {
+            const container = document.getElementById("widget-catalog-items");
+            container.innerHTML = AVAILABLE_WIDGETS.map(w => {
+                const isActive = vaultData.activeWidgets.includes(w.id);
+                return `
+                    <button onclick="toggleActiveWidget('${w.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${isActive ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
+                        <div class="flex items-center gap-2 truncate">
+                            <i class="fa-solid ${w.icon} text-indigo-400"></i>
+                            <span class="text-xs font-medium truncate">${w.name}</span>
+                        </div>
+                        <i class="fa-solid ${isActive ? 'fa-check text-emerald-400' : 'fa-plus text-slate-500'} text-xs"></i>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function toggleActiveWidget(widgetId) {
+            if (vaultData.activeWidgets.includes(widgetId)) {
+                vaultData.activeWidgets = vaultData.activeWidgets.filter(id => id !== widgetId);
+            } else {
+                vaultData.activeWidgets.push(widgetId);
+            }
+            await persistVault();
+            renderWidgetCatalog();
+            renderOverviewDashboard();
+        }
+
+        function attachHoldEvents(el, widgetId) {
+            let timer = null;
+            const startHold = (e) => {
+                if (widgetEditMode) return;
+                timer = setTimeout(() => {
+                    widgetEditMode = true;
+                    document.getElementById("widget-catalog-drawer").classList.remove("hidden");
+                    document.getElementById("customize-btn-text").innerText = "Done Editing";
+                    renderWidgetCatalog();
+                    renderOverviewDashboard();
+                }, 1500); // 1.5 seconds hold
+            };
+            const cancelHold = () => { if (timer) clearTimeout(timer); };
+            el.addEventListener("mousedown", startHold);
+            el.addEventListener("touchstart", startHold);
+            el.addEventListener("mouseup", cancelHold);
+            el.addEventListener("mouseleave", cancelHold);
+            el.addEventListener("touchend", cancelHold);
+        }
+
+        function renderOverviewDashboard() {
+            const container = document.getElementById("dashboard-widgets-container");
+            let html = "";
+
+            vaultData.activeWidgets.forEach(widgetId => {
+                let widgetInnerHtml = "";
+                if (widgetId === "statsGrid") {
+                    const checkingTotal = vaultData.accounts.filter(a => a.type === 'Checking').reduce((s, a) => s + a.balance, 0);
+                    const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
+                    const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
+                    let monthlyNetVat = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        let monthlyAmt = getMonthlyEquivalent(cf);
+                        if (monthlyAmt === 0) return;
+                        if (cf.type === 'expense' && cf.vatEnabled) monthlyNetVat += monthlyAmt - (monthlyAmt / (1 + (cf.vatRate||21)/100));
+                        else if (cf.type === 'income' && cf.incVatEnabled) monthlyNetVat -= monthlyAmt - (monthlyAmt / (1 + (cf.incVatRate||21)/100));
+                    });
+
+                    widgetInnerHtml = `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Total Net Worth</span><i class="fa-solid fa-building-columns text-indigo-400"></i></div>
+                                <div class="text-2xl font-bold text-white tracking-tight">${formatCurrency(totalNet)}</div>
+                                <div class="text-xs text-slate-500">Across all accounts</div>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Checking Balances</span><i class="fa-solid fa-wallet text-emerald-400"></i></div>
+                                <div class="text-2xl font-bold text-emerald-400 tracking-tight">${formatCurrency(checkingTotal)}</div>
+                                <div class="text-xs text-slate-500">Liquid checking</div>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Savings & Investments</span><i class="fa-solid fa-chart-line text-amber-400"></i></div>
+                                <div class="text-2xl font-bold text-amber-400 tracking-tight">${formatCurrency(savingsInvestTotal)}</div>
+                                <div class="text-xs text-slate-500">Brokerage & reserves</div>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Monthly Net VAT</span><i class="fa-solid fa-receipt text-sky-400"></i></div>
+                                <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyNetVat)}</div>
+                                <div class="text-xs text-slate-500">Run-rate input/output VAT</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (widgetId === "simulator") {
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
+                                    <p class="text-xs text-slate-400">Simulate future months matching weekly, monthly, quarterly & annual schedules.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset</button>
+                                    <button onclick="commitSimulatorRollover()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20"><i class="fa-solid fa-check"></i> Commit</button>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <label class="block text-[11px] font-medium text-slate-400">Live Marker</label>
+                                    <div id="sim-live-marker" class="text-sm font-bold text-white">--</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <label class="block text-[11px] font-medium text-slate-400">Simulation Horizon</label>
+                                    <select id="sim-months-select" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none">
+                                        <option value="1">1 Month Ahead</option>
+                                        <option value="3">3 Months Ahead (1 Quarter)</option>
+                                        <option value="6">6 Months Ahead</option>
+                                        <option value="12" selected>12 Months Ahead (Full Year)</option>
+                                    </select>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <label class="block text-[11px] font-medium text-slate-400">Target Month & Net Delta</label>
+                                    <div id="sim-target-marker" class="text-sm font-bold text-indigo-400">--</div>
+                                    <div class="text-[10px] text-slate-500" id="sim-delta-summary">Net: €0.00</div>
+                                </div>
+                            </div>
+                            <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"></div>
+                        </div>
+                    `;
+                } else if (widgetId === "projection") {
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projector</h2>
+                                    <p class="text-xs text-slate-400">Forecast compound balance growth using interest rates (APY %).</p>
+                                </div>
+                                <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
+                                    <option value="all">All Savings & Investments Combined</option>
+                                </select>
+                            </div>
+                            <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+                        </div>
+                    `;
+                } else if (widgetId === "accountChart") {
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-indigo-400"></i> Balance by Account</h2>
+                            <div class="h-64 flex items-center justify-center"><canvas id="overviewAccountChart"></canvas></div>
+                        </div>
+                    `;
+                } else if (widgetId === "cashflowChart") {
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & VAT Deductible</h2>
+                            <div class="h-64 flex items-center justify-center"><canvas id="overviewCashflowChart"></canvas></div>
+                        </div>
+                    `;
                 }
+
+                html += `
+                    <div class="widget-card relative rounded-2xl transition ${widgetEditMode ? 'wiggle border-2 border-indigo-500/80 bg-slate-900/90 p-1' : ''}" data-widget-id="${widgetId}">
+                        ${widgetEditMode ? `<button onclick="toggleActiveWidget('${widgetId}')" class="absolute -top-3 -right-3 z-20 w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-xmark text-sm"></i></button>` : ''}
+                        ${widgetInnerHtml}
+                    </div>
+                `;
             });
 
-            document.getElementById("overview-stats-grid").innerHTML = `
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Total Net Worth</span>
-                        <i class="fa-solid fa-building-columns text-indigo-400"></i>
-                    </div>
-                    <div class="text-2xl font-bold text-white tracking-tight">${formatCurrency(totalNet)}</div>
-                    <div class="text-xs text-slate-500">Across all bank & brokerage accounts</div>
-                </div>
+            container.innerHTML = html;
 
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Checking Balances</span>
-                        <i class="fa-solid fa-wallet text-emerald-400"></i>
-                    </div>
-                    <div class="text-2xl font-bold text-emerald-400 tracking-tight">${formatCurrency(checkingTotal)}</div>
-                    <div class="text-xs text-slate-500">Current & liquid checking accounts</div>
-                </div>
+            // Attach hold events for widgets
+            document.querySelectorAll(".widget-card").forEach(card => {
+                attachHoldEvents(card, card.getAttribute("data-widget-id"));
+            });
 
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Savings & Investments</span>
-                        <i class="fa-solid fa-chart-line text-amber-400"></i>
-                    </div>
-                    <div class="text-2xl font-bold text-amber-400 tracking-tight">${formatCurrency(savingsInvestTotal)}</div>
-                    <div class="text-xs text-slate-500">Brokerage, savings & reserves</div>
-                </div>
-
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                    <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Monthly Run-Rate Net VAT</span>
-                        <i class="fa-solid fa-receipt text-sky-400"></i>
-                    </div>
-                    <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyNetVat)}</div>
-                    <div class="text-xs text-slate-500">Run-rate input vs output VAT</div>
-                </div>
-            `;
-
+            // Re-render internal widget contents
+            populateProjectionDropdown();
             renderGrowthProjection();
             renderOverviewAccountChart();
-
             let monthlyInc = 0, monthlyExp = 0, monthlyVatExp = 0;
             vaultData.cashflows.forEach(cf => {
                 let val = getMonthlyEquivalent(cf);
                 if (cf.type === 'income') monthlyInc += val;
                 else if (cf.type === 'expense') {
                     monthlyExp += val;
-                    if (cf.vatEnabled) {
-                        let rate = (cf.vatRate || 21) / 100;
-                        monthlyVatExp += val - (val / (1 + rate));
-                    }
+                    if (cf.vatEnabled) monthlyVatExp += val - (val / (1 + (cf.vatRate||21)/100));
                 }
             });
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
+            runSimulation();
         }
 
         function populateProjectionDropdown() {
@@ -1254,71 +1138,60 @@
             const currentVal = sel.value;
             const targetAccs = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto');
             sel.innerHTML = `<option value="all">All Savings & Investments Combined</option>` + 
-                targetAccs.map(a => `<option value="${a.id}">${a.name} (${a.apy || 0}% APY/Return)</option>`).join('');
-            if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) {
-                sel.value = currentVal;
-            }
+                targetAccs.map(a => `<option value="${a.id}">${a.name} (${a.apy || 0}% APY)</option>`).join('');
+            if (currentVal && Array.from(sel.options).some(o => o.value === currentVal)) sel.value = currentVal;
         }
 
         function renderGrowthProjection() {
-            const targetId = document.getElementById("projection-account-select").value;
+            const sel = document.getElementById("projection-account-select");
+            if (!sel) return;
+            const targetId = sel.value;
             const targetAccs = targetId === "all" 
                 ? vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto')
                 : vaultData.accounts.filter(a => a.id === targetId);
 
             const horizons = [1, 3, 5, 10];
             const cardsHtml = horizons.map(years => {
-                let totalProjected = 0;
-                let totalPrincipal = 0;
-
+                let totalProjected = 0, totalPrincipal = 0;
                 targetAccs.forEach(acc => {
                     const P = acc.balance;
                     const r = (acc.apy || 0) / 100;
                     const monthlyRate = r / 12;
                     const months = years * 12;
-
                     let PMT = 0;
                     vaultData.cashflows.forEach(cf => {
                         if (cf.freq === 'one-time') return;
                         let monthlyAmt = getMonthlyEquivalent(cf);
-                        if (cf.type === 'transfer' && cf.toAccount === acc.id) {
-                            PMT += monthlyAmt;
-                        }
+                        if (cf.type === 'transfer' && cf.toAccount === acc.id) PMT += monthlyAmt;
                         if (cf.type === 'income' && cf.splitEnabled) {
-                            if (cf.splitAcc1 === acc.id) {
-                                PMT += monthlyAmt * ((cf.splitPct1 || 0) / 100);
-                            }
-                            if (cf.splitAcc2 === acc.id) {
-                                PMT += monthlyAmt * ((cf.splitPct2 || 0) / 100);
-                            }
+                            if (cf.splitAcc1 === acc.id) PMT += monthlyAmt * ((cf.splitPct1 || 0) / 100);
+                            if (cf.splitAcc2 === acc.id) PMT += monthlyAmt * ((cf.splitPct2 || 0) / 100);
                         }
                     });
-
                     totalPrincipal += P + (PMT * months);
                     if (monthlyRate > 0) {
-                        const fvPrincipal = P * Math.pow(1 + monthlyRate, months);
-                        const fvSeries = PMT * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
-                        totalProjected += fvPrincipal + fvSeries;
+                        totalProjected += (P * Math.pow(1 + monthlyRate, months)) + (PMT * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate));
                     } else {
                         totalProjected += P + (PMT * months);
                     }
                 });
-
                 const interestEarned = Math.max(0, totalProjected - totalPrincipal);
                 return `
                     <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-                        <div class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wider">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
+                        <div class="text-[11px] font-semibold text-indigo-400 uppercase">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
                         <div class="text-base font-bold text-white">${formatCurrency(totalProjected)}</div>
                         <div class="text-[11px] text-emerald-400">+${formatCurrency(interestEarned)} growth</div>
                     </div>
                 `;
             }).join('');
-
-            document.getElementById("projection-cards").innerHTML = cardsHtml;
+            const pCards = document.getElementById("projection-cards");
+            if (pCards) pCards.innerHTML = cardsHtml;
         }
 
         function renderOverviewAccountChart() {
-            const ctx = document.getElementById("overviewAccountChart").getContext("2d");
+            const canvas = document.getElementById("overviewAccountChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
             if (charts.acc) charts.acc.destroy();
             charts.acc = new Chart(ctx, {
                 type: 'doughnut',
@@ -1331,7 +1204,9 @@
         }
 
         function renderOverviewCashflowChart(inc, exp, vatExp) {
-            const ctx = document.getElementById("overviewCashflowChart").getContext("2d");
+            const canvas = document.getElementById("overviewCashflowChart");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
             if (charts.cf) charts.cf.destroy();
             charts.cf = new Chart(ctx, {
                 type: 'bar',
@@ -1341,6 +1216,62 @@
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
             });
+        }
+
+        function runSimulation() {
+            const sel = document.getElementById("sim-months-select");
+            if (!sel) return;
+            const monthsAhead = parseInt(sel.value) || 1;
+            let currentMarker = vaultData.lastRolloverMonth || getCurrentYearMonth();
+            let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
+            let totalSimDelta = 0, targetMarker = currentMarker;
+
+            for (let i = 0; i < monthsAhead; i++) {
+                targetMarker = getNextMonthYM(targetMarker);
+                totalSimDelta += applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
+            }
+
+            const liveEl = document.getElementById("sim-live-marker");
+            const targetEl = document.getElementById("sim-target-marker");
+            const sumEl = document.getElementById("sim-delta-summary");
+            if (liveEl) liveEl.innerText = currentMarker;
+            if (targetEl) targetEl.innerText = targetMarker;
+            if (sumEl) sumEl.innerText = `Net Projected Change: ${totalSimDelta >= 0 ? '+' : ''}${formatCurrency(totalSimDelta)}`;
+
+            const bk = document.getElementById("sim-account-breakdown");
+            if (bk) {
+                bk.innerHTML = simAccounts.map(acc => {
+                    const originalAcc = vaultData.accounts.find(a => a.id === acc.id);
+                    const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
+                    return `
+                        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1">
+                            <div class="text-[11px] text-slate-400 font-medium">${acc.name}</div>
+                            <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
+                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} simulated</div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function resetSimulatorToLive() {
+            const sel = document.getElementById("sim-months-select");
+            if (sel) sel.value = "1";
+            runSimulation();
+        }
+
+        async function commitSimulatorRollover() {
+            const sel = document.getElementById("sim-months-select");
+            if (!sel) return;
+            const monthsAhead = parseInt(sel.value) || 1;
+            let totalDelta = 0;
+            for (let i = 0; i < monthsAhead; i++) {
+                vaultData.lastRolloverMonth = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
+                totalDelta += applyCashFlowCycleMonthByMonth(vaultData.accounts, vaultData.lastRolloverMonth);
+            }
+            await persistVault();
+            refreshAllViews();
+            alert(`Simulation committed successfully! Advanced ${monthsAhead} month(s) through ${vaultData.lastRolloverMonth}.`);
         }
 
         function renderAccounts() {
@@ -1409,31 +1340,11 @@
 
         function toggleCashflowTypeFields() {
             const type = document.getElementById("cf-type").value;
-            const vatFields = document.getElementById("expense-vat-fields");
-            const incomeVatFields = document.getElementById("income-vat-fields");
-            const smartAllocationFields = document.getElementById("smart-allocation-fields");
-            const standardFields = document.getElementById("standard-flow-fields");
-            const transferFields = document.getElementById("transfer-flow-fields");
-
-            if (type === "transfer") {
-                standardFields.classList.add("hidden");
-                vatFields.classList.add("hidden");
-                incomeVatFields.classList.add("hidden");
-                smartAllocationFields.classList.add("hidden");
-                transferFields.classList.remove("hidden");
-            } else if (type === "expense") {
-                standardFields.classList.remove("hidden");
-                vatFields.classList.remove("hidden");
-                incomeVatFields.classList.add("hidden");
-                smartAllocationFields.classList.add("hidden");
-                transferFields.classList.add("hidden");
-            } else {
-                standardFields.classList.remove("hidden");
-                vatFields.classList.add("hidden");
-                incomeVatFields.classList.remove("hidden");
-                smartAllocationFields.classList.remove("hidden");
-                transferFields.classList.add("hidden");
-            }
+            document.getElementById("expense-vat-fields").classList.toggle("hidden", type !== "expense");
+            document.getElementById("income-vat-fields").classList.toggle("hidden", type !== "income");
+            document.getElementById("smart-allocation-fields").classList.toggle("hidden", type !== "income");
+            document.getElementById("standard-flow-fields").classList.toggle("hidden", type === "transfer");
+            document.getElementById("transfer-flow-fields").classList.toggle("hidden", type !== "transfer");
         }
 
         function toggleVatRateInput() {
@@ -1458,41 +1369,17 @@
                 if (cf.type === 'income') netOperatingRunRate += monthlyEquivalent;
                 else if (cf.type === 'expense') netOperatingRunRate -= monthlyEquivalent;
 
-                let accountFlowLabel = "";
-                let typeBadge = "";
-                let amountColor = "";
-                let sign = "";
-
+                let accountFlowLabel = "", typeBadge = "", amountColor = "", sign = "";
                 if (cf.type === "transfer") {
                     const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
                     const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
-                    accountFlowLabel = `<span class="text-sky-400 font-medium">${fromAcc ? fromAcc.name : '?'} <i class="fa-solid fa-arrow-right text-[10px] mx-1"></i> ${toAcc ? toAcc.name : '?'}</span>`;
-                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 border border-sky-500/20 text-[10px]">Transfer</span>`;
-                    amountColor = "text-sky-400";
-                    sign = "→ ";
+                    accountFlowLabel = `<span class="text-sky-400 font-medium">${fromAcc ? fromAcc.name : '?'} → ${toAcc ? toAcc.name : '?'}</span>`;
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 text-[10px]">Transfer</span>`;
+                    amountColor = "text-sky-400"; sign = "→ ";
                 } else {
                     const acc = vaultData.accounts.find(a => a.id === cf.account);
                     accountFlowLabel = acc ? acc.name : 'Unassigned';
-                    let vatBadge = "";
-                    if (cf.type === 'expense' && cf.vatEnabled) {
-                        vatBadge = ` <span class="text-[10px] text-sky-400 bg-sky-500/10 px-1.5 py-0.5 rounded border border-sky-500/20 ml-1">VAT ${cf.vatRate}%</span>`;
-                    } else if (cf.type === 'income' && cf.incVatEnabled) {
-                        vatBadge = ` <span class="text-[10px] text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20 ml-1">Gross/VAT ${cf.incVatRate}%</span>`;
-                    }
-                    
-                    let splitBadge = "";
-                    if (cf.type === 'income' && cf.splitEnabled) {
-                        let acc1 = vaultData.accounts.find(a => a.id === cf.splitAcc1);
-                        let acc2 = vaultData.accounts.find(a => a.id === cf.splitAcc2);
-                        let splitText = [];
-                        if (acc1 && cf.splitPct1 > 0) splitText.push(`${cf.splitPct1}% → ${acc1.name}`);
-                        if (acc2 && cf.splitPct2 > 0) splitText.push(`${cf.splitPct2}% → ${acc2.name}`);
-                        if (splitText.length > 0) {
-                            splitBadge = `<div class="text-[10px] text-emerald-400 mt-1"><i class="fa-solid fa-sitemap mr-1"></i> Splits: ${splitText.join(', ')}</div>`;
-                        }
-                    }
-
-                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>${vatBadge}${splitBadge}`;
+                    typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
                 }
@@ -1500,21 +1387,14 @@
                 let freqLabel = cf.freq;
                 if (cf.freq === 'quarterly') freqLabel = 'Quarterly (Every 3mo)';
                 else if (cf.freq === 'annual') freqLabel = 'Annual (Every Dec)';
-                else if (cf.freq === 'one-time') freqLabel = 'One-Time';
-
-                const freqBadge = cf.freq === 'one-time'
-                    ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px]">One-Time</span>`
-                    : `<span class="capitalize text-slate-300">${freqLabel}</span>`;
 
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3 font-medium text-white">${cf.title}</td>
                         <td class="py-3">${typeBadge}</td>
                         <td class="py-3 text-slate-400">${accountFlowLabel}</td>
-                        <td class="py-3">${freqBadge}</td>
-                        <td class="py-3 text-right font-bold ${amountColor}">
-                            ${sign}${formatCurrency(cf.amount)}
-                        </td>
+                        <td class="py-3 capitalize text-slate-300">${freqLabel}</td>
+                        <td class="py-3 text-right font-bold ${amountColor}">${sign}${formatCurrency(cf.amount)}</td>
                         <td class="py-3 text-right space-x-2">
                             <button onclick="openCashflowModal('${cf.id}')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-pen text-xs"></i></button>
                             <button onclick="deleteCashflow('${cf.id}')" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash text-xs"></i></button>
@@ -1529,7 +1409,7 @@
             const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
             ["cf-split-acc-1", "cf-split-acc-2"].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.innerHTML = `<option value="">-- None / Select Account --</option>` + accOptions;
+                if (el) el.innerHTML = `<option value="">-- None --</option>` + accOptions;
             });
         }
 
@@ -1539,47 +1419,18 @@
             document.getElementById("cashflow-edit-id").value = id || "";
             if (id) {
                 const cf = vaultData.cashflows.find(c => c.id === id);
-                document.getElementById("cashflow-modal-title").innerText = "Edit Entry / Transfer";
+                document.getElementById("cashflow-modal-title").innerText = "Edit Entry";
                 document.getElementById("cf-title").value = cf.title;
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
                 document.getElementById("cf-freq").value = cf.freq;
-                document.getElementById("cf-vat-enabled").checked = !!cf.vatEnabled;
-                document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
-                document.getElementById("cf-inc-vat-enabled").checked = !!cf.incVatEnabled;
-                document.getElementById("cf-inc-vat-rate").value = cf.incVatRate || 21;
-                document.getElementById("cf-split-enabled").checked = !!cf.splitEnabled;
-                document.getElementById("cf-split-acc-1").value = cf.splitAcc1 || "";
-                document.getElementById("cf-split-pct-1").value = cf.splitPct1 || 20;
-                document.getElementById("cf-split-acc-2").value = cf.splitAcc2 || "";
-                document.getElementById("cf-split-pct-2").value = cf.splitPct2 || 10;
-                if (cf.type === "transfer") {
-                    document.getElementById("cf-from-account").value = cf.fromAccount;
-                    document.getElementById("cf-to-account").value = cf.toAccount;
-                } else {
-                    document.getElementById("cf-category").value = cf.category;
-                    document.getElementById("cf-account").value = cf.account;
-                }
             } else {
-                document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow or Transfer";
+                document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow";
                 document.getElementById("cf-title").value = "";
                 document.getElementById("cf-type").value = "expense";
                 document.getElementById("cf-amount").value = "";
-                document.getElementById("cf-freq").value = "monthly";
-                document.getElementById("cf-vat-enabled").checked = false;
-                document.getElementById("cf-vat-rate").value = "21";
-                document.getElementById("cf-inc-vat-enabled").checked = false;
-                document.getElementById("cf-inc-vat-rate").value = "21";
-                document.getElementById("cf-split-enabled").checked = false;
-                document.getElementById("cf-split-pct-1").value = "20";
-                document.getElementById("cf-split-pct-2").value = "10";
-                const firstChecking = vaultData.accounts.find(a => a.type === 'Checking');
-                if (firstChecking) document.getElementById("cf-account").value = firstChecking.id;
             }
             toggleCashflowTypeFields();
-            toggleVatRateInput();
-            toggleIncomeVatRateInput();
-            toggleSmartSplitFields();
             document.getElementById("cashflow-modal").classList.remove("hidden");
         }
 
@@ -1589,23 +1440,19 @@
             const type = document.getElementById("cf-type").value;
             const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
             const freq = document.getElementById("cf-freq").value;
-            const vatEnabled = document.getElementById("cf-vat-enabled").checked;
-            const vatRate = parseFloat(document.getElementById("cf-vat-rate").value) || 21;
-            const incVatEnabled = document.getElementById("cf-inc-vat-enabled").checked;
-            const incVatRate = parseFloat(document.getElementById("cf-inc-vat-rate").value) || 21;
-            const splitEnabled = document.getElementById("cf-split-enabled").checked;
-            const splitAcc1 = document.getElementById("cf-split-acc-1").value;
-            const splitPct1 = parseFloat(document.getElementById("cf-split-pct-1").value) || 0;
-            const splitAcc2 = document.getElementById("cf-split-acc-2").value;
-            const splitPct2 = parseFloat(document.getElementById("cf-split-pct-2").value) || 0;
             if (!title) return;
 
             let entryObj = { 
-                id: id || ("cf_" + Date.now()), 
-                title, type, amount, freq, 
-                vatEnabled, vatRate, 
-                incVatEnabled, incVatRate, 
-                splitEnabled, splitAcc1, splitPct1, splitAcc2, splitPct2 
+                id: id || ("cf_" + Date.now()), title, type, amount, freq,
+                vatEnabled: document.getElementById("cf-vat-enabled").checked,
+                vatRate: parseFloat(document.getElementById("cf-vat-rate").value) || 21,
+                incVatEnabled: document.getElementById("cf-inc-vat-enabled").checked,
+                incVatRate: parseFloat(document.getElementById("cf-inc-vat-rate").value) || 21,
+                splitEnabled: document.getElementById("cf-split-enabled").checked,
+                splitAcc1: document.getElementById("cf-split-acc-1").value,
+                splitPct1: parseFloat(document.getElementById("cf-split-pct-1").value) || 0,
+                splitAcc2: document.getElementById("cf-split-acc-2").value,
+                splitPct2: parseFloat(document.getElementById("cf-split-pct-2").value) || 0
             };
             if (type === "transfer") {
                 entryObj.fromAccount = document.getElementById("cf-from-account").value;
@@ -1615,19 +1462,8 @@
                 entryObj.account = document.getElementById("cf-account").value;
             }
 
-            if (!id && freq === "one-time") {
-                applySingleEntryToAccounts(vaultData.accounts, entryObj, 1);
-                entryObj.appliedOnce = true;
-            }
-
             if (id) {
                 const idx = vaultData.cashflows.findIndex(c => c.id === id);
-                const prev = vaultData.cashflows[idx];
-                if (prev && prev.appliedOnce) entryObj.appliedOnce = true;
-                if (freq === "one-time" && !entryObj.appliedOnce) {
-                    applySingleEntryToAccounts(vaultData.accounts, entryObj, 1);
-                    entryObj.appliedOnce = true;
-                }
                 vaultData.cashflows[idx] = entryObj;
             } else {
                 vaultData.cashflows.push(entryObj);
@@ -1655,82 +1491,27 @@
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                         <div class="flex items-center justify-between">
-                            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 font-medium">${pl.priority} Priority</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-medium">${pl.priority} Priority</span>
                             <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${pl.date}</span>
                         </div>
                         <div>
                             <h3 class="font-bold text-base text-white">${pl.title}</h3>
-                            <div class="grid grid-cols-2 gap-2 mt-2 bg-slate-950 p-3 rounded-xl border border-slate-800/80 text-xs">
-                                <div>
-                                    <span class="text-slate-500 block">Gross Price (incl. VAT)</span>
-                                    <strong class="text-white text-sm">${formatCurrency(grossTarget)}</strong>
-                                </div>
-                                <div>
-                                    <span class="text-slate-500 block">Net Cost (after VAT refund)</span>
-                                    <strong class="text-emerald-400 text-sm">${formatCurrency(netTarget)}</strong>
-                                </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2 bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs">
+                                <div><span class="text-slate-500 block">Gross Price</span><strong class="text-white text-sm">${formatCurrency(grossTarget)}</strong></div>
+                                <div><span class="text-slate-500 block">Net Cost</span><strong class="text-emerald-400 text-sm">${formatCurrency(netTarget)}</strong></div>
                             </div>
-                            ${reclaimVat ? `<div class="text-[11px] text-sky-400 mt-1.5"><i class="fa-solid fa-receipt mr-1"></i> Reclaiming 21% VAT (${formatCurrency(vatAmount)}) on tax return</div>` : ''}
                         </div>
                         <div class="space-y-1">
-                            <div class="flex justify-between text-xs text-slate-400">
-                                <span>Progress vs Net Cost</span>
-                                <span class="text-white font-semibold">${formatCurrency(pl.saved)} / ${formatCurrency(netTarget)} (${pct}%)</span>
-                            </div>
-                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800">
-                                <div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div>
-                            </div>
+                            <div class="flex justify-between text-xs text-slate-400"><span>Progress</span><span class="text-white font-semibold">${formatCurrency(pl.saved)} / ${formatCurrency(netTarget)} (${pct}%)</span></div>
+                            <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800"><div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div></div>
                         </div>
-
-                        <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-2">
-                            <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">
-                                <span><i class="fa-regular fa-comments mr-1 text-indigo-400"></i> Notes & Comments</span>
-                                <span class="text-[10px] text-slate-500">${comments.length} item(s)</span>
-                            </div>
-                            <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                                ${comments.length === 0 ? '<div class="text-[11px] text-slate-500 italic">No notes added yet.</div>' : ''}
-                                ${comments.map((c, cIdx) => `
-                                    <div class="flex items-start justify-between bg-slate-900/80 rounded-lg p-2 text-xs gap-2">
-                                        <span class="text-slate-200 break-words flex-1">${c}</span>
-                                        <button onclick="deletePlanComment('${pl.id}', ${cIdx})" class="text-rose-400 hover:text-rose-300 text-[10px]"><i class="fa-solid fa-xmark"></i></button>
-                                    </div>
-                                `).join('')}
-                            </div>
-                            <div class="flex gap-2 pt-1">
-                                <input type="text" id="comment-input-${pl.id}" placeholder="Add a note or update..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlanComment('${pl.id}')">
-                                <button onclick="addPlanComment('${pl.id}')" class="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs transition">Add</button>
-                            </div>
-                        </div>
-
-                        <div class="flex justify-end gap-2 pt-1 border-t border-slate-800/60">
+                        <div class="flex justify-end gap-2 pt-1 border-t border-slate-800">
                             <button onclick="openPlanModal('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
                             <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
                         </div>
                     </div>
                 `;
             }).join('');
-        }
-
-        async function addPlanComment(planId) {
-            const input = document.getElementById(`comment-input-${planId}`);
-            const val = input.value.trim();
-            if (!val) return;
-            const plan = vaultData.plans.find(p => p.id === planId);
-            if (plan) {
-                if (!plan.comments) plan.comments = [];
-                plan.comments.push(val);
-                await persistVault();
-                renderPlans();
-            }
-        }
-
-        async function deletePlanComment(planId, commentIdx) {
-            const plan = vaultData.plans.find(p => p.id === planId);
-            if (plan && plan.comments) {
-                plan.comments.splice(commentIdx, 1);
-                await persistVault();
-                renderPlans();
-            }
         }
 
         function openPlanModal(id = null) {
@@ -1745,7 +1526,7 @@
                 document.getElementById("pl-date").value = pl.date;
                 document.getElementById("pl-priority").value = pl.priority;
             } else {
-                document.getElementById("plan-modal-title").innerText = "Add Future Plan";
+                document.getElementById("plan-modal-title").innerText = "Add Plan";
                 document.getElementById("pl-title").value = "";
                 document.getElementById("pl-target").value = "";
                 document.getElementById("pl-saved").value = "";
@@ -1760,16 +1541,21 @@
             const title = document.getElementById("pl-title").value;
             const target = parseFloat(document.getElementById("pl-target").value) || 0;
             const saved = parseFloat(document.getElementById("pl-saved").value) || 0;
-            const reclaimVat = document.getElementById("pl-vat").checked;
-            const date = document.getElementById("pl-date").value;
-            const priority = document.getElementById("pl-priority").value;
             if (!title) return;
 
+            const planObj = {
+                id: id || ("pl_" + Date.now()), title, target, saved,
+                reclaimVat: document.getElementById("pl-vat").checked,
+                date: document.getElementById("pl-date").value,
+                priority: document.getElementById("pl-priority").value,
+                comments: []
+            };
             if (id) {
-                const pl = vaultData.plans.find(p => p.id === id);
-                pl.title = title; pl.target = target; pl.saved = saved; pl.reclaimVat = reclaimVat; pl.date = date; pl.priority = priority;
+                const idx = vaultData.plans.findIndex(p => p.id === id);
+                planObj.comments = vaultData.plans[idx].comments || [];
+                vaultData.plans[idx] = planObj;
             } else {
-                vaultData.plans.push({ id: "pl_" + Date.now(), title, target, saved, reclaimVat, date, priority, comments: [] });
+                vaultData.plans.push(planObj);
             }
             closeModal("plan-modal");
             await persistVault();
@@ -1783,11 +1569,8 @@
         }
 
         function renderVaultSettings() {
-            const lastRolloverEl = document.getElementById("settings-last-rollover");
-            if (lastRolloverEl) lastRolloverEl.innerText = vaultData.lastRolloverMonth || getCurrentYearMonth();
-
             document.getElementById("categories-list").innerHTML = vaultData.categories.map((cat, idx) => `
-                <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                     <span class="text-white">${cat}</span>
                     <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
                 </div>
@@ -1845,18 +1628,13 @@
             reader.onload = async function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (!parsed.salt || !parsed.iv || !parsed.ciphertext) {
-                        alert("This file is not an encrypted .vault.json envelope.");
-                        return;
-                    }
+                    if (!parsed.salt || !parsed.iv || !parsed.ciphertext) { alert("Invalid backup file."); return; }
                     localStorage.setItem(STORAGE_KEY, e.target.result);
                     localStorage.removeItem(BIO_CRED_KEY);
                     localStorage.removeItem(BIO_WRAPPED_KEY);
-                    alert("Encrypted vault imported! Enter your master passphrase once to unlock and re-link FaceID.");
+                    alert("Vault imported successfully! Enter master passphrase to unlock.");
                     location.reload();
-                } catch (err) {
-                    alert("Invalid vault file format.");
-                }
+                } catch (err) { alert("Import failed."); }
             };
             reader.readAsText(file);
         }
