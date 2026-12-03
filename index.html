@@ -2,25 +2,29 @@
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>VaultFlow - Secure Personal Finance & Multi-Account Ledger</title>
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="VaultFlow">
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
         .widget-card { user-select: none; transition: all 0.2s ease; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 16px); }
+        .pt-safe { padding-top: env(safe-area-inset-top, 12px); }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
     <!-- AUTHENTICATION SCREEN -->
     <div id="auth-screen" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-4">
-        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-8 shadow-2xl space-y-6">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
             <div class="text-center space-y-2">
                 <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-400 text-2xl mb-2">
                     <i class="fa-solid fa-vault"></i>
@@ -31,10 +35,10 @@
 
             <div class="space-y-4">
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Master Passphrase</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">Master Passphrase</label>
                     <div class="relative">
-                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-10" placeholder="Enter secure passphrase..." onkeydown="if(event.key==='Enter') handleAuthSubmit()">
-                        <button onclick="togglePasswordVisibility('passphrase-input', 'eye-icon')" class="absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm">
+                        <input type="password" id="passphrase-input" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3.5 sm:py-3 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500 transition pr-12" placeholder="Enter secure passphrase..." onkeydown="if(event.key==='Enter') handleAuthSubmit()">
+                        <button onclick="togglePasswordVisibility('passphrase-input', 'eye-icon')" class="absolute right-3.5 top-3.5 text-slate-400 hover:text-white text-base sm:text-sm p-1">
                             <i id="eye-icon" class="fa-regular fa-eye"></i>
                         </button>
                     </div>
@@ -42,17 +46,17 @@
 
                 <div id="auth-error" class="text-xs text-rose-400 text-center hidden">Incorrect passphrase or corrupted vault data.</div>
 
-                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
+                <button onclick="handleAuthSubmit()" id="auth-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-semibold py-3.5 sm:py-3 rounded-xl transition shadow-lg shadow-indigo-600/20 text-sm">
                     Unlock Vault
                 </button>
 
                 <!-- Biometric Unlock Button -->
-                <button onclick="handleBiometricUnlock(false)" id="biometric-btn" class="w-full bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 font-medium py-3 rounded-xl transition border border-emerald-500/30 text-xs flex items-center justify-center gap-2 hidden">
+                <button onclick="handleBiometricUnlock(false)" id="biometric-btn" class="w-full bg-emerald-600/15 hover:bg-emerald-600/25 active:scale-[0.99] text-emerald-300 font-medium py-3.5 sm:py-3 rounded-xl transition border border-emerald-500/30 text-xs flex items-center justify-center gap-2 hidden">
                     <i class="fa-solid fa-face-smile text-emerald-400 text-base"></i> Instant Unlock with FaceID / TouchID
                 </button>
 
                 <div class="pt-2 text-center border-t border-slate-800/60">
-                    <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline">
+                    <label class="text-xs text-indigo-400 hover:text-indigo-300 cursor-pointer underline inline-block py-1">
                         <i class="fa-solid fa-upload mr-1"></i> Import Backup File (.vault.json)
                         <input type="file" id="mobile-import-input" accept=".json,.vault.json" onchange="importVaultFile(event)" class="hidden">
                     </label>
@@ -67,94 +71,119 @@
     </div>
 
     <!-- MAIN APP CONTAINER -->
-    <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
+    <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-28 sm:pb-24 pt-safe">
         
         <!-- HEADER -->
-        <header class="flex items-center justify-between pb-6 border-b border-slate-800">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center">
-                    <i class="fa-solid fa-vault text-lg"></i>
+        <header class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 sm:pb-6 border-b border-slate-800 gap-3 sm:gap-4">
+            <div class="flex items-center justify-between sm:justify-start gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-vault text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-bold text-base sm:text-lg text-white tracking-tight flex items-center gap-2">
+                            VaultFlow <span class="text-[10px] sm:text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256</span>
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-slate-400" id="header-rollover-status">Live Reference Date: 2026-12</p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
-                        VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
-                    </h1>
-                    <p class="text-xs text-slate-400" id="header-rollover-status">Live Reference Date: 2026-12</p>
-                </div>
+
+                <!-- Mobile Quick Lock Button -->
+                <button onclick="lockVault()" title="Lock Vault Now" class="sm:hidden p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-rose-400 active:bg-slate-800 transition">
+                    <i class="fa-solid fa-lock text-sm"></i>
+                </button>
             </div>
 
-            <div class="flex items-center gap-2">
-                <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
+            <!-- Controls Bar: Currency Pill + Dashboard Customize + Desktop Lock -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                <!-- Segmented Currency Pill Switcher (EUR / USD / JPY) -->
+                <div class="inline-flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-0.5 flex-1 sm:flex-initial justify-between sm:justify-start" role="group" aria-label="Currency Switcher">
+                    <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
+                        € EUR
+                    </button>
+                    <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                        $ USD
+                    </button>
+                    <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                        ¥ JPY
+                    </button>
+                </div>
+
+                <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-sliders text-indigo-400"></i> <span class="hidden sm:inline" id="customize-btn-text">Customize Dashboard</span>
                 </button>
-                <button onclick="lockVault()" title="Lock Vault Now" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-rose-400"></i> <span class="hidden sm:inline">Lock Vault</span>
+                <button onclick="lockVault()" title="Lock Vault Now" class="hidden sm:flex px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition items-center gap-2 shrink-0">
+                    <i class="fa-solid fa-lock text-rose-400"></i> <span>Lock Vault</span>
                 </button>
             </div>
         </header>
 
-        <!-- DYNAMIC NAVIGATION TABS -->
-        <nav id="app-nav-tabs" class="flex gap-2 overflow-x-auto py-4 no-scrollbar"></nav>
+        <!-- DESKTOP TOP NAVIGATION TABS (Hidden on Mobile) -->
+        <nav id="app-nav-tabs" class="hidden sm:flex gap-2 overflow-x-auto py-4 no-scrollbar"></nav>
 
         <!-- MAIN CONTENT SECTIONS -->
-        <main class="flex-1 space-y-6 pt-2">
+        <main class="flex-1 space-y-5 sm:space-y-6 pt-4 sm:pt-2">
 
             <!-- OVERVIEW TAB -->
-            <section id="tab-overview" class="tab-content space-y-6">
+            <section id="tab-overview" class="tab-content space-y-5 sm:space-y-6">
                 
                 <!-- WIDGET CATALOG DRAWER -->
-                <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 space-y-3">
+                <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-4 sm:p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="font-bold text-sm text-white flex items-center gap-2">
-                                <i class="fa-solid fa-puzzle-piece text-indigo-400"></i> Widget Customization Drawer
+                                <i class="fa-solid fa-puzzle-piece text-indigo-400"></i> Widget Customization
                             </h3>
-                            <p class="text-xs text-slate-400">Click (+) to add/remove or use arrows to reorder dashboard cards.</p>
+                            <p class="text-xs text-slate-400">Add, remove, or reorder dashboard cards.</p>
                         </div>
-                        <button onclick="toggleWidgetEditMode()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-medium">Done Editing</button>
+                        <button onclick="toggleWidgetEditMode()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-medium">Done</button>
                     </div>
                     <div id="widget-catalog-items" class="space-y-2 pt-2 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
 
                 <!-- DYNAMIC RENDERED WIDGET CONTAINER -->
-                <div id="dashboard-widgets-container" class="space-y-6"></div>
+                <div id="dashboard-widgets-container" class="space-y-5 sm:space-y-6"></div>
 
             </section>
 
             <!-- ACCOUNTS TAB -->
-            <section id="tab-accounts" class="tab-content space-y-6 hidden">
-                <div class="flex items-center justify-between">
+            <section id="tab-accounts" class="tab-content space-y-5 sm:space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Balances update automatically based on exact weekly, monthly, quarterly, and annual payment schedules.</p>
+                        <p class="text-xs text-slate-400">Balances update automatically based on exact payment schedules.</p>
                     </div>
-                    <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
+                    <button onclick="openAccountModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
                     </button>
                 </div>
 
-                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
             </section>
 
             <!-- CASH FLOW & TRANSFERS TAB -->
-            <section id="tab-cashflow" class="tab-content space-y-6 hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section id="tab-cashflow" class="tab-content space-y-5 sm:space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-base text-white">Cash Flow, Income & Smart Allocation Rules</h2>
-                        <p class="text-xs text-slate-400">Quarterly items trigger every 3 months; annual items trigger once a year.</p>
+                        <h2 class="font-bold text-base text-white">Cash Flow & Allocation Rules</h2>
+                        <p class="text-xs text-slate-400">Quarterly items trigger every 3 months; annual items once a year.</p>
                     </div>
-                    <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                    <button onclick="openCashflowModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
                     </button>
                 </div>
 
-                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-semibold text-sm text-white">Transaction & Transfer Ledger</h3>
-                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Monthly Run-Rate Net: €0.00</div>
+                        <div class="text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg" id="cashflow-summary-text">Monthly Run-Rate Surplus: 0</div>
                     </div>
 
-                    <div class="overflow-x-auto">
+                    <!-- Mobile Card Ledger (< 640px) -->
+                    <div id="cashflow-mobile-cards" class="sm:hidden space-y-3"></div>
+
+                    <!-- Desktop Table Ledger (>= 640px) -->
+                    <div class="hidden sm:block overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-slate-500 border-b border-slate-800">
                                 <tr>
@@ -173,24 +202,43 @@
             </section>
 
             <!-- FUTURE PLANS TAB -->
-            <section id="tab-plans" class="tab-content space-y-6 hidden">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <section id="tab-plans" class="tab-content space-y-5 sm:space-y-6 hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 class="font-bold text-base text-white">Future Purchases & Sinking Funds (with VAT Recovery)</h2>
-                        <p class="text-xs text-slate-400">Track equipment costs, net pricing after VAT reclamation, and notes.</p>
+                        <h2 class="font-bold text-base text-white">Future Purchases & Sinking Funds</h2>
+                        <p class="text-xs text-slate-400">Track equipment costs and net pricing after VAT reclamation.</p>
                     </div>
-                    <button onclick="openPlanModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
+                    <button onclick="openPlanModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Plan
                     </button>
                 </div>
 
-                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4"></div>
             </section>
 
             <!-- VAULT SETTINGS TAB -->
-            <section id="tab-vault" class="tab-content space-y-6 hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div class="space-y-6">
+            <section id="tab-vault" class="tab-content space-y-5 sm:space-y-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                    <div class="space-y-5 sm:space-y-6">
+                        <!-- Display Currency Setting -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-coins text-indigo-400"></i> Display Currency
+                            </h2>
+                            <p class="text-xs text-slate-400">Switch the currency symbol and number formatting across all accounts and charts.</p>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-700 bg-indigo-600 text-white">
+                                    € Euro (EUR)
+                                </button>
+                                <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
+                                    $ Dollar (USD)
+                                </button>
+                                <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
+                                    ¥ Yen (JPY)
+                                </button>
+                            </div>
+                        </div>
+
                         <!-- Biometric Security Settings -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -199,7 +247,7 @@
                             <p class="text-xs text-slate-400">Bind your AES-256 vault key directly to your device's biometric Secure Enclave so you never have to type your passphrase again on this device.</p>
                             
                             <div class="pt-1 space-y-2">
-                                <button onclick="setupBiometricPasskey()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
+                                <button onclick="setupBiometricPasskey()" class="w-full py-3 sm:py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
                                     <i class="fa-solid fa-shield-halved"></i> Enable Zero-Password FaceID / TouchID
                                 </button>
                                 <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-1 hidden">FaceID / TouchID linked! Future unlocks will not require your password.</div>
@@ -216,21 +264,21 @@
                             <div class="space-y-3 pt-1">
                                 <div>
                                     <label class="block text-xs font-medium text-slate-400 mb-1">Current Passphrase</label>
-                                    <input type="password" id="current-pass-input" placeholder="Verify current passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <input type="password" id="current-pass-input" placeholder="Verify current passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                                 </div>
                                 <div>
                                     <label class="block text-xs font-medium text-slate-400 mb-1">New Passphrase</label>
-                                    <input type="password" id="new-pass-input" placeholder="Enter new secure passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                                    <input type="password" id="new-pass-input" placeholder="Enter new secure passphrase..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                                 </div>
                                 <div id="pass-update-msg" class="text-xs text-emerald-400 hidden">Passphrase updated and re-encrypted successfully!</div>
-                                <button onclick="updateMasterPassphrase()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
+                                <button onclick="updateMasterPassphrase()" class="w-full py-3 sm:py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition shadow-lg shadow-indigo-600/20">
                                     Update Passphrase
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="space-y-6">
+                    <div class="space-y-5 sm:space-y-6">
                         <!-- Encrypted Backup -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -256,36 +304,40 @@
                                 <h2 class="font-bold text-base text-white flex items-center gap-2">
                                     <i class="fa-solid fa-tags text-indigo-400"></i> Category Manager
                                 </h2>
-                                <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+                                <button onclick="openCategoryModal()" class="px-3 py-2 sm:py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition flex items-center gap-1.5">
                                     <i class="fa-solid fa-plus"></i> Add
                                 </button>
                             </div>
                             <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
 
-                            <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                            <div id="categories-list" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
                 </div>
             </section>
 
         </main>
+
+        <!-- MOBILE BOTTOM NAVIGATION BAR (< 640px) -->
+        <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 pt-2 pb-safe flex items-center justify-around"></nav>
     </div>
 
-    <!-- MODALS -->
+    <!-- MODALS (Bottom-Sheet on Mobile, Centered Card on Desktop) -->
     <!-- Account Modal -->
-    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+    <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-md space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
             <input type="hidden" id="account-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Joint" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div class="grid grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="Checking">Checking Account</option>
                             <option value="Savings">Savings Account</option>
                             <option value="Brokerage">Brokerage / Funds</option>
@@ -294,96 +346,97 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Expected Return / APY (%)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation (€)</label>
-                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation</label>
+                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div id="acc-principal-wrapper" class="hidden space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal (€)</label>
-                        <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <p class="text-[10px] text-slate-400 mt-1">Recurring monthly transfers into this account are automatically added to this base.</p>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal</label>
+                        <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <p class="text-[11px] text-slate-400 mt-1">Recurring monthly transfers into this account are automatically added to this base.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
-                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World WPAB ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('account-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveAccount()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Account</button>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('account-modal')" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveAccount()" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save Account</button>
             </div>
         </div>
     </div>
 
     <!-- Cashflow / Transfer Modal -->
-    <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div id="cashflow-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-md space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="cashflow-modal-title" class="font-bold text-base text-white">Add Cash Flow or Transfer</h3>
             <input type="hidden" id="cashflow-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Flow Type</label>
-                        <select id="cf-type" onchange="toggleCashflowTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <select id="cf-type" onchange="toggleCashflowTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="expense">Expense (-)</option>
                             <option value="income">Income (+)</option>
                             <option value="transfer">Transfer</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Amount (€)</label>
-                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Amount</label>
+                        <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <div id="standard-flow-fields" class="grid grid-cols-2 gap-2">
+                <div id="standard-flow-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Category</label>
-                        <select id="cf-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                        <select id="cf-category" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account</label>
-                        <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                        <select id="cf-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                 </div>
 
                 <!-- Smart Income Allocation Rules -->
-                <div id="smart-allocation-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                    <div class="flex items-center justify-between">
+                <div id="smart-allocation-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-medium text-white flex items-center gap-1.5"><i class="fa-solid fa-sitemap text-indigo-400"></i> Smart Income Allocation Rules</div>
-                            <div class="text-[11px] text-slate-400">Automatically split income into savings/investments</div>
+                            <div class="text-xs font-medium text-white flex items-center gap-1.5"><i class="fa-solid fa-sitemap text-indigo-400"></i> Smart Income Allocation</div>
+                            <div class="text-[11px] text-slate-400">Auto-split income into savings/investments</div>
                         </div>
-                        <input type="checkbox" id="cf-split-enabled" onchange="toggleSmartSplitFields()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                        <input type="checkbox" id="cf-split-enabled" onchange="toggleSmartSplitFields()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0">
                     </div>
                     <div id="split-options-wrapper" class="hidden space-y-2.5 pt-1">
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">Target Account #1</label>
-                                <select id="cf-split-acc-1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+                                <select id="cf-split-acc-1" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">Allocation (%)</label>
-                                <input type="number" step="1" id="cf-split-pct-1" value="20" placeholder="20" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                <input type="number" step="1" id="cf-split-pct-1" value="20" placeholder="20" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                             </div>
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">Target Account #2</label>
-                                <select id="cf-split-acc-2" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
+                                <select id="cf-split-acc-2" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></select>
                             </div>
                             <div>
                                 <label class="block text-[11px] text-slate-400 mb-1">Allocation (%)</label>
-                                <input type="number" step="1" id="cf-split-pct-2" value="10" placeholder="10" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                                <input type="number" step="1" id="cf-split-pct-2" value="10" placeholder="10" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                             </div>
                         </div>
                         <div class="text-[10px] text-slate-500">Remaining % stays in primary receiving account.</div>
@@ -391,49 +444,49 @@
                 </div>
 
                 <!-- Income VAT Options -->
-                <div id="income-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3 hidden">
-                    <div class="flex items-center justify-between">
+                <div id="income-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3 hidden">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
-                            <div class="text-xs font-medium text-white">VAT Applicable (Output VAT on Income)</div>
+                            <div class="text-xs font-medium text-white">VAT Applicable (Output VAT)</div>
                             <div class="text-[11px] text-slate-400">Separate VAT from gross client payment</div>
                         </div>
-                        <input type="checkbox" id="cf-inc-vat-enabled" onchange="toggleIncomeVatRateInput()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                        <input type="checkbox" id="cf-inc-vat-enabled" onchange="toggleIncomeVatRateInput()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0">
                     </div>
                     <div id="income-vat-rate-wrapper" class="hidden pt-1">
                         <label class="block text-xs font-medium text-slate-400 mb-1">VAT Rate (%)</label>
-                        <input type="number" step="0.1" id="cf-inc-vat-rate" value="21" placeholder="21" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.1" id="cf-inc-vat-rate" value="21" placeholder="21" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
                 <!-- Expense VAT Deduction Options -->
-                <div id="expense-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
-                    <div class="flex items-center justify-between">
+                <div id="expense-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
                         <div>
                             <div class="text-xs font-medium text-white">VAT Deductible (Business Expense)</div>
                             <div class="text-[11px] text-slate-400">Reclaim VAT on periodic tax returns</div>
                         </div>
-                        <input type="checkbox" id="cf-vat-enabled" onchange="toggleVatRateInput()" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                        <input type="checkbox" id="cf-vat-enabled" onchange="toggleVatRateInput()" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0">
                     </div>
                     <div id="vat-rate-wrapper" class="hidden pt-1">
                         <label class="block text-xs font-medium text-slate-400 mb-1">VAT Rate (%)</label>
-                        <input type="number" step="0.1" id="cf-vat-rate" value="21" placeholder="21" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <input type="number" step="0.1" id="cf-vat-rate" value="21" placeholder="21" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <div id="transfer-flow-fields" class="grid grid-cols-2 gap-2 hidden">
+                <div id="transfer-flow-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2 hidden">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">From Account (Source)</label>
-                        <select id="cf-from-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                        <select id="cf-from-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">To Account (Destination)</label>
-                        <select id="cf-to-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500"></select>
+                        <select id="cf-to-account" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500"></select>
                     </div>
                 </div>
 
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Frequency / Cadence</label>
-                    <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                         <option value="monthly" selected>Monthly (Applies every month)</option>
                         <option value="weekly">Weekly (Applies every month)</option>
                         <option value="quarterly">Quarterly (Applies every 3 months)</option>
@@ -442,50 +495,51 @@
                     </select>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('cashflow-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveCashflow()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('cashflow-modal')" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveCashflow()" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
             </div>
         </div>
     </div>
 
     <!-- Plan Modal -->
-    <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl">
+    <div id="plan-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-md space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="plan-modal-title" class="font-bold text-base text-white">Add Future Plan</h3>
             <input type="hidden" id="plan-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Plan Title</label>
-                    <input type="text" id="pl-title" placeholder="e.g. Workshop Table Saw, Machinery" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="pl-title" placeholder="e.g. Workshop Table Saw, Machinery" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Gross Price (incl. VAT) (€)</label>
-                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Gross Price (incl. VAT)</label>
+                        <input type="number" step="0.01" id="pl-target" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Already Saved (€)</label>
-                        <input type="number" step="0.01" id="pl-saved" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Already Saved</label>
+                        <input type="number" step="0.01" id="pl-saved" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
 
-                <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 flex items-center justify-between">
+                <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 flex items-center justify-between gap-2">
                     <div>
                         <div class="text-xs font-medium text-white">Recover 21% VAT as Business Expense</div>
                         <div class="text-[11px] text-slate-400">Deductible via quarterly/annual VAT return</div>
                     </div>
-                    <input type="checkbox" id="pl-vat" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer" checked>
+                    <input type="checkbox" id="pl-vat" class="w-5 h-5 accent-indigo-600 rounded cursor-pointer shrink-0" checked>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Target Date</label>
-                        <input type="date" id="pl-date" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="date" id="pl-date" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Priority</label>
-                        <select id="pl-priority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <select id="pl-priority" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                             <option value="High">High</option>
                             <option value="Medium" selected>Medium</option>
                             <option value="Low">Low</option>
@@ -493,38 +547,41 @@
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('plan-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="savePlan()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('plan-modal')" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="savePlan()" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Save</button>
             </div>
         </div>
     </div>
 
     <!-- Category Modal -->
-    <div id="category-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-xs space-y-4 shadow-2xl">
+    <div id="category-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-xs space-y-4 shadow-2xl">
+            <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 class="font-bold text-base text-white">Add Category</h3>
             <div>
                 <label class="block text-xs font-medium text-slate-400 mb-1">Category Name</label>
-                <input type="text" id="cat-name" placeholder="e.g. Woodworking, Software" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                <input type="text" id="cat-name" placeholder="e.g. Woodworking, Software" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
             </div>
-            <div class="flex justify-end gap-2 pt-2">
-                <button onclick="closeModal('category-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
-                <button onclick="saveCategory()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-medium hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Add</button>
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('category-modal')" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium hover:bg-slate-700">Cancel</button>
+                <button onclick="saveCategory()" class="flex-1 sm:flex-initial px-4 py-3 sm:py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500 shadow-lg shadow-indigo-600/20">Add</button>
             </div>
         </div>
     </div>
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v25";
+        const STORAGE_KEY = "vaultflow_encrypted_v26";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
 
         let vaultKey = null;
+        let currentActiveTab = "overview";
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
+            currency: "EUR",
             activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             selectedInvestmentAccountId: null,
             accounts: [
@@ -632,6 +689,7 @@
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 vaultKey = await deriveKey(pass, salt);
                 vaultData.lastRolloverMonth = getCurrentYearMonth();
+                vaultData.currency = "EUR";
                 const encrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
                 await unlockSuccess();
@@ -781,6 +839,7 @@
 
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
+            if (!vaultData.currency) vaultData.currency = "EUR";
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
@@ -823,6 +882,7 @@
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
             vaultData.lastRolloverMonth = getCurrentYearMonth();
+            updateCurrencyPills();
             renderNavigationTabs();
             refreshAllViews();
         }
@@ -834,6 +894,29 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
         }
 
+        function updateCurrencyPills() {
+            const activeCurr = vaultData.currency || "EUR";
+            document.querySelectorAll(".curr-pill-btn").forEach(btn => {
+                const isSelected = btn.dataset.curr === activeCurr;
+                if (btn.closest('#tab-vault')) {
+                    btn.className = isSelected
+                        ? "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-indigo-500 bg-indigo-600 text-white shadow-sm"
+                        : "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white";
+                } else {
+                    btn.className = isSelected
+                        ? "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm"
+                        : "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
+                }
+            });
+        }
+
+        async function changeCurrency(currCode) {
+            vaultData.currency = currCode;
+            updateCurrencyPills();
+            await persistVault();
+            refreshAllViews();
+        }
+
         function lockVault() {
             vaultKey = null;
             document.getElementById("passphrase-input").value = "";
@@ -843,11 +926,11 @@
 
         function renderNavigationTabs() {
             const defaultTabs = [
-                { id: 'overview', name: 'Overview', icon: 'fa-chart-pie' },
-                { id: 'accounts', name: 'Accounts', icon: 'fa-wallet' },
-                { id: 'cashflow', name: 'Cash Flow', icon: 'fa-right-left' },
-                { id: 'plans', name: 'Future Plans', icon: 'fa-bullseye' },
-                { id: 'vault', name: 'Settings', icon: 'fa-shield-keyhole' }
+                { id: 'overview', name: 'Overview', shortName: 'Home', icon: 'fa-chart-pie' },
+                { id: 'accounts', name: 'Accounts', shortName: 'Accounts', icon: 'fa-wallet' },
+                { id: 'cashflow', name: 'Cash Flow', shortName: 'Flows', icon: 'fa-right-left' },
+                { id: 'plans', name: 'Future Plans', shortName: 'Plans', icon: 'fa-bullseye' },
+                { id: 'vault', name: 'Settings', shortName: 'Settings', icon: 'fa-shield-halved' }
             ];
 
             document.getElementById("app-nav-tabs").innerHTML = defaultTabs.map(t => `
@@ -855,18 +938,36 @@
                     <i class="fa-solid ${t.icon}"></i> ${t.name}
                 </button>
             `).join('');
-            switchTab('overview');
+
+            document.getElementById("mobile-bottom-nav").innerHTML = defaultTabs.map(t => `
+                <button onclick="switchTab('${t.id}')" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 transition flex-1" data-tab="${t.id}">
+                    <i class="fa-solid ${t.icon} text-base mb-1"></i>
+                    <span class="text-[10px] font-medium leading-none">${t.shortName}</span>
+                </button>
+            `).join('');
+
+            switchTab(currentActiveTab);
         }
 
         function switchTab(tabId) {
+            currentActiveTab = tabId;
             document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+            
             document.querySelectorAll(".tab-btn").forEach(btn => {
                 btn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap";
             });
+            document.querySelectorAll(".mobile-tab-btn").forEach(btn => {
+                btn.className = "mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-slate-400 transition flex-1";
+            });
+
             const targetSec = document.getElementById(`tab-${tabId}`);
             if (targetSec) targetSec.classList.remove("hidden");
-            const targetBtn = document.querySelector(`[data-tab="${tabId}"]`);
+            
+            const targetBtn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
             if (targetBtn) targetBtn.className = "tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-indigo-600 text-white shadow-lg shadow-indigo-600/20 flex items-center gap-2 whitespace-nowrap";
+
+            const targetMobileBtn = document.querySelector(`.mobile-tab-btn[data-tab="${tabId}"]`);
+            if (targetMobileBtn) targetMobileBtn.className = "mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-indigo-400 bg-indigo-500/10 transition flex-1";
 
             if (tabId === "overview") renderOverviewDashboard();
             if (tabId === "accounts") renderAccounts();
@@ -877,6 +978,7 @@
 
         function refreshAllViews() {
             document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getCurrentYearMonth()}`;
+            updateCurrencyPills();
             renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
@@ -886,7 +988,16 @@
         }
 
         function formatCurrency(val) {
-            return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(val);
+            const curr = vaultData.currency || "EUR";
+            let locale = "de-DE", currencyCode = "EUR", maxDecimals = 2;
+            if (curr === "USD") { locale = "en-US"; currencyCode = "USD"; }
+            else if (curr === "JPY") { locale = "ja-JP"; currencyCode = "JPY"; maxDecimals = 0; }
+
+            return new Intl.NumberFormat(locale, { 
+                style: 'currency', 
+                currency: currencyCode,
+                maximumFractionDigits: maxDecimals
+            }).format(val);
         }
 
         function closeModal(modalId) { document.getElementById(modalId).classList.add("hidden"); }
@@ -906,11 +1017,11 @@
             const btnText = document.getElementById("customize-btn-text");
             if (widgetEditMode) {
                 drawer.classList.remove("hidden");
-                btnText.innerText = "Done Editing";
+                if (btnText) btnText.innerText = "Done Editing";
                 renderWidgetCatalog();
             } else {
                 drawer.classList.add("hidden");
-                btnText.innerText = "Customize Dashboard";
+                if (btnText) btnText.innerText = "Customize Dashboard";
             }
             renderOverviewDashboard();
         }
@@ -928,10 +1039,10 @@
                             <i class="fa-solid ${w.icon} text-indigo-400"></i>
                             <span class="font-medium truncate">${w.name}</span>
                         </div>
-                        <div class="flex items-center gap-1">
-                            <button onclick="moveWidget(${index}, -1)" ${index === 0 ? 'disabled class="opacity-35 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Up"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
-                            <button onclick="moveWidget(${index}, 1)" ${index === vaultData.activeWidgets.length - 1 ? 'disabled class="opacity-35 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Down"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
-                            <button onclick="toggleActiveWidget('${w.id}')" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded transition ml-1" title="Remove Widget"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="moveWidget(${index}, -1)" ${index === 0 ? 'disabled class="opacity-35 cursor-not-allowed px-2.5 py-1.5 sm:px-2 sm:py-1 bg-slate-800 rounded"' : 'class="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Up"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
+                            <button onclick="moveWidget(${index}, 1)" ${index === vaultData.activeWidgets.length - 1 ? 'disabled class="opacity-35 cursor-not-allowed px-2.5 py-1.5 sm:px-2 sm:py-1 bg-slate-800 rounded"' : 'class="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Down"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
+                            <button onclick="toggleActiveWidget('${w.id}')" class="px-2.5 py-1.5 sm:px-2 sm:py-1 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded transition ml-1" title="Remove Widget"><i class="fa-solid fa-xmark text-[10px]"></i></button>
                         </div>
                     </div>
                 `;
@@ -941,7 +1052,7 @@
                         <i class="fa-solid ${w.icon} text-slate-500"></i>
                         <span class="truncate">${w.name}</span>
                     </div>
-                    <button onclick="toggleActiveWidget('${w.id}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium transition flex items-center gap-1"><i class="fa-solid fa-plus text-[10px]"></i> Add</button>
+                    <button onclick="toggleActiveWidget('${w.id}')" class="px-2.5 py-1.5 sm:py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium transition flex items-center gap-1 shrink-0"><i class="fa-solid fa-plus text-[10px]"></i> Add</button>
                 </div>
             `).join('');
         }
@@ -994,26 +1105,26 @@
                     });
 
                     widgetInnerHtml = `
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Total Net Worth</span><i class="fa-solid fa-building-columns text-indigo-400"></i></div>
-                                <div class="text-2xl font-bold text-white tracking-tight">${formatCurrency(totalNet)}</div>
-                                <div class="text-xs text-slate-500">Across all accounts</div>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 sm:space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium"><span>Total Net Worth</span><i class="fa-solid fa-building-columns text-indigo-400"></i></div>
+                                <div class="text-lg sm:text-2xl font-bold text-white tracking-tight truncate">${formatCurrency(totalNet)}</div>
+                                <div class="text-[10px] sm:text-xs text-slate-500">Across all accounts</div>
                             </div>
-                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Checking Balances</span><i class="fa-solid fa-wallet text-emerald-400"></i></div>
-                                <div class="text-2xl font-bold text-emerald-400 tracking-tight">${formatCurrency(checkingTotal)}</div>
-                                <div class="text-xs text-slate-500">Liquid checking</div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 sm:space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium"><span>Checking</span><i class="fa-solid fa-wallet text-emerald-400"></i></div>
+                                <div class="text-lg sm:text-2xl font-bold text-emerald-400 tracking-tight truncate">${formatCurrency(checkingTotal)}</div>
+                                <div class="text-[10px] sm:text-xs text-slate-500">Liquid checking</div>
                             </div>
-                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Savings & Investments</span><i class="fa-solid fa-chart-line text-amber-400"></i></div>
-                                <div class="text-2xl font-bold text-amber-400 tracking-tight">${formatCurrency(savingsInvestTotal)}</div>
-                                <div class="text-xs text-slate-500">Brokerage & reserves</div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 sm:space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium"><span>Savings & Inv.</span><i class="fa-solid fa-chart-line text-amber-400"></i></div>
+                                <div class="text-lg sm:text-2xl font-bold text-amber-400 tracking-tight truncate">${formatCurrency(savingsInvestTotal)}</div>
+                                <div class="text-[10px] sm:text-xs text-slate-500">Brokerage & reserves</div>
                             </div>
-                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
-                                <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Monthly Net VAT</span><i class="fa-solid fa-receipt text-sky-400"></i></div>
-                                <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyNetVat)}</div>
-                                <div class="text-xs text-slate-500">Run-rate input/output VAT</div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-1.5 sm:space-y-2">
+                                <div class="flex items-center justify-between text-slate-400 text-[11px] sm:text-xs font-medium"><span>Monthly Net VAT</span><i class="fa-solid fa-receipt text-sky-400"></i></div>
+                                <div class="text-lg sm:text-2xl font-bold text-sky-400 tracking-tight truncate">${formatCurrency(monthlyNetVat)}</div>
+                                <div class="text-[10px] sm:text-xs text-slate-500">Run-rate input/output</div>
                             </div>
                         </div>
                     `;
@@ -1053,37 +1164,37 @@
                     const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
 
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
-                                    <p class="text-xs text-slate-400">Select account below to review performance, asset instrument, and rolling cost basis.</p>
+                                    <p class="text-xs text-slate-400">Select account below to review performance and rolling cost basis.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
-                                    <select onchange="changeInvestmentAccountSelection(this)" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-indigo-500">
+                                    <select onchange="changeInvestmentAccountSelection(this)" class="flex-1 sm:flex-initial bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 sm:py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-indigo-500">
                                         ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name}</option>`).join('')}
                                         ${brokerageAccs.length === 0 ? '<option value="">No Brokerage Accounts Found</option>' : ''}
                                     </select>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-slate-400">Expected Monthly Revenue</span>
-                                    <div class="text-base font-bold text-emerald-400">${formatCurrency(totalIncome)}</div>
+                                    <span class="text-[10px] sm:text-[11px] text-slate-400">Monthly Revenue</span>
+                                    <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">${formatCurrency(totalIncome)}</div>
                                 </div>
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-slate-400">Monthly Fixed Expenses</span>
-                                    <div class="text-base font-bold text-rose-400">${formatCurrency(totalExpense)}</div>
+                                    <span class="text-[10px] sm:text-[11px] text-slate-400">Fixed Expenses</span>
+                                    <div class="text-sm sm:text-base font-bold text-rose-400 truncate">${formatCurrency(totalExpense)}</div>
                                 </div>
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-slate-400">6-Month Safety Target</span>
-                                    <div class="text-base font-bold text-amber-400">${formatCurrency(requiredSafetyBuffer)}</div>
+                                    <span class="text-[10px] sm:text-[11px] text-slate-400">6-Mo Safety Target</span>
+                                    <div class="text-sm sm:text-base font-bold text-amber-400 truncate">${formatCurrency(requiredSafetyBuffer)}</div>
                                 </div>
                                 <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-indigo-300 font-semibold uppercase">Monthly DCA Allocation</span>
-                                    <div class="text-base font-bold text-white">${formatCurrency(recommendedInvestment)}</div>
+                                    <span class="text-[10px] sm:text-[11px] text-indigo-300 font-semibold uppercase">Monthly DCA</span>
+                                    <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(recommendedInvestment)}</div>
                                 </div>
                             </div>
                             
@@ -1098,12 +1209,12 @@
                                         </div>
                                         ${hasInstrument ? `
                                             <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
-                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
-                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
-                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
-                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
-                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
-                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
+                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
+                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
+                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
+                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
+                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
+                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
                                             </div>
                                         ` : ''}
                                     </div>
@@ -1120,7 +1231,7 @@
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
                                             <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
-                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name (e.g. iShares MSCI World ETF) to display performance charts.</p>
+                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name to display performance charts.</p>
                                         </div>
                                     `}
                                 </div>
@@ -1130,18 +1241,18 @@
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                             <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> | Instrument: <span class="text-indigo-300">${hasInstrument ? activeBrokerageAcc.instrument : 'None specified'}</span></div>
+                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
                                     </div>
                                     
-                                    <div class="grid grid-cols-2 gap-3">
+                                    <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Invested Capital</span>
-                                            <div class="text-base font-bold text-white">${formatCurrency(totalRollingInvestedCapital)}</div>
-                                            <div class="text-[10px] text-slate-500">Base (${formatCurrency(basePrincipal)}) + Transfers (${formatCurrency(monthlyTransferToBrokerage)}/mo)</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
+                                            <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital)}</div>
+                                            <div class="text-[10px] text-slate-500">Base + Transfers</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit / Gain</span>
-                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(brokerageEarnings)}</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit</span>
+                                            <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">+${formatCurrency(brokerageEarnings)}</div>
                                             <div class="text-[10px] text-emerald-500 font-semibold">+${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
@@ -1156,41 +1267,41 @@
                     `;
                 } else if (widgetId === "simulator") {
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (with Compound APY & Transfers)</h2>
-                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including monthly APY return compounding & scheduled cash transfers.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
+                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including APY compounding & transfers.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset to Current Date</button>
+                                    <button onclick="resetSimulatorToLive()" class="px-3 py-2 sm:py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right mr-1"></i> Reset</button>
                                 </div>
                             </div>
                             <div class="space-y-3 pt-2">
-                                <div class="flex justify-between text-xs text-slate-400">
-                                    <span>Base Date: <strong class="text-white" id="sim-live-marker">--</strong></span>
-                                    <span>Simulation Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
-                                    <span>Target Date: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
+                                <div class="flex flex-wrap justify-between gap-1 text-xs text-slate-400">
+                                    <span>Base: <strong class="text-white" id="sim-live-marker">--</strong></span>
+                                    <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
+                                    <span>Target: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
                                 </div>
-                                <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-2 rounded-lg">
+                                <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
                             </div>
-                            <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: €0.00</div>
-                            <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
+                            <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: 0</div>
+                            <div id="sim-account-breakdown" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 pt-1"></div>
                         </div>
                     `;
                 } else if (widgetId === "projection") {
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-seedling text-emerald-400"></i> Savings & Investment Growth Projector</h2>
-                                    <p class="text-xs text-slate-400">Forecast compound balance growth using interest rates (APY %) and recurring transfer DCA rules.</p>
+                                    <p class="text-xs text-slate-400">Forecast compound balance growth using APY % and recurring DCA rules.</p>
                                 </div>
-                                <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none">
+                                <select id="projection-account-select" onchange="renderGrowthProjection()" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 sm:py-1.5 text-xs text-white focus:outline-none">
                                     <option value="all">All Savings & Investments Combined</option>
                                 </select>
                             </div>
-                            <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
+                            <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 pt-1"></div>
                         </div>
                     `;
                 } else if (widgetId === "taxVatEstimator") {
@@ -1209,10 +1320,10 @@
                     });
                     let quarterlyNetVat = (totalMonthlyOutputVat - totalMonthlyInputVat) * 3;
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-receipt text-sky-400"></i> Belgian Tax & VAT Position Estimator</h2>
                             <p class="text-xs text-slate-400">Estimated quarterly VAT return position (Output VAT collected minus Input VAT deductible).</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                                     <span class="text-[11px] text-slate-400">Monthly Output VAT (Sales)</span>
                                     <div class="text-base font-bold text-emerald-400">${formatCurrency(totalMonthlyOutputVat)}</div>
@@ -1236,33 +1347,33 @@
                     });
                     const runwayMonths = monthlyFixedExpenses > 0 ? (totalLiquid / monthlyFixedExpenses).toFixed(1) : "99+";
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-shield-heart text-emerald-400"></i> Emergency Financial Runway</h2>
                             <p class="text-xs text-slate-400">How many months of fixed household & living expenses are covered by liquid cash reserves.</p>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-slate-400">Total Liquid Reserves</span>
-                                    <div class="text-lg font-bold text-white">${formatCurrency(totalLiquid)}</div>
+                                    <span class="text-[11px] text-slate-400">Liquid Reserves</span>
+                                    <div class="text-base sm:text-lg font-bold text-white truncate">${formatCurrency(totalLiquid)}</div>
                                 </div>
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                                     <span class="text-[11px] text-slate-400">Runway Coverage</span>
-                                    <div class="text-lg font-bold text-emerald-400">${runwayMonths} Months</div>
+                                    <div class="text-base sm:text-lg font-bold text-emerald-400">${runwayMonths} Months</div>
                                 </div>
                             </div>
                         </div>
                     `;
                 } else if (widgetId === "accountChart") {
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-chart-pie text-indigo-400"></i> Balance by Account</h2>
-                            <div class="h-64 flex items-center justify-center"><canvas id="overviewAccountChart"></canvas></div>
+                            <div class="h-60 sm:h-64 flex items-center justify-center"><canvas id="overviewAccountChart"></canvas></div>
                         </div>
                     `;
                 } else if (widgetId === "cashflowChart") {
                     widgetInnerHtml = `
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-chart-simple text-indigo-400"></i> Monthly Income, Expenses & VAT Deductible</h2>
-                            <div class="h-64 flex items-center justify-center"><canvas id="overviewCashflowChart"></canvas></div>
+                            <div class="h-60 sm:h-64 flex items-center justify-center"><canvas id="overviewCashflowChart"></canvas></div>
                         </div>
                     `;
                 }
@@ -1301,9 +1412,9 @@
         function updateEtfChart(timeframe) {
             document.querySelectorAll(".etf-tf-btn").forEach(btn => {
                 if (btn.dataset.tf === timeframe) {
-                    btn.className = "etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white";
+                    btn.className = "etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white";
                 } else {
-                    btn.className = "etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white";
+                    btn.className = "etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white";
                 }
             });
             renderEtfPerformanceChart(timeframe);
@@ -1418,10 +1529,10 @@
                 });
                 const interestEarned = Math.max(0, totalProjected - totalPrincipal);
                 return `
-                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-1">
-                        <div class="text-[11px] font-semibold text-indigo-400 uppercase">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
-                        <div class="text-base font-bold text-white">${formatCurrency(totalProjected)}</div>
-                        <div class="text-[11px] text-emerald-400">+${formatCurrency(interestEarned)} growth</div>
+                    <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 sm:p-3.5 space-y-1">
+                        <div class="text-[10px] sm:text-[11px] font-semibold text-indigo-400 uppercase">In ${years} ${years === 1 ? 'Year' : 'Years'}</div>
+                        <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalProjected)}</div>
+                        <div class="text-[10px] sm:text-[11px] text-emerald-400 truncate">+${formatCurrency(interestEarned)} growth</div>
                     </div>
                 `;
             }).join('');
@@ -1491,15 +1602,15 @@
             const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
             const netWorthDiff = totalSimNetWorth - originalNetWorth;
 
-            if (sumEl) sumEl.innerText = `Net Projected Change (incl. Returns & Cash Flows): ${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)}`;
+            if (sumEl) sumEl.innerText = `Net Projected Change: ${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)}`;
 
             const bk = document.getElementById("sim-account-breakdown");
             if (bk) {
                 let cardsHtml = `
                     <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
-                        <div class="text-[11px] text-indigo-300 font-semibold uppercase">Total Net Worth</div>
-                        <div class="text-sm font-bold text-white">${formatCurrency(totalSimNetWorth)}</div>
-                        <div class="text-[10px] ${netWorthDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)} projected</div>
+                        <div class="text-[10px] sm:text-[11px] text-indigo-300 font-semibold uppercase">Total Net Worth</div>
+                        <div class="text-sm font-bold text-white truncate">${formatCurrency(totalSimNetWorth)}</div>
+                        <div class="text-[10px] ${netWorthDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)} projected</div>
                     </div>
                 `;
 
@@ -1508,9 +1619,9 @@
                     const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
                     return `
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                            <div class="text-[11px] text-slate-400 font-medium truncate">${acc.name} ${acc.apy > 0 ? `(${acc.apy}% APY)` : ''}</div>
-                            <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
-                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
+                            <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${acc.name} ${acc.apy > 0 ? `(${acc.apy}%)` : ''}</div>
+                            <div class="text-sm font-bold text-white truncate">${formatCurrency(acc.balance)}</div>
+                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
                         </div>
                     `;
                 }).join('');
@@ -1537,21 +1648,21 @@
                 const totalRolling = basePrinci + monthlyTransfers;
 
                 return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex items-center justify-between">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
-                                ${acc.apy > 0 ? `<span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
-                                ${acc.instrument ? `<span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+                        <div class="space-y-1.5 min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                                ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
+                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
                             </div>
-                            <h3 class="font-bold text-base text-white pt-1">${acc.name}</h3>
-                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400">Rolling Capital / Principal: ${formatCurrency(totalRolling)} ${monthlyTransfers > 0 ? `(Base ${formatCurrency(basePrinci)} + ${formatCurrency(monthlyTransfers)}/mo)` : ''}</p>` : ''}
+                            <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
+                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling)}</p>` : ''}
                         </div>
-                        <div class="text-right space-y-2">
-                            <div class="text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
-                            <div class="flex gap-2 justify-end">
-                                <button onclick="openAccountModal('${acc.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteAccount('${acc.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
+                        <div class="text-right space-y-2 shrink-0">
+                            <div class="text-lg sm:text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
+                            <div class="flex gap-3 sm:gap-2 justify-end">
+                                <button onclick="openAccountModal('${acc.id}')" class="p-1.5 sm:p-0 text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteAccount('${acc.id}')" class="p-1.5 sm:p-0 text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
                             </div>
                         </div>
                     </div>
@@ -1642,21 +1753,26 @@
 
         function renderCashflow() {
             let netOperatingRunRate = 0;
-            document.getElementById("cashflow-table-body").innerHTML = vaultData.cashflows.map(cf => {
+            let desktopRowsHtml = "";
+            let mobileCardsHtml = "";
+
+            vaultData.cashflows.forEach(cf => {
                 let monthlyEquivalent = getMonthlyEquivalent(cf);
                 if (cf.type === 'income') netOperatingRunRate += monthlyEquivalent;
                 else if (cf.type === 'expense') netOperatingRunRate -= monthlyEquivalent;
 
-                let accountFlowLabel = "", typeBadge = "", amountColor = "", sign = "";
+                let accountFlowLabel = "", accountFlowPlain = "", typeBadge = "", amountColor = "", sign = "";
                 if (cf.type === "transfer") {
                     const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
                     const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
-                    accountFlowLabel = `<span class="text-sky-400 font-medium">${fromAcc ? fromAcc.name : '?'} → ${toAcc ? toAcc.name : '?'}</span>`;
+                    accountFlowPlain = `${fromAcc ? fromAcc.name : '?'} → ${toAcc ? toAcc.name : '?'}`;
+                    accountFlowLabel = `<span class="text-sky-400 font-medium">${accountFlowPlain}</span>`;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 text-[10px]">Transfer</span>`;
                     amountColor = "text-sky-400"; sign = "→ ";
                 } else {
                     const acc = vaultData.accounts.find(a => a.id === cf.account);
-                    accountFlowLabel = acc ? acc.name : 'Unassigned';
+                    accountFlowPlain = acc ? acc.name : 'Unassigned';
+                    accountFlowLabel = accountFlowPlain;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
@@ -1666,7 +1782,7 @@
                 if (cf.freq === 'quarterly') freqLabel = 'Quarterly (Every 3mo)';
                 else if (cf.freq === 'annual') freqLabel = 'Annual (Every Dec)';
 
-                return `
+                desktopRowsHtml += `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3 font-medium text-white">${cf.title}</td>
                         <td class="py-3">${typeBadge}</td>
@@ -1679,8 +1795,40 @@
                         </td>
                     </tr>
                 `;
-            }).join('');
-            document.getElementById("cashflow-summary-text").innerText = "Monthly Run-Rate Surplus: " + formatCurrency(netOperatingRunRate);
+
+                mobileCardsHtml += `
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-semibold text-sm text-white truncate">${cf.title}</div>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                    ${typeBadge}
+                                    <span class="text-[11px] text-slate-400 capitalize">${cf.freq}</span>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-sm font-bold ${amountColor}">${sign}${formatCurrency(cf.amount)}</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-900 text-xs">
+                            <span class="text-slate-400 truncate max-w-[200px]"><i class="fa-solid fa-building-columns text-slate-600 mr-1"></i> ${accountFlowPlain}</span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button onclick="openCashflowModal('${cf.id}')" class="p-1.5 text-slate-400 hover:text-white"><i class="fa-solid fa-pen"></i></button>
+                                <button onclick="deleteCashflow('${cf.id}')" class="p-1.5 text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (vaultData.cashflows.length === 0) {
+                mobileCardsHtml = `<div class="text-center py-6 text-xs text-slate-500">No entries yet. Tap "Add Entry / Transfer" above to start.</div>`;
+                desktopRowsHtml = `<tr><td colspan="6" class="text-center py-6 text-slate-500">No entries yet. Click "Add Entry / Transfer" above to start.</td></tr>`;
+            }
+
+            document.getElementById("cashflow-table-body").innerHTML = desktopRowsHtml;
+            document.getElementById("cashflow-mobile-cards").innerHTML = mobileCardsHtml;
+            document.getElementById("cashflow-summary-text").innerText = "Monthly Surplus: " + formatCurrency(netOperatingRunRate);
         }
 
         function populateSplitDropdowns() {
@@ -1786,7 +1934,7 @@
                 const pct = netTarget > 0 ? Math.min(100, Math.round((pl.saved / netTarget) * 100)) : 0;
 
                 return `
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                         <div class="flex items-center justify-between">
                             <span class="text-xs px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-400 font-medium">${pl.priority} Priority</span>
                             <span class="text-xs text-slate-400"><i class="fa-regular fa-calendar mr-1"></i> ${pl.date}</span>
@@ -1802,9 +1950,9 @@
                             <div class="flex justify-between text-xs text-slate-400"><span>Progress</span><span class="text-white font-semibold">${formatCurrency(pl.saved)} / ${formatCurrency(netTarget)} (${pct}%)</span></div>
                             <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800"><div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div></div>
                         </div>
-                        <div class="flex justify-end gap-2 pt-1 border-t border-slate-800">
-                            <button onclick="openPlanModal('${pl.id}')" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i> Edit</button>
-                            <button onclick="deletePlan('${pl.id}')" class="text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i> Delete</button>
+                        <div class="flex justify-end gap-4 sm:gap-3 pt-1 border-t border-slate-800">
+                            <button onclick="openPlanModal('${pl.id}')" class="py-1 text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
+                            <button onclick="deletePlan('${pl.id}')" class="py-1 text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
                         </div>
                     </div>
                 `;
@@ -1869,9 +2017,9 @@
             const catList = document.getElementById("categories-list");
             if (!catList) return;
             catList.innerHTML = vaultData.categories.map((cat, idx) => `
-                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 sm:py-2 text-xs">
                     <span class="text-white">${cat}</span>
-                    <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
+                    <button onclick="deleteCategory(${idx})" class="p-1 text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
                 </div>
             `).join('');
         }
