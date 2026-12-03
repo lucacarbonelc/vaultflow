@@ -14,14 +14,6 @@
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
         body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .widget-card { user-select: none; transition: all 0.2s ease; }
-        .widget-card.wiggle { animation: wiggle 0.3s infinite ease-in-out; }
-        @keyframes wiggle {
-            0% { transform: rotate(0deg); }
-            25% { transform: rotate(-0.8deg); }
-            50% { transform: rotate(0deg); }
-            75% { transform: rotate(0.8deg); }
-            100% { transform: rotate(0deg); }
-        }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
@@ -77,15 +69,6 @@
     <!-- MAIN APP CONTAINER -->
     <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
         
-        <!-- ROLLOVER NOTIFICATION BANNER -->
-        <div id="rollover-banner" class="hidden mb-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-3 rounded-2xl text-xs flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <i class="fa-solid fa-calendar-check text-emerald-400 text-base"></i>
-                <span id="rollover-banner-text">Scheduled cash flows automatically applied!</span>
-            </div>
-            <button onclick="document.getElementById('rollover-banner').classList.add('hidden')" class="text-emerald-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-
         <!-- HEADER -->
         <header class="flex items-center justify-between pb-6 border-b border-slate-800">
             <div class="flex items-center gap-3">
@@ -96,7 +79,7 @@
                     <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
                         VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
                     </h1>
-                    <p class="text-xs text-slate-400" id="header-rollover-status">Cadence Auto-Rollover Active</p>
+                    <p class="text-xs text-slate-400" id="header-rollover-status">Live Reference Date: 2026-12</p>
                 </div>
             </div>
 
@@ -126,7 +109,7 @@
                             <h3 class="font-bold text-sm text-white flex items-center gap-2">
                                 <i class="fa-solid fa-puzzle-piece text-indigo-400"></i> Widget Customization Drawer
                             </h3>
-                            <p class="text-xs text-slate-400">Press & hold any widget card below for 1.5 seconds to toggle edit mode. Click (+) to add or (-) to remove widgets.</p>
+                            <p class="text-xs text-slate-400">Click (+) to add or (-) to remove dashboard widgets.</p>
                         </div>
                         <button onclick="toggleWidgetEditMode()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-medium">Done Editing</button>
                     </div>
@@ -523,7 +506,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v18";
+        const STORAGE_KEY = "vaultflow_encrypted_v19";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -789,7 +772,7 @@
         }
 
         function verifyAndInitVaultData() {
-            vaultData.lastRolloverMonth = getCurrentYearMonth(); // Always locked to current date reference
+            vaultData.lastRolloverMonth = getCurrentYearMonth();
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
         }
@@ -902,7 +885,7 @@
             return 0;
         }
 
-        // --- DASHBOARD WIDGET SYSTEM & PRESS-AND-HOLD ---
+        // --- DASHBOARD WIDGET SYSTEM ---
         function toggleWidgetEditMode() {
             widgetEditMode = !widgetEditMode;
             const drawer = document.getElementById("widget-catalog-drawer");
@@ -944,26 +927,6 @@
             await persistVault();
             renderWidgetCatalog();
             renderOverviewDashboard();
-        }
-
-        function attachHoldEvents(el, widgetId) {
-            let timer = null;
-            const startHold = () => {
-                if (widgetEditMode) return;
-                timer = setTimeout(() => {
-                    widgetEditMode = true;
-                    document.getElementById("widget-catalog-drawer").classList.remove("hidden");
-                    document.getElementById("customize-btn-text").innerText = "Done Editing";
-                    renderWidgetCatalog();
-                    renderOverviewDashboard();
-                }, 1500);
-            };
-            const cancelHold = () => { if (timer) clearTimeout(timer); };
-            el.addEventListener("mousedown", startHold);
-            el.addEventListener("touchstart", startHold);
-            el.addEventListener("mouseup", cancelHold);
-            el.addEventListener("mouseleave", cancelHold);
-            el.addEventListener("touchend", cancelHold);
         }
 
         function renderOverviewDashboard() {
@@ -1030,7 +993,7 @@
                                 <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-2 rounded-lg">
                             </div>
                             <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: €0.00</div>
-                            <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1"></div>
+                            <div id="sim-account-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1"></div>
                         </div>
                     `;
                 } else if (widgetId === "projection") {
@@ -1123,18 +1086,13 @@
                 }
 
                 html += `
-                    <div class="widget-card relative rounded-2xl transition ${widgetEditMode ? 'wiggle border-2 border-indigo-500/80 bg-slate-900/90 p-1' : ''}" data-widget-id="${widgetId}">
-                        ${widgetEditMode ? `<button onclick="toggleActiveWidget('${widgetId}')" class="absolute -top-3 -right-3 z-20 w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg"><i class="fa-solid fa-xmark text-sm"></i></button>` : ''}
+                    <div class="widget-card relative rounded-2xl transition" data-widget-id="${widgetId}">
                         ${widgetInnerHtml}
                     </div>
                 `;
             });
 
             container.innerHTML = html;
-
-            document.querySelectorAll(".widget-card").forEach(card => {
-                attachHoldEvents(card, card.getAttribute("data-widget-id"));
-            });
 
             populateProjectionDropdown();
             renderGrowthProjection();
@@ -1242,7 +1200,7 @@
             const slider = document.getElementById("sim-months-slider");
             if (!slider) return;
             const monthsAhead = parseInt(slider.value) || 0;
-            const liveMarker = getCurrentYearMonth(); // Always current date reference
+            const liveMarker = getCurrentYearMonth();
             let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
             let totalSimDelta = 0, targetMarker = liveMarker;
 
@@ -1263,17 +1221,31 @@
 
             const bk = document.getElementById("sim-account-breakdown");
             if (bk) {
-                bk.innerHTML = simAccounts.map(acc => {
+                const totalSimNetWorth = simAccounts.reduce((sum, a) => sum + a.balance, 0);
+                const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
+                const netWorthDiff = totalSimNetWorth - originalNetWorth;
+
+                let cardsHtml = `
+                    <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
+                        <div class="text-[11px] text-indigo-300 font-semibold uppercase">Total Net Worth</div>
+                        <div class="text-sm font-bold text-white">${formatCurrency(totalSimNetWorth)}</div>
+                        <div class="text-[10px] ${netWorthDiff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)} projected</div>
+                    </div>
+                `;
+
+                cardsHtml += simAccounts.map(acc => {
                     const originalAcc = vaultData.accounts.find(a => a.id === acc.id);
                     const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
                     return `
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                            <div class="text-[11px] text-slate-400 font-medium">${acc.name}</div>
+                            <div class="text-[11px] text-slate-400 font-medium truncate">${acc.name}</div>
                             <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
                             <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
                         </div>
                     `;
                 }).join('');
+
+                bk.innerHTML = cardsHtml;
             }
         }
 
