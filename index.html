@@ -109,11 +109,11 @@
                             <h3 class="font-bold text-sm text-white flex items-center gap-2">
                                 <i class="fa-solid fa-puzzle-piece text-indigo-400"></i> Widget Customization Drawer
                             </h3>
-                            <p class="text-xs text-slate-400">Click (+) to add or (-) to remove dashboard widgets.</p>
+                            <p class="text-xs text-slate-400">Click (+) to add/remove or use arrows to reorder dashboard cards.</p>
                         </div>
                         <button onclick="toggleWidgetEditMode()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-xl text-xs font-medium">Done Editing</button>
                     </div>
-                    <div id="widget-catalog-items" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2"></div>
+                    <div id="widget-catalog-items" class="space-y-2 pt-2 max-h-64 overflow-y-auto pr-1"></div>
                 </div>
 
                 <!-- DYNAMIC RENDERED WIDGET CONTAINER -->
@@ -912,18 +912,43 @@
         function renderWidgetCatalog() {
             const container = document.getElementById("widget-catalog-items");
             if (!container) return;
-            container.innerHTML = AVAILABLE_WIDGETS.map(w => {
-                const isActive = vaultData.activeWidgets.includes(w.id);
+            container.innerHTML = vaultData.activeWidgets.map((widgetId, index) => {
+                const w = AVAILABLE_WIDGETS.find(item => item.id === widgetId);
+                if (!w) return '';
                 return `
-                    <button onclick="toggleActiveWidget('${w.id}')" class="p-2.5 rounded-xl border text-left transition flex items-center justify-between ${isActive ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-white'}">
+                    <div class="bg-slate-900 border border-indigo-500/30 rounded-xl p-2.5 flex items-center justify-between text-xs text-white">
                         <div class="flex items-center gap-2 truncate">
+                            <span class="text-slate-500 font-mono text-[10px]">#${index + 1}</span>
                             <i class="fa-solid ${w.icon} text-indigo-400"></i>
-                            <span class="text-xs font-medium truncate">${w.name}</span>
+                            <span class="font-medium truncate">${w.name}</span>
                         </div>
-                        <i class="fa-solid ${isActive ? 'fa-check text-emerald-400' : 'fa-plus text-slate-500'} text-xs"></i>
-                    </button>
+                        <div class="flex items-center gap-1">
+                            <button onclick="moveWidget(${index}, -1)" ${index === 0 ? 'disabled class="opacity-30 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Up"><i class="fa-solid fa-arrow-up text-[10px]"></i></button>
+                            <button onclick="moveWidget(${index}, 1)" ${index === vaultData.activeWidgets.length - 1 ? 'disabled class="opacity-30 cursor-not-allowed px-2 py-1 bg-slate-800 rounded"' : 'class="px-2 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-300 transition"'} title="Move Down"><i class="fa-solid fa-arrow-down text-[10px]"></i></button>
+                            <button onclick="toggleActiveWidget('${w.id}')" class="px-2 py-1 bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 rounded transition ml-1" title="Remove Widget"><i class="fa-solid fa-xmark text-[10px]"></i></button>
+                        </div>
+                    </div>
                 `;
-            }).join('');
+            }).join('') + AVAILABLE_WIDGETS.filter(w => !vaultData.activeWidgets.includes(w.id)).map(w => `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs text-slate-400">
+                    <div class="flex items-center gap-2 truncate">
+                        <i class="fa-solid ${w.icon} text-slate-500"></i>
+                        <span class="truncate">${w.name}</span>
+                    </div>
+                    <button onclick="toggleActiveWidget('${w.id}')" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-500 text-white rounded font-medium transition flex items-center gap-1"><i class="fa-solid fa-plus text-[10px]"></i> Add</button>
+                </div>
+            `).join('');
+        }
+
+        async function moveWidget(index, direction) {
+            const newIndex = index + direction;
+            if (newIndex < 0 || newIndex >= vaultData.activeWidgets.length) return;
+            const temp = vaultData.activeWidgets[index];
+            vaultData.activeWidgets[index] = vaultData.activeWidgets[newIndex];
+            vaultData.activeWidgets[newIndex] = temp;
+            await persistVault();
+            renderWidgetCatalog();
+            renderOverviewDashboard();
         }
 
         async function toggleActiveWidget(widgetId) {
@@ -995,12 +1020,12 @@
                     const netSurplus = Math.max(0, totalIncome - totalExpense);
                     const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
 
-                    // Calculations for Portfolio Position in Card 2 based on exact account investedCapital
-                    const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage' || a.type === 'Savings');
-                    const portfolioValuation = brokerageAccs.reduce((sum, a) => sum + a.balance, 0);
-                    const totalInvestedCapital = brokerageAccs.reduce((sum, a) => sum + (a.investedCapital !== undefined ? a.investedCapital : a.balance), 0);
-                    const totalEarnings = Math.max(0, portfolioValuation - totalInvestedCapital);
-                    const totalReturnPct = totalInvestedCapital > 0 ? ((totalEarnings / totalInvestedCapital) * 100).toFixed(1) : "0.0";
+                    // Specifically target the MeDirect account for Card 2
+                    const medirectAcc = vaultData.accounts.find(a => a.name.toLowerCase().includes("medirect") && a.type === 'Brokerage') || vaultData.accounts.find(a => a.type === 'Brokerage') || { balance: 0, investedCapital: 0 };
+                    const medirectValuation = medirectAcc.balance;
+                    const medirectInvestedCapital = medirectAcc.investedCapital !== undefined ? medirectAcc.investedCapital : medirectAcc.balance;
+                    const medirectEarnings = Math.max(0, medirectValuation - medirectInvestedCapital);
+                    const medirectReturnPct = medirectInvestedCapital > 0 ? ((medirectEarnings / medirectInvestedCapital) * 100).toFixed(1) : "0.0";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
@@ -1058,31 +1083,31 @@
                                     </div>
                                 </div>
 
-                                <!-- Card 2: Invested Capital & Earnings -->
+                                <!-- Card 2: MeDirect Invested Capital & Earnings -->
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
                                     <div class="space-y-1">
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                             <i class="fa-solid fa-wallet text-indigo-400"></i> MeDirect Position & Earnings Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Real-time breakdown of your capital deployed in WPPB</div>
+                                        <div class="text-[10px] text-slate-400">Referencing account: <strong class="text-white">${medirectAcc.name || 'MeDirect'}</strong></div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Invested Capital</span>
-                                            <div class="text-base font-bold text-white">${formatCurrency(totalInvestedCapital)}</div>
-                                            <div class="text-[10px] text-slate-500">Cumulative DCA principal</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Invested Capital</span>
+                                            <div class="text-base font-bold text-white">${formatCurrency(medirectInvestedCapital)}</div>
+                                            <div class="text-[10px] text-slate-500">Principal deployed</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Total Earnings / Profit</span>
-                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(totalEarnings)}</div>
-                                            <div class="text-[10px] text-emerald-500 font-semibold">+${totalReturnPct}% All-Time Return</div>
+                                            <div class="text-base font-bold text-emerald-400">+${formatCurrency(medirectEarnings)}</div>
+                                            <div class="text-[10px] text-emerald-500 font-semibold">+${medirectReturnPct}% Return</div>
                                         </div>
                                     </div>
 
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
-                                        <span class="text-slate-300">Current Portfolio Valuation:</span>
-                                        <span class="font-bold text-white text-sm">${formatCurrency(portfolioValuation)}</span>
+                                        <span class="text-slate-300">MeDirect Account Valuation:</span>
+                                        <span class="font-bold text-white text-sm">${formatCurrency(medirectValuation)}</span>
                                     </div>
                                 </div>
                             </div>
