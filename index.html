@@ -506,7 +506,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v19";
+        const STORAGE_KEY = "vaultflow_encrypted_v20";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -514,7 +514,7 @@
         let vaultKey = null;
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
-            activeWidgets: ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
+            activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
@@ -535,6 +535,7 @@
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
+            { id: "investmentPlanner", name: "Smart Investment & Safety Buffer Planner", icon: "fa-scale-balanced", desc: "Calculates emergency savings runway and safe monthly investment allocation." },
             { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
@@ -544,7 +545,7 @@
         ];
 
         function getCurrentYearMonth() {
-            return "2026-12"; // Anchored current reference date
+            return "2026-12";
         }
 
         function parseYearMonth(ymStr) {
@@ -773,7 +774,7 @@
 
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
-            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
+            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
         }
 
@@ -969,6 +970,69 @@
                                 <div class="flex items-center justify-between text-slate-400 text-xs font-medium"><span>Monthly Net VAT</span><i class="fa-solid fa-receipt text-sky-400"></i></div>
                                 <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyNetVat)}</div>
                                 <div class="text-xs text-slate-500">Run-rate input/output VAT</div>
+                            </div>
+                        </div>
+                    `;
+                } else if (widgetId === "investmentPlanner") {
+                    let totalIncome = 0;
+                    let totalExpense = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        let mAmt = getMonthlyEquivalent(cf);
+                        if (cf.type === 'income') totalIncome += mAmt;
+                        else if (cf.type === 'expense') totalExpense += mAmt;
+                    });
+                    const currentLiquid = vaultData.accounts.filter(a => a.type === 'Checking' || a.type === 'Savings').reduce((s, a) => s + a.balance, 0);
+                    const targetMonths = 6;
+                    const requiredSafetyBuffer = totalExpense * targetMonths;
+                    const safetyDeficit = Math.max(0, requiredSafetyBuffer - currentLiquid);
+                    const netSurplus = Math.max(0, totalIncome - totalExpense);
+                    const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
+
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Smart Investment & Safety Buffer Calculator</h2>
+                                    <p class="text-xs text-slate-400">Calculates monthly safe investable surplus based on your cash flow and 6-month emergency buffer targets.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Expected Monthly Revenue</span>
+                                    <div class="text-base font-bold text-emerald-400">${formatCurrency(totalIncome)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Monthly Fixed Expenses</span>
+                                    <div class="text-base font-bold text-rose-400">${formatCurrency(totalExpense)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">6-Month Safety Target</span>
+                                    <div class="text-base font-bold text-amber-400">${formatCurrency(requiredSafetyBuffer)}</div>
+                                </div>
+                                <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-indigo-300 font-semibold uppercase">Rec. Monthly Investment</span>
+                                    <div class="text-base font-bold text-white">${formatCurrency(recommendedInvestment)}</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
+                                <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-400"></i> Recommended ETF & Asset Allocation Guide (EU / Belgium)</div>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-300">
+                                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
+                                        <div class="font-bold text-white">1. Core Global Equities (80-90%)</div>
+                                        <div class="text-[11px] text-slate-400">Accumulating UCITS ETFs tracking global markets. Low TER (0.07%-0.20%), tax-efficient in Belgium (0.12% TOB on accumulation).</div>
+                                        <div class="text-indigo-400 font-semibold pt-1">Tickers: VWCE, SPYL, EUNL</div>
+                                    </div>
+                                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
+                                        <div class="font-bold text-white">2. Safety Buffer / Cash (10-20%)</div>
+                                        <div class="text-[11px] text-slate-400">Held in high-yield savings accounts or short-term European government bond ETFs for immediate liquidity and safety.</div>
+                                        <div class="text-emerald-400 font-semibold pt-1">Target: 3-6 mos expenses</div>
+                                    </div>
+                                    <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
+                                        <div class="font-bold text-white">3. Execution Strategy</div>
+                                        <div class="text-[11px] text-slate-400">Set up a monthly standing order (DCA - Dollar Cost Averaging) right after income arrives to remove emotion and automate growth.</div>
+                                        <div class="text-sky-400 font-semibold pt-1">Automated DCA</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     `;
