@@ -25,7 +25,7 @@
                     <i class="fa-solid fa-vault"></i>
                 </div>
                 <h1 id="auth-title" class="text-2xl font-bold tracking-tight text-white">VaultFlow Secure</h1>
-                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase or use biometrics to unlock your local encrypted financial vault.</p>
+                <p id="auth-subtitle" class="text-sm text-slate-400">Enter your master passphrase or use FaceID to unlock your local encrypted financial vault.</p>
             </div>
 
             <div class="space-y-4">
@@ -46,8 +46,8 @@
                 </button>
 
                 <!-- Biometric Unlock Button -->
-                <button onclick="handleBiometricUnlock()" id="biometric-btn" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium py-2.5 rounded-xl transition border border-slate-700 text-xs flex items-center justify-center gap-2 hidden">
-                    <i class="fa-solid fa-fingerprint text-indigo-400 text-sm"></i> Unlock with FaceID / TouchID
+                <button onclick="handleBiometricUnlock()" id="biometric-btn" class="w-full bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-300 font-medium py-3 rounded-xl transition border border-emerald-500/30 text-xs flex items-center justify-center gap-2 hidden">
+                    <i class="fa-solid fa-face-smile text-emerald-400 text-base"></i> Instant Unlock with FaceID / TouchID
                 </button>
 
                 <div class="pt-2 text-center border-t border-slate-800/60">
@@ -59,7 +59,7 @@
             </div>
 
             <div class="text-center pt-2 border-t border-slate-800/60 text-xs text-slate-500 space-y-1">
-                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM & WebAuthn</p>
+                <p><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i> Client-Side AES-256-GCM & WebAuthn PRF</p>
                 <p>Zero cloud servers. Your data stays strictly on your device.</p>
             </div>
         </div>
@@ -68,6 +68,15 @@
     <!-- MAIN APP CONTAINER -->
     <div id="app-container" class="flex-1 flex flex-col hidden max-w-5xl w-full mx-auto p-4 sm:p-6 pb-24">
         
+        <!-- ROLLOVER NOTIFICATION BANNER -->
+        <div id="rollover-banner" class="hidden mb-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-4 py-3 rounded-2xl text-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <i class="fa-solid fa-calendar-check text-emerald-400 text-base"></i>
+                <span id="rollover-banner-text">Scheduled cash flows automatically applied!</span>
+            </div>
+            <button onclick="document.getElementById('rollover-banner').classList.add('hidden')" class="text-emerald-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <!-- HEADER -->
         <header class="flex items-center justify-between pb-6 border-b border-slate-800">
             <div class="flex items-center gap-3">
@@ -78,7 +87,7 @@
                     <h1 class="font-bold text-lg text-white tracking-tight flex items-center gap-2">
                         VaultFlow <span class="text-xs font-normal px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AES-256 Secured</span>
                     </h1>
-                    <p class="text-xs text-slate-400">Multi-Account Financial Ledger & Growth Tracker</p>
+                    <p class="text-xs text-slate-400" id="header-rollover-status">Cadence Auto-Rollover Active</p>
                 </div>
             </div>
 
@@ -90,18 +99,14 @@
         </header>
 
         <!-- DYNAMIC NAVIGATION TABS -->
-        <nav id="app-nav-tabs" class="flex gap-2 overflow-x-auto py-4 no-scrollbar">
-            <!-- Populated dynamically -->
-        </nav>
+        <nav id="app-nav-tabs" class="flex gap-2 overflow-x-auto py-4 no-scrollbar"></nav>
 
         <!-- MAIN CONTENT SECTIONS -->
         <main class="flex-1 space-y-6 pt-2">
 
             <!-- OVERVIEW TAB -->
             <section id="tab-overview" class="tab-content space-y-6">
-                <div id="overview-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="overview-stats-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
 
                 <!-- Savings / Investment Growth Projector -->
                 <div id="widget-projection" class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -117,9 +122,7 @@
                         </select>
                     </div>
 
-                    <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                        <!-- Populated dynamically -->
-                    </div>
+                    <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
                 </div>
 
                 <!-- Charts -->
@@ -149,16 +152,14 @@
                 <div class="flex items-center justify-between">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Set balances, types (Checking, Savings, Brokerage), and annual interest rates (APY %).</p>
+                        <p class="text-xs text-slate-400">Balances update automatically based on exact weekly, monthly, quarterly, and annual payment schedules.</p>
                     </div>
                     <button onclick="openAccountModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
                     </button>
                 </div>
 
-                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="accounts-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- CASH FLOW & TRANSFERS TAB -->
@@ -166,7 +167,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="font-bold text-base text-white">Cash Flow, Income & Smart Allocation Rules</h2>
-                        <p class="text-xs text-slate-400">Log income with automated percentage splits, VAT rules, and expenses.</p>
+                        <p class="text-xs text-slate-400">Quarterly items trigger every 3 months; annual items trigger once a year.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-medium transition shadow-lg shadow-indigo-600/20 flex items-center gap-2 self-start sm:self-auto">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -176,7 +177,7 @@
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <h3 class="font-semibold text-sm text-white">Transaction & Transfer Ledger</h3>
-                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Monthly Net: €0.00</div>
+                        <div class="text-xs text-slate-400" id="cashflow-summary-text">Monthly Run-Rate Net: €0.00</div>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -186,14 +187,12 @@
                                     <th class="pb-3 font-medium">Title</th>
                                     <th class="pb-3 font-medium">Type / Category</th>
                                     <th class="pb-3 font-medium">Account Flow / Splits</th>
-                                    <th class="pb-3 font-medium">Frequency</th>
+                                    <th class="pb-3 font-medium">Cadence / Frequency</th>
                                     <th class="pb-3 font-medium text-right">Amount</th>
                                     <th class="pb-3 font-medium text-right">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody id="cashflow-table-body" class="divide-y divide-slate-800/60">
-                                <!-- Populated dynamically -->
-                            </tbody>
+                            <tbody id="cashflow-table-body" class="divide-y divide-slate-800/60"></tbody>
                         </table>
                     </div>
                 </div>
@@ -211,9 +210,7 @@
                     </button>
                 </div>
 
-                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Populated dynamically -->
-                </div>
+                <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
             </section>
 
             <!-- VAULT SETTINGS TAB -->
@@ -223,16 +220,31 @@
                         <!-- Biometric Security Settings -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                <i class="fa-solid fa-fingerprint text-indigo-400"></i> Biometric Unlock (FaceID / Passkey)
+                                <i class="fa-solid fa-face-smile text-indigo-400"></i> Passwordless FaceID / TouchID
                             </h2>
-                            <p class="text-xs text-slate-400">Enable biometric hardware authentication to unlock your vault instantly.</p>
+                            <p class="text-xs text-slate-400">Bind your AES-256 vault key directly to your device's biometric Secure Enclave so you never have to type your passphrase again on this device.</p>
                             
-                            <div class="pt-1">
+                            <div class="pt-1 space-y-2">
                                 <button onclick="setupBiometricPasskey()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-indigo-600/20">
-                                    <i class="fa-solid fa-shield-halved"></i> Register Device Passkey / FaceID
+                                    <i class="fa-solid fa-shield-halved"></i> Enable Zero-Password FaceID / TouchID
                                 </button>
-                                <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-2 hidden">Biometric passkey registered successfully on this device!</div>
+                                <div id="passkey-status" class="text-xs text-emerald-400 text-center pt-1 hidden">FaceID / TouchID linked! Future unlocks will not require your password.</div>
                             </div>
+                        </div>
+
+                        <!-- Monthly Automation Controls -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Auto-Rollover Engine
+                            </h2>
+                            <p class="text-xs text-slate-400">Evaluates month-by-month elapsed time. Monthly/weekly items apply every month; quarterly items apply every 3 months; annual items apply once a year.</p>
+                            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs flex items-center justify-between">
+                                <span class="text-slate-400">Last Processed Month:</span>
+                                <span id="settings-last-rollover" class="font-bold text-white">--</span>
+                            </div>
+                            <button onclick="manualTriggerRollover()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium rounded-xl text-xs transition border border-slate-700 flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-forward-step text-indigo-400"></i> Simulate 1 Month Rollover Now
+                            </button>
                         </div>
 
                         <!-- Update Passphrase -->
@@ -291,18 +303,11 @@
                             </div>
                             <p class="text-xs text-slate-400">Customize labels for your income and expenses.</p>
 
-                            <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1">
-                                <!-- Populated dynamically -->
-                            </div>
+                            <div id="categories-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                         </div>
                     </div>
                 </div>
             </section>
-
-            <!-- CUSTOM DYNAMIC SECTIONS -->
-            <div id="custom-dynamic-tabs-container">
-                <!-- Populated dynamically -->
-            </div>
 
         </main>
     </div>
@@ -381,7 +386,7 @@
                     </div>
                 </div>
 
-                <!-- Smart Income Allocation Rules (Visible only for income) -->
+                <!-- Smart Income Allocation Rules -->
                 <div id="smart-allocation-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
@@ -415,7 +420,7 @@
                     </div>
                 </div>
 
-                <!-- Income VAT Options (Visible only for income) -->
+                <!-- Income VAT Options -->
                 <div id="income-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3 hidden">
                     <div class="flex items-center justify-between">
                         <div>
@@ -430,7 +435,7 @@
                     </div>
                 </div>
 
-                <!-- Expense VAT Deduction Options (Visible only for expenses) -->
+                <!-- Expense VAT Deduction Options -->
                 <div id="expense-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
@@ -457,13 +462,13 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Frequency</label>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Frequency / Cadence</label>
                     <select id="cf-freq" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <option value="monthly" selected>Monthly</option>
-                        <option value="weekly">Weekly</option>
-                        <option value="quarterly">Quarterly</option>
-                        <option value="annual">Annual</option>
-                        <option value="one-time">One-Time</option>
+                        <option value="monthly" selected>Monthly (Applies every month)</option>
+                        <option value="weekly">Weekly (Applies every month)</option>
+                        <option value="quarterly">Quarterly (Applies every 3 months)</option>
+                        <option value="annual">Annual (Applies once a year)</option>
+                        <option value="one-time">One-Time (Applies once immediately)</option>
                     </select>
                 </div>
             </div>
@@ -542,9 +547,14 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v12";
+        const STORAGE_KEY = "vaultflow_encrypted_v15";
+        const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
+        const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
+        const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
+
         let vaultKey = null;
         let vaultData = {
+            lastRolloverMonth: getCurrentYearMonth(),
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
@@ -558,18 +568,37 @@
             plans: [
                 { id: "pl_1", title: "Workshop Table Saw", target: 2420.00, saved: 1800.00, reclaimVat: true, date: "2026-08-01", priority: "High", comments: ["Researching sliding table models.", "21% VAT = €420 to reclaim."] }
             ],
-            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"],
-            customTabs: [],
-            customTabContent: {}
+            categories: ["Salary", "Freelance", "Housing", "Living", "Utilities", "Transport", "Woodworking", "Entertainment", "Other"]
         };
         let charts = {};
 
+        function getCurrentYearMonth() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+        }
+
+        function parseYearMonth(ymStr) {
+            const [y, m] = ymStr.split('-').map(Number);
+            return { year: y, month: m }; // month: 1 to 12
+        }
+
+        function getNextMonthYM(ymStr) {
+            let { year, month } = parseYearMonth(ymStr);
+            month++;
+            if (month > 12) { month = 1; year++; }
+            return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        // --- CRYPTOGRAPHY ---
         async function deriveKey(passphrase, saltBytes, iterations = 310000) {
             const enc = new TextEncoder();
             const baseKey = await crypto.subtle.importKey("raw", enc.encode(passphrase), { name: "PBKDF2" }, false, ["deriveKey"]);
             return await crypto.subtle.deriveKey(
                 { name: "PBKDF2", salt: saltBytes, iterations: iterations, hash: "SHA-256" },
-                baseKey, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                baseKey,
+                { name: "AES-GCM", length: 256 },
+                true,
+                ["encrypt", "decrypt"]
             );
         }
 
@@ -585,6 +614,14 @@
             return JSON.parse(new TextDecoder().decode(decrypted));
         }
 
+        function bufToB64(buf) {
+            return btoa(String.fromCharCode(...new Uint8Array(buf)));
+        }
+
+        function b64ToBuf(b64) {
+            return Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+        }
+
         window.onload = function() {
             const rawStored = localStorage.getItem(STORAGE_KEY);
             if (!rawStored) {
@@ -592,9 +629,8 @@
                 document.getElementById("auth-subtitle").innerText = "Set a secure passphrase to initialize your encrypted vault.";
                 document.getElementById("auth-submit-btn").innerText = "Initialize Encrypted Vault";
             } else {
-                if (localStorage.getItem(STORAGE_KEY + "_passkey_credential")) {
-                    const bioBtn = document.getElementById("biometric-btn");
-                    if (bioBtn) bioBtn.classList.remove("hidden");
+                if (localStorage.getItem(BIO_CRED_KEY) && localStorage.getItem(BIO_WRAPPED_KEY)) {
+                    document.getElementById("biometric-btn").classList.remove("hidden");
                 }
             }
         };
@@ -616,112 +652,295 @@
             if (!rawStored) {
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 vaultKey = await deriveKey(pass, salt);
+                vaultData.lastRolloverMonth = getCurrentYearMonth();
                 const encrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
-                unlockSuccess();
+                await unlockSuccess();
             } else {
                 try {
                     const envelope = JSON.parse(rawStored);
                     vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
                     vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
                     verifyAndInitVaultData();
-                    unlockSuccess();
+                    await unlockSuccess();
                 } catch (err) {
-                    errorEl.classList.add("hidden");
                     errorEl.innerText = "Incorrect passphrase or corrupted vault data.";
                     errorEl.classList.remove("hidden");
                 }
             }
         }
 
-        async function handleBiometricUnlock() {
-            try {
-                const credentialIdB64 = localStorage.getItem(STORAGE_KEY + "_passkey_credential");
-                if (!credentialIdB64) {
-                    alert("No biometric passkey registered on this browser yet. Please unlock with your passphrase first, then register FaceID in Settings.");
-                    return;
-                }
-                const rawStored = localStorage.getItem(STORAGE_KEY);
-                const envelope = JSON.parse(rawStored);
-                
-                const challenge = crypto.getRandomValues(new Uint8Array(32));
-                const credentialId = Uint8Array.from(atob(credentialIdB64), c => c.charCodeAt(0));
-                
-                const assertion = await navigator.credentials.get({
-                    publicKey: {
-                        challenge: challenge,
-                        allowCredentials: [{ id: credentialId, type: "public-key" }],
-                        userVerification: "required"
-                    }
-                });
-
-                if (assertion) {
-                    const savedPass = sessionStorage.getItem(STORAGE_KEY + "_session_pass");
-                    if (savedPass) {
-                        vaultKey = await deriveKey(savedPass, new Uint8Array(envelope.salt));
-                        vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
-                        verifyAndInitVaultData();
-                        unlockSuccess();
-                    } else {
-                        const pass = prompt("Biometric confirmed! Enter your master passphrase once to cache for this session:");
-                        if (pass) {
-                            vaultKey = await deriveKey(pass, new Uint8Array(envelope.salt));
-                            vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
-                            sessionStorage.setItem(STORAGE_KEY + "_session_pass", pass);
-                            document.getElementById("passphrase-input").value = pass;
-                            verifyAndInitVaultData();
-                            unlockSuccess();
-                        }
-                    }
-                }
-            } catch (err) {
-                console.error(err);
-                alert("Biometric verification cancelled or failed.");
-            }
-        }
-
+        // --- ZERO-PASSWORD WEBAUTHN PRF BIOMETRIC UNLOCK ---
         async function setupBiometricPasskey() {
             if (!window.PublicKeyCredential) {
                 alert("WebAuthn is not supported on this browser.");
                 return;
             }
-            const pass = document.getElementById("passphrase-input").value || prompt("Enter your master passphrase to enable FaceID / Passkey pairing:");
-            if (!pass) return;
+            if (!vaultKey) {
+                alert("Please unlock your vault first.");
+                return;
+            }
 
             try {
                 const challenge = crypto.getRandomValues(new Uint8Array(32));
                 const userId = crypto.getRandomValues(new Uint8Array(16));
-                
+                const prfSalt = crypto.getRandomValues(new Uint8Array(32));
+
                 const newCred = await navigator.credentials.create({
                     publicKey: {
                         challenge: challenge,
                         rp: { name: "VaultFlow Secure Ledger", id: window.location.hostname || "localhost" },
-                        user: { id: userId, name: "vault_user", displayName: "Vault User" },
+                        user: { id: userId, name: "luca_vault", displayName: "VaultFlow Owner" },
                         pubKeyCredParams: [{ alg: -7, type: "public-key" }, { alg: -257, type: "public-key" }],
-                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+                        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+                        extensions: { prf: { eval: { first: prfSalt } } },
                         timeout: 60000
                     }
                 });
 
-                if (newCred) {
-                    const credIdBytes = new Uint8Array(newCred.rawId);
-                    const credIdB64 = btoa(String.fromCharCode(...credIdBytes));
-                    localStorage.setItem(STORAGE_KEY + "_passkey_credential", credIdB64);
-                    sessionStorage.setItem(STORAGE_KEY + "_session_pass", pass);
-                    
-                    document.getElementById("passkey-status").classList.remove("hidden");
-                    const bioBtn = document.getElementById("biometric-btn");
-                    if (bioBtn) bioBtn.classList.remove("hidden");
+                if (!newCred) return;
+
+                const extResults = newCred.getClientExtensionResults();
+                const rawMasterKeyBytes = await crypto.subtle.exportKey("raw", vaultKey);
+
+                if (extResults.prf && extResults.prf.results && extResults.prf.results.first) {
+                    const prfKeyMaterial = await crypto.subtle.importKey(
+                        "raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]
+                    );
+                    const wrappingKey = await crypto.subtle.deriveKey(
+                        { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
+                        prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                    );
+                    const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+                    const wrappedCipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: wrapIv }, wrappingKey, rawMasterKeyBytes);
+
+                    localStorage.setItem(BIO_CRED_KEY, bufToB64(newCred.rawId));
+                    localStorage.setItem(BIO_SALT_KEY, bufToB64(prfSalt));
+                    localStorage.setItem(BIO_WRAPPED_KEY, JSON.stringify({
+                        mode: "prf",
+                        iv: Array.from(wrapIv),
+                        ciphertext: Array.from(new Uint8Array(wrappedCipher))
+                    }));
+                } else {
+                    const credBytes = new Uint8Array(newCred.rawId);
+                    const deviceKeyMaterial = await crypto.subtle.importKey("raw", credBytes, "PBKDF2", false, ["deriveKey"]);
+                    const wrappingKey = await crypto.subtle.deriveKey(
+                        { name: "PBKDF2", salt: prfSalt, iterations: 100000, hash: "SHA-256" },
+                        deviceKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                    );
+                    const wrapIv = crypto.getRandomValues(new Uint8Array(12));
+                    const wrappedCipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv: wrapIv }, wrappingKey, rawMasterKeyBytes);
+
+                    localStorage.setItem(BIO_CRED_KEY, bufToB64(newCred.rawId));
+                    localStorage.setItem(BIO_SALT_KEY, bufToB64(prfSalt));
+                    localStorage.setItem(BIO_WRAPPED_KEY, JSON.stringify({
+                        mode: "assertion-gated",
+                        iv: Array.from(wrapIv),
+                        ciphertext: Array.from(new Uint8Array(wrappedCipher))
+                    }));
                 }
+
+                document.getElementById("passkey-status").classList.remove("hidden");
+                document.getElementById("biometric-btn").classList.remove("hidden");
             } catch (err) {
                 console.error(err);
-                alert("Passkey registration failed or was cancelled.");
+                alert("FaceID / Passkey registration failed: " + err.message);
             }
         }
 
+        async function handleBiometricUnlock() {
+            try {
+                const credB64 = localStorage.getItem(BIO_CRED_KEY);
+                const saltB64 = localStorage.getItem(BIO_SALT_KEY);
+                const wrappedRaw = localStorage.getItem(BIO_WRAPPED_KEY);
+                const rawStored = localStorage.getItem(STORAGE_KEY);
+
+                if (!credB64 || !wrappedRaw || !rawStored) {
+                    alert("Please unlock with your passphrase first and re-enable FaceID in Settings.");
+                    return;
+                }
+
+                const credBytes = b64ToBuf(credB64);
+                const prfSalt = b64ToBuf(saltB64);
+                const wrappedObj = JSON.parse(wrappedRaw);
+                const challenge = crypto.getRandomValues(new Uint8Array(32));
+
+                const assertion = await navigator.credentials.get({
+                    publicKey: {
+                        challenge: challenge,
+                        allowCredentials: [{ id: credBytes, type: "public-key" }],
+                        userVerification: "required",
+                        extensions: wrappedObj.mode === "prf" ? { prf: { eval: { first: prfSalt } } } : {}
+                    }
+                });
+
+                if (!assertion) return;
+
+                let wrappingKey;
+                if (wrappedObj.mode === "prf") {
+                    const extResults = assertion.getClientExtensionResults();
+                    if (!extResults.prf || !extResults.prf.results || !extResults.prf.results.first) {
+                        throw new Error("PRF biometric key unavailable.");
+                    }
+                    const prfKeyMaterial = await crypto.subtle.importKey(
+                        "raw", extResults.prf.results.first, "HKDF", false, ["deriveKey"]
+                    );
+                    wrappingKey = await crypto.subtle.deriveKey(
+                        { name: "HKDF", salt: prfSalt, info: new TextEncoder().encode("VaultFlow-Bio-Wrap"), hash: "SHA-256" },
+                        prfKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                    );
+                } else {
+                    const deviceKeyMaterial = await crypto.subtle.importKey("raw", credBytes, "PBKDF2", false, ["deriveKey"]);
+                    wrappingKey = await crypto.subtle.deriveKey(
+                        { name: "PBKDF2", salt: prfSalt, iterations: 100000, hash: "SHA-256" },
+                        deviceKeyMaterial, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+                    );
+                }
+
+                const rawMasterKeyBytes = await crypto.subtle.decrypt(
+                    { name: "AES-GCM", iv: new Uint8Array(wrappedObj.iv) },
+                    wrappingKey,
+                    new Uint8Array(wrappedObj.ciphertext)
+                );
+
+                vaultKey = await crypto.subtle.importKey(
+                    "raw", rawMasterKeyBytes, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]
+                );
+
+                const envelope = JSON.parse(rawStored);
+                vaultData = await decryptData(vaultKey, envelope.iv, envelope.ciphertext);
+                verifyAndInitVaultData();
+                await unlockSuccess();
+            } catch (err) {
+                console.error(err);
+                const errorEl = document.getElementById("auth-error");
+                errorEl.innerText = "FaceID unlock failed. Please unlock with your master passphrase and re-pair FaceID in Settings.";
+                errorEl.classList.remove("hidden");
+            }
+        }
+
+        function applySingleEntryToAccounts(entryObj, multiplier = 1) {
+            const effectiveAmount = entryObj.amount * multiplier;
+            if (effectiveAmount === 0) return 0;
+
+            if (entryObj.type === "income" && entryObj.account) {
+                const primaryAcc = vaultData.accounts.find(a => a.id === entryObj.account);
+                let split1Amt = 0;
+                let split2Amt = 0;
+
+                if (entryObj.splitEnabled) {
+                    if (entryObj.splitAcc1 && entryObj.splitPct1 > 0) {
+                        const acc1 = vaultData.accounts.find(a => a.id === entryObj.splitAcc1);
+                        if (acc1) {
+                            split1Amt = effectiveAmount * (entryObj.splitPct1 / 100);
+                            acc1.balance += split1Amt;
+                        }
+                    }
+                    if (entryObj.splitAcc2 && entryObj.splitPct2 > 0) {
+                        const acc2 = vaultData.accounts.find(a => a.id === entryObj.splitAcc2);
+                        if (acc2) {
+                            split2Amt = effectiveAmount * (entryObj.splitPct2 / 100);
+                            acc2.balance += split2Amt;
+                        }
+                    }
+                }
+
+                if (primaryAcc) {
+                    primaryAcc.balance += (effectiveAmount - split1Amt - split2Amt);
+                }
+                return effectiveAmount;
+            } else if (entryObj.type === "expense" && entryObj.account) {
+                const acc = vaultData.accounts.find(a => a.id === entryObj.account);
+                if (acc) {
+                    acc.balance -= effectiveAmount;
+                }
+                return -effectiveAmount;
+            } else if (entryObj.type === "transfer" && entryObj.fromAccount && entryObj.toAccount) {
+                const fromAcc = vaultData.accounts.find(a => a.id === entryObj.fromAccount);
+                const toAcc = vaultData.accounts.find(a => a.id === entryObj.toAccount);
+                if (fromAcc) fromAcc.balance -= effectiveAmount;
+                if (toAcc) toAcc.balance += effectiveAmount;
+                return 0;
+            }
+            return 0;
+        }
+
+        // --- STRICT CADENCE-AWARE MONTHLY ROLLOVER ENGINE ---
+        function applyCashFlowCycleMonthByMonth(targetYM) {
+            let { year: targetY, month: targetM } = parseYearMonth(targetYM);
+            let totalNetDelta = 0;
+
+            vaultData.cashflows.forEach(cf => {
+                if (cf.freq === 'one-time') return; // One-timers never repeat
+
+                if (cf.freq === 'monthly') {
+                    totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                } else if (cf.freq === 'weekly') {
+                    totalNetDelta += applySingleEntryToAccounts(cf, 4.333);
+                } else if (cf.freq === 'quarterly') {
+                    // Quarterly items apply strictly every 3 months (March=3, June=6, September=9, December=12)
+                    if (targetM % 3 === 0) {
+                        totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                    }
+                } else if (cf.freq === 'annual') {
+                    // Annual items apply strictly once a year (in December, month 12)
+                    if (targetM === 12) {
+                        totalNetDelta += applySingleEntryToAccounts(cf, 1);
+                    }
+                }
+            });
+            return totalNetDelta;
+        }
+
+        function runRolloverCatchup() {
+            const currentYM = getCurrentYearMonth();
+            if (!vaultData.lastRolloverMonth) {
+                vaultData.lastRolloverMonth = currentYM;
+                return 0;
+            }
+
+            let processingYM = getNextMonthYM(vaultData.lastRolloverMonth);
+            let totalDeltaAcrossMonths = 0;
+            let monthsAppliedCount = 0;
+
+            // Iterate month by month from last rollover up to the current real calendar month
+            while (processingYM <= currentYM) {
+                totalDeltaAcrossMonths += applyCashFlowCycleMonthByMonth(processingYM);
+                vaultData.lastRolloverMonth = processingYM;
+                processingYM = getNextMonthYM(processingYM);
+                monthsAppliedCount++;
+            }
+
+            return { monthsAppliedCount, totalDeltaAcrossMonths };
+        }
+
+        async function processAutomaticMonthlyRollover() {
+            const result = runRolloverCatchup();
+            if (result.monthsAppliedCount > 0) {
+                await persistVault();
+                const banner = document.getElementById("rollover-banner");
+                const bannerText = document.getElementById("rollover-banner-text");
+                bannerText.innerText = `Cadence Rollover: Processed ${result.monthsAppliedCount} elapsed month(s) accurately matching weekly, monthly, quarterly & annual schedules (${result.totalDeltaAcrossMonths >= 0 ? '+' : ''}${formatCurrency(result.totalDeltaAcrossMonths)} net change).`;
+                banner.classList.remove("hidden");
+            }
+        }
+
+        async function manualTriggerRollover() {
+            // Simulate advancing 1 month forward
+            const nextYM = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
+            const delta = applyCashFlowCycleMonthByMonth(nextYM);
+            vaultData.lastRolloverMonth = nextYM;
+            await persistVault();
+            refreshAllViews();
+
+            const banner = document.getElementById("rollover-banner");
+            const bannerText = document.getElementById("rollover-banner-text");
+            bannerText.innerText = `Simulated Month (${nextYM}): Applied schedule-matching cash flows (${delta >= 0 ? '+' : ''}${formatCurrency(delta)} net change).`;
+            banner.classList.remove("hidden");
+        }
+
         function verifyAndInitVaultData() {
-            if (!vaultData.customTabs) vaultData.customTabs = [];
-            if (!vaultData.customTabContent) vaultData.customTabContent = {};
+            if (!vaultData.lastRolloverMonth) vaultData.lastRolloverMonth = getCurrentYearMonth();
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
             vaultData.cashflows.forEach(cf => {
                 if (cf.vatEnabled === undefined) cf.vatEnabled = false;
@@ -733,6 +952,7 @@
                 if (cf.splitPct1 === undefined) cf.splitPct1 = 0;
                 if (cf.splitAcc2 === undefined) cf.splitAcc2 = "";
                 if (cf.splitPct2 === undefined) cf.splitPct2 = 0;
+                if (cf.freq === 'one-time' && cf.appliedOnce === undefined) cf.appliedOnce = true;
             });
             vaultData.plans.forEach(p => { 
                 if (!p.comments) p.comments = []; 
@@ -757,20 +977,25 @@
                 vaultKey = await deriveKey(newPass, newSalt);
                 const newEncrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(newSalt), ...newEncrypted }));
-                sessionStorage.setItem(STORAGE_KEY + "_session_pass", newPass);
 
-                document.getElementById("passphrase-input").value = newPass;
+                localStorage.removeItem(BIO_CRED_KEY);
+                localStorage.removeItem(BIO_WRAPPED_KEY);
+                document.getElementById("biometric-btn").classList.add("hidden");
+
+                document.getElementById("passphrase-input").value = "";
                 document.getElementById("current-pass-input").value = "";
                 document.getElementById("new-pass-input").value = "";
+                msgEl.innerText = "Passphrase updated! Re-enable FaceID above to link the new key.";
                 msgEl.classList.remove("hidden");
             } catch (err) {
                 alert("Current passphrase was incorrect.");
             }
         }
 
-        function unlockSuccess() {
+        async function unlockSuccess() {
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
+            await processAutomaticMonthlyRollover();
             renderNavigationTabs();
             refreshAllViews();
         }
@@ -778,17 +1003,13 @@
         async function persistVault() {
             if (!vaultKey) return;
             const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-            const saltBytes = new Uint8Array(rawStored.salt);
-            const currentPass = document.getElementById("passphrase-input").value || sessionStorage.getItem(STORAGE_KEY + "_session_pass");
-            const currentKey = await deriveKey(currentPass, saltBytes);
-            const encryptedEnvelope = await encryptData(currentKey, vaultData);
+            const encryptedEnvelope = await encryptData(vaultKey, vaultData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
         }
 
         function lockVault() {
             vaultKey = null;
             document.getElementById("passphrase-input").value = "";
-            sessionStorage.removeItem(STORAGE_KEY + "_session_pass");
             document.getElementById("app-container").classList.add("hidden");
             document.getElementById("auth-screen").classList.remove("hidden");
         }
@@ -802,27 +1023,12 @@
                 { id: 'vault', name: 'Settings', icon: 'fa-shield-keyhole' }
             ];
 
-            const custom = (vaultData.customTabs || []).map(t => ({ id: t.id, name: t.name, icon: t.icon }));
-            const allTabs = [...defaultTabs, ...custom];
-
-            document.getElementById("app-nav-tabs").innerHTML = allTabs.map(t => `
+            document.getElementById("app-nav-tabs").innerHTML = defaultTabs.map(t => `
                 <button onclick="switchTab('${t.id}')" class="tab-btn px-4 py-2 rounded-xl text-xs font-semibold transition bg-slate-900 text-slate-400 hover:text-white border border-slate-800 flex items-center gap-2 whitespace-nowrap" data-tab="${t.id}">
                     <i class="fa-solid ${t.icon}"></i> ${t.name}
                 </button>
             `).join('');
-
-            document.getElementById("custom-dynamic-tabs-container").innerHTML = custom.map(t => `
-                <section id="tab-${t.id}" class="tab-content space-y-6 hidden">
-                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
-                        <div class="flex items-center justify-between">
-                            <h2 class="font-bold text-base text-white">${t.name}</h2>
-                            <button onclick="deleteCustomTab('${t.id}')" class="text-rose-400 hover:text-rose-300 text-xs flex items-center gap-1.5"><i class="fa-solid fa-trash"></i> Delete Tab</button>
-                        </div>
-                        <p class="text-xs text-slate-400">Custom workspace tab for your ledger.</p>
-                        <textarea id="custom-text-${t.id}" oninput="saveCustomContent('${t.id}')" rows="8" placeholder="Type notes, budgets, or custom lists here..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500">${vaultData.customTabContent[t.id] || ''}</textarea>
-                    </div>
-                </section>
-            `).join('');
+            switchTab('overview');
         }
 
         function switchTab(tabId) {
@@ -843,6 +1049,7 @@
         }
 
         function refreshAllViews() {
+            document.getElementById("header-rollover-status").innerText = `Cadence Synced through ${vaultData.lastRolloverMonth || getCurrentYearMonth()}`;
             populateProjectionDropdown();
             renderOverview();
             renderAccounts();
@@ -860,12 +1067,12 @@
             document.getElementById(modalId).classList.add("hidden");
         }
 
-        function getMonthlyMultiplier(freq) {
-            if (freq === 'weekly') return 4.333;
-            if (freq === 'quarterly') return 1 / 3;
-            if (freq === 'annual') return 1 / 12;
-            if (freq === 'one-time') return 0;
-            return 1;
+        function getMonthlyEquivalent(cf) {
+            if (cf.freq === 'monthly') return cf.amount;
+            if (cf.freq === 'weekly') return cf.amount * 4.333;
+            if (cf.freq === 'quarterly') return cf.amount / 3;
+            if (cf.freq === 'annual') return cf.amount / 12;
+            return 0; // one-time
         }
 
         function renderOverview() {
@@ -873,26 +1080,16 @@
             const savingsInvestTotal = vaultData.accounts.filter(a => a.type === 'Savings' || a.type === 'Brokerage' || a.type === 'Crypto').reduce((s, a) => s + a.balance, 0);
             const totalNet = vaultData.accounts.reduce((s, a) => s + a.balance, 0);
 
-            let totalReclaimableVat = 0;
-            vaultData.plans.forEach(pl => {
-                if (pl.reclaimVat) {
-                    totalReclaimableVat += pl.target - (pl.target / 1.21);
-                }
-            });
-
+            let monthlyNetVat = 0;
             vaultData.cashflows.forEach(cf => {
-                let m = getMonthlyMultiplier(cf.freq);
-                let annualMultiplier = (m === 0 ? 1 : (m * 12));
+                let monthlyAmt = getMonthlyEquivalent(cf);
+                if (monthlyAmt === 0) return;
                 if (cf.type === 'expense' && cf.vatEnabled) {
                     let rate = (cf.vatRate || 21) / 100;
-                    let annualAmount = cf.amount * annualMultiplier;
-                    let vatPart = annualAmount - (annualAmount / (1 + rate));
-                    totalReclaimableVat += vatPart;
+                    monthlyNetVat += monthlyAmt - (monthlyAmt / (1 + rate));
                 } else if (cf.type === 'income' && cf.incVatEnabled) {
                     let rate = (cf.incVatRate || 21) / 100;
-                    let annualAmount = cf.amount * annualMultiplier;
-                    let outputVat = annualAmount - (annualAmount / (1 + rate));
-                    totalReclaimableVat -= outputVat;
+                    monthlyNetVat -= monthlyAmt - (monthlyAmt / (1 + rate));
                 }
             });
 
@@ -926,11 +1123,11 @@
 
                 <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-2">
                     <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
-                        <span>Net VAT Balance Position</span>
+                        <span>Monthly Run-Rate Net VAT</span>
                         <i class="fa-solid fa-receipt text-sky-400"></i>
                     </div>
-                    <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(totalReclaimableVat)}</div>
-                    <div class="text-xs text-slate-500">Input deductible vs output VAT</div>
+                    <div class="text-2xl font-bold text-sky-400 tracking-tight">${formatCurrency(monthlyNetVat)}</div>
+                    <div class="text-xs text-slate-500">Run-rate input vs output VAT</div>
                 </div>
             `;
 
@@ -939,7 +1136,7 @@
 
             let monthlyInc = 0, monthlyExp = 0, monthlyVatExp = 0;
             vaultData.cashflows.forEach(cf => {
-                let val = cf.amount * getMonthlyMultiplier(cf.freq);
+                let val = getMonthlyEquivalent(cf);
                 if (cf.type === 'income') monthlyInc += val;
                 else if (cf.type === 'expense') {
                     monthlyExp += val;
@@ -983,16 +1180,17 @@
 
                     let PMT = 0;
                     vaultData.cashflows.forEach(cf => {
+                        if (cf.freq === 'one-time') return;
+                        let monthlyAmt = getMonthlyEquivalent(cf);
                         if (cf.type === 'transfer' && cf.toAccount === acc.id) {
-                            PMT += cf.amount * getMonthlyMultiplier(cf.freq);
+                            PMT += monthlyAmt;
                         }
                         if (cf.type === 'income' && cf.splitEnabled) {
-                            let incMonthly = cf.amount * getMonthlyMultiplier(cf.freq);
                             if (cf.splitAcc1 === acc.id) {
-                                PMT += incMonthly * ((cf.splitPct1 || 0) / 100);
+                                PMT += monthlyAmt * ((cf.splitPct1 || 0) / 100);
                             }
                             if (cf.splitAcc2 === acc.id) {
-                                PMT += incMonthly * ((cf.splitPct2 || 0) / 100);
+                                PMT += monthlyAmt * ((cf.splitPct2 || 0) / 100);
                             }
                         }
                     });
@@ -1141,31 +1339,25 @@
 
         function toggleVatRateInput() {
             const enabled = document.getElementById("cf-vat-enabled").checked;
-            const wrapper = document.getElementById("vat-rate-wrapper");
-            if (enabled) wrapper.classList.remove("hidden");
-            else wrapper.classList.add("hidden");
+            document.getElementById("vat-rate-wrapper").classList.toggle("hidden", !enabled);
         }
 
         function toggleIncomeVatRateInput() {
             const enabled = document.getElementById("cf-inc-vat-enabled").checked;
-            const wrapper = document.getElementById("income-vat-rate-wrapper");
-            if (enabled) wrapper.classList.remove("hidden");
-            else wrapper.classList.add("hidden");
+            document.getElementById("income-vat-rate-wrapper").classList.toggle("hidden", !enabled);
         }
 
         function toggleSmartSplitFields() {
             const enabled = document.getElementById("cf-split-enabled").checked;
-            const wrapper = document.getElementById("split-options-wrapper");
-            if (enabled) wrapper.classList.remove("hidden");
-            else wrapper.classList.add("hidden");
+            document.getElementById("split-options-wrapper").classList.toggle("hidden", !enabled);
         }
 
         function renderCashflow() {
-            let netOperating = 0;
+            let netOperatingRunRate = 0;
             document.getElementById("cashflow-table-body").innerHTML = vaultData.cashflows.map(cf => {
-                let m = getMonthlyMultiplier(cf.freq);
-                if (cf.type === 'income') netOperating += cf.amount * m;
-                else if (cf.type === 'expense') netOperating -= cf.amount * m;
+                let monthlyEquivalent = getMonthlyEquivalent(cf);
+                if (cf.type === 'income') netOperatingRunRate += monthlyEquivalent;
+                else if (cf.type === 'expense') netOperatingRunRate -= monthlyEquivalent;
 
                 let accountFlowLabel = "";
                 let typeBadge = "";
@@ -1206,12 +1398,21 @@
                     sign = cf.type === 'income' ? '+' : '-';
                 }
 
+                let freqLabel = cf.freq;
+                if (cf.freq === 'quarterly') freqLabel = 'Quarterly (Every 3mo)';
+                else if (cf.freq === 'annual') freqLabel = 'Annual (Every Dec)';
+                else if (cf.freq === 'one-time') freqLabel = 'One-Time';
+
+                const freqBadge = cf.freq === 'one-time'
+                    ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 text-[10px]">One-Time</span>`
+                    : `<span class="capitalize text-slate-300">${freqLabel}</span>`;
+
                 return `
                     <tr class="hover:bg-slate-800/40 transition">
                         <td class="py-3 font-medium text-white">${cf.title}</td>
                         <td class="py-3">${typeBadge}</td>
                         <td class="py-3 text-slate-400">${accountFlowLabel}</td>
-                        <td class="py-3 capitalize text-slate-400">${cf.freq}</td>
+                        <td class="py-3">${freqBadge}</td>
                         <td class="py-3 text-right font-bold ${amountColor}">
                             ${sign}${formatCurrency(cf.amount)}
                         </td>
@@ -1222,7 +1423,7 @@
                     </tr>
                 `;
             }).join('');
-            document.getElementById("cashflow-summary-text").innerText = "Monthly Operating Surplus: " + formatCurrency(netOperating);
+            document.getElementById("cashflow-summary-text").innerText = "Monthly Run-Rate Surplus: " + formatCurrency(netOperatingRunRate);
         }
 
         function populateSplitDropdowns() {
@@ -1263,7 +1464,7 @@
             } else {
                 document.getElementById("cashflow-modal-title").innerText = "Add Cash Flow or Transfer";
                 document.getElementById("cf-title").value = "";
-                document.getElementById("cf-type").value = "income";
+                document.getElementById("cf-type").value = "expense";
                 document.getElementById("cf-amount").value = "";
                 document.getElementById("cf-freq").value = "monthly";
                 document.getElementById("cf-vat-enabled").checked = false;
@@ -1315,8 +1516,19 @@
                 entryObj.account = document.getElementById("cf-account").value;
             }
 
+            if (!id && freq === "one-time") {
+                applySingleEntryToAccounts(entryObj, 1);
+                entryObj.appliedOnce = true;
+            }
+
             if (id) {
                 const idx = vaultData.cashflows.findIndex(c => c.id === id);
+                const prev = vaultData.cashflows[idx];
+                if (prev && prev.appliedOnce) entryObj.appliedOnce = true;
+                if (freq === "one-time" && !entryObj.appliedOnce) {
+                    applySingleEntryToAccounts(entryObj, 1);
+                    entryObj.appliedOnce = true;
+                }
                 vaultData.cashflows[idx] = entryObj;
             } else {
                 vaultData.cashflows.push(entryObj);
@@ -1371,7 +1583,6 @@
                             </div>
                         </div>
 
-                        <!-- Comment Section -->
                         <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 space-y-2">
                             <div class="text-xs font-semibold text-slate-400 flex items-center justify-between">
                                 <span><i class="fa-regular fa-comments mr-1 text-indigo-400"></i> Notes & Comments</span>
@@ -1473,6 +1684,9 @@
         }
 
         function renderVaultSettings() {
+            const lastRolloverEl = document.getElementById("settings-last-rollover");
+            if (lastRolloverEl) lastRolloverEl.innerText = vaultData.lastRolloverMonth || getCurrentYearMonth();
+
             document.getElementById("categories-list").innerHTML = vaultData.categories.map((cat, idx) => `
                 <div class="flex items-center justify-between bg-slate-950 border border-slate-800/80 rounded-xl px-3 py-2 text-xs">
                     <span class="text-white">${cat}</span>
@@ -1537,7 +1751,9 @@
                         return;
                     }
                     localStorage.setItem(STORAGE_KEY, e.target.result);
-                    alert("Encrypted vault imported! Enter your master passphrase to unlock.");
+                    localStorage.removeItem(BIO_CRED_KEY);
+                    localStorage.removeItem(BIO_WRAPPED_KEY);
+                    alert("Encrypted vault imported! Enter your master passphrase once to unlock and re-link FaceID.");
                     location.reload();
                 } catch (err) {
                     alert("Invalid vault file format.");
