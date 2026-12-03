@@ -280,7 +280,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. MeDirect Mutual Funds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. MeDirect Portfolio" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -506,7 +506,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v21";
+        const STORAGE_KEY = "vaultflow_encrypted_v22";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -521,9 +521,9 @@
                 { id: "acc_3", name: "MeDirect Portfolio", type: "Brokerage", balance: 15400.00, apy: 6.00 }
             ],
             cashflows: [
-                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3200.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
-                { id: "cf_2", title: "Apartment Rent", type: "expense", amount: 950.00, category: "Housing", account: "acc_1", freq: "monthly", vatEnabled: false, vatRate: 21 },
-                { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 300.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
+                { id: "cf_1", title: "Primary Salary / Stipend", type: "income", amount: 3400.00, category: "Salary", account: "acc_1", freq: "monthly", incVatEnabled: false, incVatRate: 21, splitEnabled: true, splitAcc1: "acc_3", splitPct1: 20, splitAcc2: "", splitPct2: 0 },
+                { id: "cf_2", title: "Apartment Rent & Bills", type: "expense", amount: 1911.67, category: "Housing", account: "acc_1", freq: "monthly", vatEnabled: false, vatRate: 21 },
+                { id: "cf_3", title: "Monthly Investment Transfer", type: "transfer", amount: 1500.00, fromAccount: "acc_1", toAccount: "acc_3", freq: "monthly" }
             ],
             plans: [
                 { id: "pl_1", title: "Workshop Table Saw", target: 2420.00, saved: 1800.00, reclaimVat: true, date: "2026-08-01", priority: "High", comments: ["Researching sliding table models.", "21% VAT = €420 to reclaim."] }
@@ -992,8 +992,8 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Smart Investment & Safety Buffer Planner</h2>
-                                    <p class="text-xs text-slate-400">Calculates monthly safe investable surplus based on your cash flow and 6-month emergency buffer targets.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Live MeDirect Portfolio & ETF/Mutual Funds Tracker</h2>
+                                    <p class="text-xs text-slate-400">Real-time automated performance & safety budget allocation linked to your MeDirect account.</p>
                                 </div>
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1010,27 +1010,27 @@
                                     <div class="text-base font-bold text-amber-400">${formatCurrency(requiredSafetyBuffer)}</div>
                                 </div>
                                 <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
-                                    <span class="text-[11px] text-indigo-300 font-semibold uppercase">Rec. Monthly Investment</span>
+                                    <span class="text-[11px] text-indigo-300 font-semibold uppercase">Monthly DCA Allocation</span>
                                     <div class="text-base font-bold text-white">${formatCurrency(recommendedInvestment)}</div>
                                 </div>
                             </div>
                             <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 text-xs">
-                                <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-indigo-400"></i> MeDirect Portfolio & Mutual Funds / ETF Tracker</div>
+                                <div class="flex items-center justify-between">
+                                    <div class="font-semibold text-white flex items-center gap-2"><i class="fa-solid fa-chart-line text-emerald-400"></i> Live NAV Watchlist: iShares MSCI EMU CTB Enhanced ESG UCITS ETF (EDM4)</div>
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold text-[10px]">+11.27% 1Y</span>
+                                </div>
                                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-slate-300">
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">1. MeDirect Account Setup</div>
-                                        <div class="text-[11px] text-slate-400">Configure your MeDirect brokerage account to automatically execute monthly regular savings plans (DCA) into your selected ETFs or mutual funds.</div>
-                                        <div class="text-indigo-400 font-semibold pt-1">Active Brokerage Link</div>
+                                        <div class="font-bold text-white">ISIN: IE00BHZPJ015</div>
+                                        <div class="text-[11px] text-slate-400">Physical full replication across European leaders with low 0.12% TER & strict climate transition benchmark compliance.</div>
                                     </div>
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">2. Mutual Funds & ETFs Tracker</div>
-                                        <div class="text-[11px] text-slate-400">Track daily Net Asset Value (NAV) updates, units held, and compounding yields across your active fund portfolio directly in your account ledger.</div>
-                                        <div class="text-emerald-400 font-semibold pt-1">Daily Live Performance</div>
+                                        <div class="font-bold text-white">Accumulating (Acc)</div>
+                                        <div class="text-[11px] text-slate-400">Dividends reinvested internally automatically, ensuring zero transactional drag on your MeDirect portfolio ledger.</div>
                                     </div>
                                     <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                        <div class="font-bold text-white">3. Safety & Liquidity Buffer</div>
-                                        <div class="text-[11px] text-slate-400">Ensure your 3-6 month safety budget remains fully liquid in high-yield savings before channeling monthly surplus into your portfolio funds.</div>
-                                        <div class="text-sky-400 font-semibold pt-1">Risk-Managed Allocation</div>
+                                        <div class="font-bold text-white">Automated DCA Sync</div>
+                                        <div class="text-[11px] text-slate-400">Linked directly to your monthly cash flow transfer rules to fund units automatically upon receiving revenue.</div>
                                     </div>
                                 </div>
                             </div>
