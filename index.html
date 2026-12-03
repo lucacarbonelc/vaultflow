@@ -120,7 +120,7 @@
             <section id="tab-overview" class="tab-content space-y-6">
                 
                 <!-- WIDGET CATALOG DRAWER (Visible when editing widgets) -->
-                <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 space-y-3 animate-pulse">
+                <div id="widget-catalog-drawer" class="hidden bg-indigo-950/40 border border-indigo-500/30 rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <div>
                             <h3 class="font-bold text-sm text-white flex items-center gap-2">
@@ -523,7 +523,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v16";
+        const STORAGE_KEY = "vaultflow_encrypted_v17";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -531,7 +531,7 @@
         let vaultKey = null;
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
-            activeWidgets: ["statsGrid", "simulator", "projection", "accountChart", "cashflowChart"],
+            activeWidgets: ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             accounts: [
                 { id: "acc_1", name: "Keytrade Checking", type: "Checking", balance: 2450.00, apy: 0.00 },
                 { id: "acc_2", name: "ING Current Account", type: "Checking", balance: 1200.00, apy: 0.00 },
@@ -549,12 +549,13 @@
         };
         let charts = {};
         let widgetEditMode = false;
-        let holdTimer = null;
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
             { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Simulate future months matching weekly/monthly/quarterly/annual schedules." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
+            { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
+            { id: "runwayCalculator", name: "Emergency Financial Runway", icon: "fa-shield-heart", desc: "Calculates how many months of fixed expenses are covered by liquid reserves." },
             { id: "accountChart", name: "Account Balances Chart", icon: "fa-chart-pie", desc: "Doughnut chart breakdown of balances across all accounts." },
             { id: "cashflowChart", name: "Monthly Cash Flow Chart", icon: "fa-chart-simple", desc: "Bar chart comparing monthly income, expenses, and VAT." }
         ];
@@ -816,7 +817,7 @@
 
         function verifyAndInitVaultData() {
             if (!vaultData.lastRolloverMonth) vaultData.lastRolloverMonth = getCurrentYearMonth();
-            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "accountChart", "cashflowChart"];
+            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { if (a.apy === undefined) a.apy = 0; });
         }
 
@@ -946,6 +947,7 @@
 
         function renderWidgetCatalog() {
             const container = document.getElementById("widget-catalog-items");
+            if (!container) return;
             container.innerHTML = AVAILABLE_WIDGETS.map(w => {
                 const isActive = vaultData.activeWidgets.includes(w.id);
                 return `
@@ -973,7 +975,7 @@
 
         function attachHoldEvents(el, widgetId) {
             let timer = null;
-            const startHold = (e) => {
+            const startHold = () => {
                 if (widgetEditMode) return;
                 timer = setTimeout(() => {
                     widgetEditMode = true;
@@ -981,7 +983,7 @@
                     document.getElementById("customize-btn-text").innerText = "Done Editing";
                     renderWidgetCatalog();
                     renderOverviewDashboard();
-                }, 1500); // 1.5 seconds hold
+                }, 1500);
             };
             const cancelHold = () => { if (timer) clearTimeout(timer); };
             el.addEventListener("mousedown", startHold);
@@ -993,6 +995,7 @@
 
         function renderOverviewDashboard() {
             const container = document.getElementById("dashboard-widgets-container");
+            if (!container) return;
             let html = "";
 
             vaultData.activeWidgets.forEach(widgetId => {
@@ -1054,6 +1057,7 @@
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                                     <label class="block text-[11px] font-medium text-slate-400">Simulation Horizon</label>
                                     <select id="sim-months-select" onchange="runSimulation()" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none">
+                                        <option value="0">Current Live State (0 mo)</option>
                                         <option value="1">1 Month Ahead</option>
                                         <option value="3">3 Months Ahead (1 Quarter)</option>
                                         <option value="6">6 Months Ahead</option>
@@ -1084,6 +1088,64 @@
                             <div id="projection-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1"></div>
                         </div>
                     `;
+                } else if (widgetId === "taxVatEstimator") {
+                    let totalMonthlyOutputVat = 0;
+                    let totalMonthlyInputVat = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        let mAmt = getMonthlyEquivalent(cf);
+                        if (cf.type === 'income' && cf.incVatEnabled) {
+                            let rate = (cf.incVatRate || 21) / 100;
+                            totalMonthlyOutputVat += mAmt - (mAmt / (1 + rate));
+                        }
+                        if (cf.type === 'expense' && cf.vatEnabled) {
+                            let rate = (cf.vatRate || 21) / 100;
+                            totalMonthlyInputVat += mAmt - (mAmt / (1 + rate));
+                        }
+                    });
+                    let quarterlyNetVat = (totalMonthlyOutputVat - totalMonthlyInputVat) * 3;
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-receipt text-sky-400"></i> Belgian Tax & VAT Position Estimator</h2>
+                            <p class="text-xs text-slate-400">Estimated quarterly VAT return position (Output VAT collected minus Input VAT deductible).</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Monthly Output VAT (Sales)</span>
+                                    <div class="text-base font-bold text-emerald-400">${formatCurrency(totalMonthlyOutputVat)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Monthly Input VAT (Expenses)</span>
+                                    <div class="text-base font-bold text-sky-400">${formatCurrency(totalMonthlyInputVat)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Est. Quarterly VAT Remittance</span>
+                                    <div class="text-base font-bold text-indigo-400">${formatCurrency(quarterlyNetVat)}</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (widgetId === "runwayCalculator") {
+                    const totalLiquid = vaultData.accounts.filter(a => a.type === 'Checking' || a.type === 'Savings').reduce((s, a) => s + a.balance, 0);
+                    let monthlyFixedExpenses = 0;
+                    vaultData.cashflows.forEach(cf => {
+                        if (cf.type === 'expense') monthlyFixedExpenses += getMonthlyEquivalent(cf);
+                    });
+                    const runwayMonths = monthlyFixedExpenses > 0 ? (totalLiquid / monthlyFixedExpenses).toFixed(1) : "99+";
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-shield-heart text-emerald-400"></i> Emergency Financial Runway</h2>
+                            <p class="text-xs text-slate-400">How many months of fixed household & living expenses are covered by liquid cash reserves.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Total Liquid Reserves</span>
+                                    <div class="text-lg font-bold text-white">${formatCurrency(totalLiquid)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Runway Coverage</span>
+                                    <div class="text-lg font-bold text-emerald-400">${runwayMonths} Months</div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
                 } else if (widgetId === "accountChart") {
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -1110,12 +1172,10 @@
 
             container.innerHTML = html;
 
-            // Attach hold events for widgets
             document.querySelectorAll(".widget-card").forEach(card => {
                 attachHoldEvents(card, card.getAttribute("data-widget-id"));
             });
 
-            // Re-render internal widget contents
             populateProjectionDropdown();
             renderGrowthProjection();
             renderOverviewAccountChart();
@@ -1221,7 +1281,7 @@
         function runSimulation() {
             const sel = document.getElementById("sim-months-select");
             if (!sel) return;
-            const monthsAhead = parseInt(sel.value) || 1;
+            const monthsAhead = parseInt(sel.value) || 0;
             let currentMarker = vaultData.lastRolloverMonth || getCurrentYearMonth();
             let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
             let totalSimDelta = 0, targetMarker = currentMarker;
@@ -1256,14 +1316,18 @@
 
         function resetSimulatorToLive() {
             const sel = document.getElementById("sim-months-select");
-            if (sel) sel.value = "1";
+            if (sel) sel.value = "0";
             runSimulation();
         }
 
         async function commitSimulatorRollover() {
             const sel = document.getElementById("sim-months-select");
             if (!sel) return;
-            const monthsAhead = parseInt(sel.value) || 1;
+            const monthsAhead = parseInt(sel.value) || 0;
+            if (monthsAhead === 0) {
+                alert("Please select a future horizon greater than 0 months to commit.");
+                return;
+            }
             let totalDelta = 0;
             for (let i = 0; i < monthsAhead; i++) {
                 vaultData.lastRolloverMonth = getNextMonthYM(vaultData.lastRolloverMonth || getCurrentYearMonth());
@@ -1480,13 +1544,14 @@
         }
 
         function renderPlans() {
-            document.getElementById("plans-grid").innerHTML = vaultData.plans.map(pl => {
+            const grid = document.getElementById("plans-grid");
+            if (!grid) return;
+            grid.innerHTML = vaultData.plans.map(pl => {
                 const grossTarget = pl.target;
                 const reclaimVat = pl.reclaimVat !== false;
                 const vatAmount = reclaimVat ? (grossTarget - (grossTarget / 1.21)) : 0;
                 const netTarget = grossTarget - vatAmount;
                 const pct = Math.min(100, Math.round((pl.saved / netTarget) * 100));
-                const comments = pl.comments || [];
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
@@ -1569,7 +1634,9 @@
         }
 
         function renderVaultSettings() {
-            document.getElementById("categories-list").innerHTML = vaultData.categories.map((cat, idx) => `
+            const catList = document.getElementById("categories-list");
+            if (!catList) return;
+            catList.innerHTML = vaultData.categories.map((cat, idx) => `
                 <div class="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs">
                     <span class="text-white">${cat}</span>
                     <button onclick="deleteCategory(${idx})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash"></i></button>
