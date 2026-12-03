@@ -332,7 +332,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Keytrade Joint" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                     <div>
@@ -361,7 +361,8 @@
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
-                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World ETF" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World ETF or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <p class="text-[10px] text-slate-500 mt-1">If input is an asset mix (e.g. %/equities/bonds), allocation is displayed without a live chart.</p>
                     </div>
                 </div>
             </div>
@@ -409,7 +410,6 @@
                     </div>
                 </div>
 
-                <!-- Smart Income Allocation Rules -->
                 <div id="smart-allocation-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -439,11 +439,9 @@
                                 <input type="number" step="1" id="cf-split-pct-2" value="10" placeholder="10" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                             </div>
                         </div>
-                        <div class="text-[10px] text-slate-500">Remaining % stays in primary receiving account.</div>
                     </div>
                 </div>
 
-                <!-- Income VAT Options -->
                 <div id="income-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3 hidden">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -458,7 +456,6 @@
                     </div>
                 </div>
 
-                <!-- Expense VAT Deduction Options -->
                 <div id="expense-vat-fields" class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
@@ -1085,6 +1082,15 @@
             renderOverviewDashboard();
         }
 
+        function isTradableEtfOrStock(instrumentStr) {
+            if (!instrumentStr) return false;
+            const lower = instrumentStr.toLowerCase().trim();
+            if (lower.includes('%') || lower.includes('equities') || lower.includes('bonds') || lower.includes('stocks') || lower.includes('cash') || lower.includes('portafoglio')) {
+                return false;
+            }
+            return true;
+        }
+
         function renderOverviewDashboard() {
             const container = document.getElementById("dashboard-widgets-container");
             if (!container) return;
@@ -1162,6 +1168,7 @@
                     const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
                     const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
+                    const hasTradableGraph = hasInstrument && isTradableEtfOrStock(activeBrokerageAcc.instrument);
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
@@ -1207,7 +1214,7 @@
                                             </div>
                                             <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
                                         </div>
-                                        ${hasInstrument ? `
+                                        ${hasTradableGraph ? `
                                             <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
                                                 <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
                                                 <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
@@ -1219,19 +1226,25 @@
                                         ` : ''}
                                     </div>
                                     
-                                    ${hasInstrument ? `
+                                    ${hasTradableGraph ? `
                                         <div class="h-40 flex items-center justify-center relative">
                                             <canvas id="etfPerformanceChart"></canvas>
                                         </div>
                                         <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                            <span>Source: Live Market Data</span>
+                                            <span>Source: justETF / Live Market Data</span>
                                             <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
+                                        </div>
+                                    ` : hasInstrument ? `
+                                        <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
+                                            <i class="fa-solid fa-chart-pie text-indigo-400 text-xl"></i>
+                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${activeBrokerageAcc.instrument}</span></div>
+                                            <p class="text-[11px] text-slate-400">Because this is a multi-asset allocation rather than a tradable justETF fund ticker, live historical charts are hidden.</p>
                                         </div>
                                     ` : `
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
                                             <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
-                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name to display performance charts.</p>
+                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name or justETF ticker.</p>
                                         </div>
                                     `}
                                 </div>
@@ -1402,7 +1415,7 @@
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
 
             const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
-            if (activeBrokerageAcc && activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "") {
+            if (activeBrokerageAcc && activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)) {
                 renderEtfPerformanceChart('1M');
             }
             runSimulation();
@@ -1653,7 +1666,7 @@
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
                                 ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
-                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
+                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[180px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
                             </div>
                             <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
                             ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling)}</p>` : ''}
