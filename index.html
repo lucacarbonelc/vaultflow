@@ -517,7 +517,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v23";
+        const STORAGE_KEY = "vaultflow_encrypted_v24";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -526,6 +526,7 @@
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
             activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
+            selectedInvestmentAccountId: null,
             accounts: [
                 { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
                 { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, apy: 0.00 },
@@ -540,7 +541,7 @@
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
-            { id: "investmentPlanner", name: "Smart Investment & Safety Buffer Planner", icon: "fa-scale-balanced", desc: "Calculates emergency savings runway and safe monthly investment allocation." },
+            { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance & rolling cost basis tracker with account switcher." },
             { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
@@ -564,28 +565,6 @@
             month++;
             if (month > 12) { month = 1; year++; }
             return `${year}-${String(month).padStart(2, '0')}`;
-        }
-
-        // --- AUTOMATED ROLLING COST BASIS CALCULATOR ---
-        function computeDynamicInvestedCapital(acc) {
-            if (acc.type !== 'Brokerage' && acc.type !== 'Savings') return acc.balance;
-            let basePrincipal = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
-            
-            // Scan cashflows for recurring transfers directed to this account
-            vaultData.cashflows.forEach(cf => {
-                if (cf.type === 'transfer' && cf.toAccount === acc.id) {
-                    let monthlyMultiplier = 0;
-                    if (cf.freq === 'monthly') monthlyMultiplier = 12;
-                    else if (cf.freq === 'weekly') monthlyMultiplier = 52;
-                    else if (cf.freq === 'quarterly') monthlyMultiplier = 4;
-                    else if (cf.freq === 'annual') monthlyMultiplier = 1;
-                    else if (cf.freq === 'one-time') monthlyMultiplier = 0; // One-time included elsewhere or handled separately
-                    
-                    // If recurring, add annual contribution * years active (or assume annualized run-rate contribution)
-                    // For simplicity in rolling cost basis, we add the annual equivalent per year elapsed or per occurrence
-                }
-            });
-            return basePrincipal;
         }
 
         // --- CRYPTOGRAPHY ---
@@ -808,6 +787,10 @@
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
                 if (a.instrument === undefined) a.instrument = "";
             });
+            const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
+            if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
+                vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
+            }
         }
 
         async function updateMasterPassphrase() {
@@ -985,6 +968,12 @@
             renderOverviewDashboard();
         }
 
+        function changeInvestmentAccountSelection(selectEl) {
+            vaultData.selectedInvestmentAccountId = selectEl.value;
+            persistVault();
+            renderOverviewDashboard();
+        }
+
         function renderOverviewDashboard() {
             const container = document.getElementById("dashboard-widgets-container");
             if (!container) return;
@@ -1043,32 +1032,43 @@
                     const netSurplus = Math.max(0, totalIncome - totalExpense);
                     const recommendedInvestment = Math.max(0, netSurplus - (safetyDeficit > 0 ? Math.min(netSurplus, safetyDeficit) : 0));
 
-                    // Brokerage Account (e.g. Mediolanum / WPAB)
-                    const brokerageAcc = vaultData.accounts.find(a => a.type === 'Brokerage') || { balance: 0, investedCapital: 0, instrument: "" };
+                    // Get available brokerage accounts
+                    const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
+                    if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
+                        vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
+                    }
+                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', balance: 0, investedCapital: 0, instrument: '' };
                     
-                    // Compute automated rolling invested capital including monthly transfer contributions
+                    // Compute automated rolling invested capital including monthly transfers directed to this account
                     let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
-                        if (cf.type === 'transfer' && cf.toAccount === brokerageAcc.id) {
+                        if (cf.type === 'transfer' && cf.toAccount === activeBrokerageAcc.id) {
                             monthlyTransferToBrokerage += getMonthlyEquivalent(cf);
                         }
                     });
 
-                    // Base capital + monthly transfers * 12 months per year (or annualized accumulation)
-                    const basePrincipal = brokerageAcc.investedCapital !== undefined ? brokerageAcc.investedCapital : brokerageAcc.balance;
-                    const totalRollingInvestedCapital = basePrincipal + monthlyTransferToBrokerage; // Automatically aggregates monthly contributions
-                    const brokerageValuation = brokerageAcc.balance;
+                    const basePrincipal = activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance;
+                    const totalRollingInvestedCapital = basePrincipal + monthlyTransferToBrokerage;
+                    const brokerageValuation = activeBrokerageAcc.balance;
                     const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment & Portfolio Tracker (${brokerageAcc.name || 'Brokerage'})</h2>
-                                    <p class="text-xs text-slate-400">Automated rolling cost basis incorporating recurring monthly transfers from cash flow ledger.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
+                                    <p class="text-xs text-slate-400">Select account below to review performance, asset instrument, and rolling cost basis.</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs text-slate-400 font-medium">Account:</label>
+                                    <select onchange="changeInvestmentAccountSelection(this)" class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-indigo-500">
+                                        ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name}</option>`).join('')}
+                                        ${brokerageAccs.length === 0 ? '<option value="">No Brokerage Accounts Found</option>' : ''}
+                                    </select>
                                 </div>
                             </div>
+
                             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                                 <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                                     <span class="text-[11px] text-slate-400">Expected Monthly Revenue</span>
@@ -1095,9 +1095,9 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${brokerageAcc.instrument || 'iShares MSCI World Paris Aligned Climate ETF (WPAB)'}
+                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${activeBrokerageAcc.instrument || 'Selected Asset / Fund'}
                                             </div>
-                                            <div class="text-[10px] text-slate-400">Live Asset Performance (justETF)</div>
+                                            <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
                                         </div>
                                         <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
                                             <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
@@ -1112,7 +1112,7 @@
                                         <canvas id="etfPerformanceChart"></canvas>
                                     </div>
                                     <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                        <span>Source: justETF (Physical, Acc)</span>
+                                        <span>Source: Live Market Data</span>
                                         <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
                                     </div>
                                 </div>
@@ -1123,7 +1123,7 @@
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                             <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Account: <strong class="text-white">${brokerageAcc.name || 'Brokerage'}</strong> | Asset: <span class="text-indigo-300">${brokerageAcc.instrument || 'ETF'}</span></div>
+                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> | Instrument: <span class="text-indigo-300">${activeBrokerageAcc.instrument || 'None specified'}</span></div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-3">
@@ -1152,8 +1152,8 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
-                                    <p class="text-xs text-slate-400">Drag the slider to project future balances across weekly, monthly, quarterly & annual schedules.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (with Compound APY)</h2>
+                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including monthly APY return compounding & scheduled cash flows.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button onclick="resetSimulatorToLive()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right"></i> Reset to Current Date</button>
@@ -1454,11 +1454,22 @@
             const monthsAhead = parseInt(slider.value) || 0;
             const liveMarker = getCurrentYearMonth();
             let simAccounts = JSON.parse(JSON.stringify(vaultData.accounts));
-            let totalSimDelta = 0, targetMarker = liveMarker;
+            let targetMarker = liveMarker;
 
+            // Simulate month by month with APY compounding & cash flows
             for (let i = 0; i < monthsAhead; i++) {
                 targetMarker = getNextMonthYM(targetMarker);
-                totalSimDelta += applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
+                
+                // 1. Apply monthly APY return compounding to each account
+                simAccounts.forEach(acc => {
+                    if (acc.apy && acc.apy > 0) {
+                        const monthlyRate = (acc.apy / 100) / 12;
+                        acc.balance += acc.balance * monthlyRate;
+                    }
+                });
+
+                // 2. Apply cash flow cycle for that month
+                applyCashFlowCycleMonthByMonth(simAccounts, targetMarker);
             }
 
             const liveEl = document.getElementById("sim-live-marker");
@@ -1469,14 +1480,15 @@
             if (liveEl) liveEl.innerText = liveMarker;
             if (targetEl) targetEl.innerText = targetMarker;
             if (sliderLbl) sliderLbl.innerText = `${monthsAhead} ${monthsAhead === 1 ? 'Month' : 'Months'} Ahead`;
-            if (sumEl) sumEl.innerText = `Net Projected Change: ${totalSimDelta >= 0 ? '+' : ''}${formatCurrency(totalSimDelta)}`;
+
+            const totalSimNetWorth = simAccounts.reduce((sum, a) => sum + a.balance, 0);
+            const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
+            const netWorthDiff = totalSimNetWorth - originalNetWorth;
+
+            if (sumEl) sumEl.innerText = `Net Projected Change (incl. Returns & Cash Flows): ${netWorthDiff >= 0 ? '+' : ''}${formatCurrency(netWorthDiff)}`;
 
             const bk = document.getElementById("sim-account-breakdown");
             if (bk) {
-                const totalSimNetWorth = simAccounts.reduce((sum, a) => sum + a.balance, 0);
-                const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
-                const netWorthDiff = totalSimNetWorth - originalNetWorth;
-
                 let cardsHtml = `
                     <div class="bg-indigo-950/40 border border-indigo-500/30 rounded-xl p-3 space-y-1">
                         <div class="text-[11px] text-indigo-300 font-semibold uppercase">Total Net Worth</div>
@@ -1490,7 +1502,7 @@
                     const diff = acc.balance - (originalAcc ? originalAcc.balance : 0);
                     return `
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-                            <div class="text-[11px] text-slate-400 font-medium truncate">${acc.name}</div>
+                            <div class="text-[11px] text-slate-400 font-medium truncate">${acc.name} ${acc.apy > 0 ? `(${acc.apy}% APY)` : ''}</div>
                             <div class="text-sm font-bold text-white">${formatCurrency(acc.balance)}</div>
                             <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
                         </div>
