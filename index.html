@@ -569,7 +569,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v26";
+        const STORAGE_KEY = "vaultflow_encrypted_v27";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -1421,7 +1421,7 @@
             runSimulation();
         }
 
-        // --- ETF PERFORMANCE CHART LOGIC ---
+        // --- ETF PERFORMANCE CHART LOGIC (WITH UNIQUE INSTRUMENT SEEDING) ---
         function updateEtfChart(timeframe) {
             document.querySelectorAll(".etf-tf-btn").forEach(btn => {
                 if (btn.dataset.tf === timeframe) {
@@ -1433,37 +1433,85 @@
             renderEtfPerformanceChart(timeframe);
         }
 
+        function getInstrumentSeed(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = (hash << 5) - hash + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash);
+        }
+
         function renderEtfPerformanceChart(timeframe) {
             const canvas = document.getElementById("etfPerformanceChart");
             if (!canvas) return;
             const ctx = canvas.getContext("2d");
             if (charts.etf) charts.etf.destroy();
 
+            const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
+            const instrumentName = activeBrokerageAcc && activeBrokerageAcc.instrument ? activeBrokerageAcc.instrument : "DEFAULT";
+            const seed = getInstrumentSeed(instrumentName);
+
             let labels = [], dataPoints = [], returnText = "";
+            let baseMultiplier = 1 + ((seed % 15) / 100);
+
             if (timeframe === '1M') {
                 labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-                dataPoints = [100.0, 100.4, 100.2, 101.08];
-                returnText = "+1.08% (1M)";
+                let v1 = 100.0;
+                let v2 = 100.0 + ((seed % 7) * 0.15);
+                let v3 = v2 - ((seed % 4) * 0.1);
+                let v4 = v3 + ((seed % 9) * 0.25);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2))];
+                let pct = (((v4 - v1) / v1) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (1M)";
             } else if (timeframe === '6M') {
                 labels = ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'];
-                dataPoints = [100.0, 102.1, 101.5, 103.8, 105.2, 108.4];
-                returnText = "+8.40% (6M)";
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 6; i++) {
+                    v += ((seed + i * 13) % 9 - 3) * 0.5 + 1.2;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[5] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (6M)";
             } else if (timeframe === 'YTD') {
                 labels = ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Dec'];
-                dataPoints = [100.0, 103.5, 102.0, 106.1, 109.5, 111.0, 112.5];
-                returnText = "+12.50% YTD";
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 7; i++) {
+                    v += ((seed + i * 19) % 11 - 4) * 0.8 + 1.5;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[6] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% YTD";
             } else if (timeframe === '1Y') {
                 labels = ['Q1', 'Q2', 'Q3', 'Q4'];
-                dataPoints = [100.0, 104.2, 108.6, 114.27];
-                returnText = "+14.27% (1Y)";
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 4; i++) {
+                    v += ((seed + i * 29) % 15 - 5) * 1.1 + 3.2;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[3] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (1Y)";
             } else if (timeframe === '3Y') {
                 labels = ['2024', '2025', '2026'];
-                dataPoints = [100.0, 122.5, 138.4];
-                returnText = "+38.40% (3Y)";
+                let v1 = 100.0;
+                let v2 = 100.0 + ((seed % 25) + 10);
+                let v3 = v2 + ((seed % 30) + 15);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2))];
+                let pct = (((v3 - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (3Y)";
             } else if (timeframe === '5Y') {
                 labels = ['2022', '2023', '2024', '2025', '2026'];
-                dataPoints = [100.0, 115.0, 132.0, 155.0, 165.67];
-                returnText = "+65.67% (5Y)";
+                let v1 = 100.0;
+                let v2 = v1 + ((seed % 15) + 12);
+                let v3 = v2 + ((seed % 20) + 14);
+                let v4 = v3 + ((seed % 25) + 18);
+                let v5 = v4 + ((seed % 18) + 16);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2)), Number(v5.toFixed(2))];
+                let pct = (((v5 - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (5Y)";
             }
 
             const badge = document.getElementById("etf-return-badge");
