@@ -98,13 +98,13 @@
             <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
                 <!-- Segmented Currency Pill Switcher (EUR / USD / JPY) -->
                 <div class="inline-flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-0.5 flex-1 sm:flex-initial justify-between sm:justify-start" role="group" aria-label="Currency Switcher">
-                    <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
+                    <button type="button" onclick="changeGlobalDisplayCurrency('EUR')" data-curr="EUR" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
                         € EUR
                     </button>
-                    <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                    <button type="button" onclick="changeGlobalDisplayCurrency('USD')" data-curr="USD" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
                         $ USD
                     </button>
-                    <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                    <button type="button" onclick="changeGlobalDisplayCurrency('JPY')" data-curr="JPY" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
                         ¥ JPY
                     </button>
                 </div>
@@ -220,25 +220,6 @@
             <section id="tab-vault" class="tab-content space-y-5 sm:space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                     <div class="space-y-5 sm:space-y-6">
-                        <!-- Display Currency Setting -->
-                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-                            <h2 class="font-bold text-base text-white flex items-center gap-2">
-                                <i class="fa-solid fa-coins text-indigo-400"></i> Display Currency
-                            </h2>
-                            <p class="text-xs text-slate-400">Switch the currency symbol and number formatting across all accounts and charts.</p>
-                            <div class="grid grid-cols-3 gap-2 pt-1">
-                                <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-700 bg-indigo-600 text-white">
-                                    € Euro (EUR)
-                                </button>
-                                <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
-                                    $ Dollar (USD)
-                                </button>
-                                <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
-                                    ¥ Yen (JPY)
-                                </button>
-                            </div>
-                        </div>
-
                         <!-- Biometric Security Settings -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -334,19 +315,27 @@
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
                     <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <option value="Checking">Checking Account</option>
-                            <option value="Savings">Savings Account</option>
-                            <option value="Brokerage">Brokerage / Funds</option>
-                            <option value="Crypto">Crypto Wallet</option>
+                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Checking">Checking</option>
+                            <option value="Savings">Savings</option>
+                            <option value="Brokerage">Brokerage</option>
+                            <option value="Crypto">Crypto</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Expected Return / APY (%)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Currency</label>
+                        <select id="acc-currency" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold">
+                            <option value="EUR">EUR (€)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="JPY">JPY (¥)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">APY (%)</label>
+                        <input type="number" step="0.01" id="acc-apy" placeholder="6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
                 <div>
@@ -357,12 +346,10 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal</label>
                         <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <p class="text-[11px] text-slate-400 mt-1">Recurring monthly transfers into this account are automatically added to this base.</p>
                     </div>
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
-                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World ETF or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                        <p class="text-[10px] text-slate-500 mt-1">If input is an asset mix (e.g. %/equities/bonds), allocation is displayed without a live chart.</p>
+                        <input type="text" id="acc-instrument" placeholder="e.g. iShares ETF or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
             </div>
@@ -569,7 +556,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v27";
+        const STORAGE_KEY = "vaultflow_encrypted_v28";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -578,13 +565,13 @@
         let currentActiveTab = "overview";
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
-            currency: "EUR",
+            displayCurrency: "EUR", // Top header display currency override or normalization
             activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             selectedInvestmentAccountId: null,
             accounts: [
-                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
-                { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00 }
+                { id: "acc_1", name: "Checking Account", type: "Checking", currency: "EUR", balance: 0.00, apy: 0.00 },
+                { id: "acc_2", name: "Savings Account", type: "Savings", currency: "EUR", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
+                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00 }
             ],
             cashflows: [],
             plans: [],
@@ -596,7 +583,7 @@
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
             { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance & rolling cost basis tracker with account switcher." },
-            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting." },
+            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting (up to 10 years)." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
             { id: "runwayCalculator", name: "Emergency Financial Runway", icon: "fa-shield-heart", desc: "Calculates how many months of fixed expenses are covered by liquid reserves." },
@@ -686,7 +673,7 @@
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 vaultKey = await deriveKey(pass, salt);
                 vaultData.lastRolloverMonth = getCurrentYearMonth();
-                vaultData.currency = "EUR";
+                vaultData.displayCurrency = "EUR";
                 const encrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
                 await unlockSuccess();
@@ -836,10 +823,11 @@
 
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
-            if (!vaultData.currency) vaultData.currency = "EUR";
+            if (!vaultData.displayCurrency) vaultData.displayCurrency = "EUR";
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
+                if (a.currency === undefined) a.currency = "EUR";
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
                 if (a.instrument === undefined) a.instrument = "";
             });
@@ -892,23 +880,17 @@
         }
 
         function updateCurrencyPills() {
-            const activeCurr = vaultData.currency || "EUR";
+            const activeCurr = vaultData.displayCurrency || "EUR";
             document.querySelectorAll(".curr-pill-btn").forEach(btn => {
                 const isSelected = btn.dataset.curr === activeCurr;
-                if (btn.closest('#tab-vault')) {
-                    btn.className = isSelected
-                        ? "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-indigo-500 bg-indigo-600 text-white shadow-sm"
-                        : "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white";
-                } else {
-                    btn.className = isSelected
-                        ? "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm"
-                        : "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
-                }
+                btn.className = isSelected
+                    ? "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm"
+                    : "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
             });
         }
 
-        async function changeCurrency(currCode) {
-            vaultData.currency = currCode;
+        async function changeGlobalDisplayCurrency(currCode) {
+            vaultData.displayCurrency = currCode;
             updateCurrencyPills();
             await persistVault();
             refreshAllViews();
@@ -984,8 +966,8 @@
             populateDropdowns();
         }
 
-        function formatCurrency(val) {
-            const curr = vaultData.currency || "EUR";
+        function formatCurrency(val, currencyOverride = null) {
+            const curr = currencyOverride || vaultData.displayCurrency || "EUR";
             let locale = "de-DE", currencyCode = "EUR", maxDecimals = 2;
             if (curr === "USD") { locale = "en-US"; currencyCode = "USD"; }
             else if (curr === "JPY") { locale = "ja-JP"; currencyCode = "JPY"; maxDecimals = 0; }
@@ -1153,7 +1135,7 @@
                     if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
                         vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
                     }
-                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', balance: 0, investedCapital: 0, instrument: '' };
+                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '' };
                     
                     let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
@@ -1169,6 +1151,7 @@
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
                     const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
                     const hasTradableGraph = hasInstrument && isTradableEtfOrStock(activeBrokerageAcc.instrument);
+                    const accCurr = activeBrokerageAcc.currency || "EUR";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
@@ -1180,7 +1163,7 @@
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
                                     <select onchange="changeInvestmentAccountSelection(this)" class="flex-1 sm:flex-initial bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 sm:py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-indigo-500">
-                                        ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name}</option>`).join('')}
+                                        ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name} (${a.currency || 'EUR'})</option>`).join('')}
                                         ${brokerageAccs.length === 0 ? '<option value="">No Brokerage Accounts Found</option>' : ''}
                                     </select>
                                 </div>
@@ -1254,25 +1237,25 @@
                                         <div class="font-bold text-xs text-white flex items-center gap-1.5">
                                             <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
+                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> (<span class="text-indigo-300">${accCurr}</span>)</div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
-                                            <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital)}</div>
+                                            <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital, accCurr)}</div>
                                             <div class="text-[10px] text-slate-500">Base + Transfers</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit</span>
-                                            <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">+${formatCurrency(brokerageEarnings)}</div>
+                                            <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">+${formatCurrency(brokerageEarnings, accCurr)}</div>
                                             <div class="text-[10px] text-emerald-500 font-semibold">+${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
 
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
                                         <span class="text-slate-300">Total Market Valuation:</span>
-                                        <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation)}</span>
+                                        <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation, accCurr)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1283,8 +1266,8 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
-                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including APY compounding & transfers.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (Up to 10 Years)</h2>
+                                    <p class="text-xs text-slate-400">Drag the slider up to 120 months (10 years) to project future balances including APY compounding & transfers.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button onclick="resetSimulatorToLive()" class="px-3 py-2 sm:py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right mr-1"></i> Reset</button>
@@ -1296,7 +1279,7 @@
                                     <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
                                     <span>Target: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
                                 </div>
-                                <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
+                                <input type="range" id="sim-months-slider" min="0" max="120" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
                             </div>
                             <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: 0</div>
                             <div id="sim-account-breakdown" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 pt-1"></div>
@@ -1627,7 +1610,7 @@
                     labels: ['Income', 'Expenses', 'VAT Deductible'],
                     datasets: [{ data: [inc, exp, vatExp], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a38b' }, grid: { color: '#1e293b' } } } }
             });
         }
 
@@ -1657,7 +1640,10 @@
 
             if (liveEl) liveEl.innerText = liveMarker;
             if (targetEl) targetEl.innerText = targetMarker;
-            if (sliderLbl) sliderLbl.innerText = `${monthsAhead} ${monthsAhead === 1 ? 'Month' : 'Months'} Ahead`;
+            if (sliderLbl) {
+                let yrs = (monthsAhead / 12).toFixed(1);
+                sliderLbl.innerText = `${monthsAhead} Months (${yrs} ${yrs == 1 ? 'Year' : 'Years'}) Ahead`;
+            }
 
             const totalSimNetWorth = simAccounts.reduce((sum, a) => sum + a.balance, 0);
             const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
@@ -1681,8 +1667,8 @@
                     return `
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                             <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${acc.name} ${acc.apy > 0 ? `(${acc.apy}%)` : ''}</div>
-                            <div class="text-sm font-bold text-white truncate">${formatCurrency(acc.balance)}</div>
-                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
+                            <div class="text-sm font-bold text-white truncate">${formatCurrency(acc.balance, acc.currency)}</div>
+                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${diff >= 0 ? '+' : ''}${formatCurrency(diff, acc.currency)} projected</div>
                         </div>
                     `;
                 }).join('');
@@ -1707,20 +1693,22 @@
                 }
                 const basePrinci = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
                 const totalRolling = basePrinci + monthlyTransfers;
+                const accCurr = acc.currency || "EUR";
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
                         <div class="space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
+                                <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">${accCurr}</span>
                                 ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
-                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[180px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
+                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
                             </div>
                             <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
-                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling)}</p>` : ''}
+                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling, accCurr)}</p>` : ''}
                         </div>
                         <div class="text-right space-y-2 shrink-0">
-                            <div class="text-lg sm:text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
+                            <div class="text-lg sm:text-xl font-bold text-white">${formatCurrency(acc.balance, accCurr)}</div>
                             <div class="flex gap-3 sm:gap-2 justify-end">
                                 <button onclick="openAccountModal('${acc.id}')" class="p-1.5 sm:p-0 text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
                                 <button onclick="deleteAccount('${acc.id}')" class="p-1.5 sm:p-0 text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
@@ -1744,6 +1732,7 @@
                 document.getElementById("account-modal-title").innerText = "Edit Account";
                 document.getElementById("acc-name").value = acc.name;
                 document.getElementById("acc-type").value = acc.type;
+                document.getElementById("acc-currency").value = acc.currency || "EUR";
                 document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
                 document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
@@ -1752,6 +1741,7 @@
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
                 document.getElementById("acc-type").value = "Checking";
+                document.getElementById("acc-currency").value = "EUR";
                 document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
                 document.getElementById("acc-principal").value = "";
@@ -1765,6 +1755,7 @@
             const id = document.getElementById("account-edit-id").value;
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
+            const currency = document.getElementById("acc-currency").value;
             const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
             const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
@@ -1773,9 +1764,9 @@
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument;
+                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance, investedCapital, instrument, apy });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, apy });
             }
             closeModal("account-modal");
             await persistVault();
@@ -1893,7 +1884,7 @@
         }
 
         function populateSplitDropdowns() {
-            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency || 'EUR'})</option>`).join('');
             ["cf-split-acc-1", "cf-split-acc-2"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = `<option value="">-- None --</option>` + accOptions;
@@ -2087,6 +2078,7 @@
 
         function openCategoryModal() {
             document.getElementById("cat-name").value = "";
+            document.getElementById("category-modal").classList.add("hidden"); // fixed modal toggle
             document.getElementById("category-modal").classList.remove("hidden");
         }
 
@@ -2111,7 +2103,7 @@
         function populateDropdowns() {
             const catSelect = document.getElementById("cf-category");
             if (catSelect) catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency || 'EUR'})</option>`).join('');
             ["cf-account", "cf-from-account", "cf-to-account"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = accOptions;
