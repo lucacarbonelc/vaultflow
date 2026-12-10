@@ -94,23 +94,10 @@
                 </button>
             </div>
 
-            <!-- Controls Bar: Currency Pill + Dashboard Customize + Desktop Lock -->
-            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                <!-- Segmented Currency Pill Switcher (EUR / USD / JPY) -->
-                <div class="inline-flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-0.5 flex-1 sm:flex-initial justify-between sm:justify-start" role="group" aria-label="Currency Switcher">
-                    <button type="button" onclick="changeGlobalDisplayCurrency('EUR')" data-curr="EUR" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
-                        € EUR
-                    </button>
-                    <button type="button" onclick="changeGlobalDisplayCurrency('USD')" data-curr="USD" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
-                        $ USD
-                    </button>
-                    <button type="button" onclick="changeGlobalDisplayCurrency('JPY')" data-curr="JPY" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
-                        ¥ JPY
-                    </button>
-                </div>
-
+            <!-- Controls Bar: Dashboard Customize + Desktop Lock -->
+            <div class="flex items-center justify-end gap-2 w-full sm:w-auto">
                 <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-sliders text-indigo-400"></i> <span class="hidden sm:inline" id="customize-btn-text">Customize Dashboard</span>
+                    <i class="fa-solid fa-sliders text-indigo-400"></i> <span id="customize-btn-text">Customize Dashboard</span>
                 </button>
                 <button onclick="lockVault()" title="Lock Vault Now" class="hidden sm:flex px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition items-center gap-2 shrink-0">
                     <i class="fa-solid fa-lock text-rose-400"></i> <span>Lock Vault</span>
@@ -179,10 +166,8 @@
                         <div class="text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg" id="cashflow-summary-text">Monthly Run-Rate Surplus: 0</div>
                     </div>
 
-                    <!-- Mobile Card Ledger (< 640px) -->
                     <div id="cashflow-mobile-cards" class="sm:hidden space-y-3"></div>
 
-                    <!-- Desktop Table Ledger (>= 640px) -->
                     <div class="hidden sm:block overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-slate-500 border-b border-slate-800">
@@ -220,7 +205,6 @@
             <section id="tab-vault" class="tab-content space-y-5 sm:space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                     <div class="space-y-5 sm:space-y-6">
-                        <!-- Biometric Security Settings -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-face-smile text-indigo-400"></i> Passwordless FaceID / TouchID
@@ -235,7 +219,6 @@
                             </div>
                         </div>
 
-                        <!-- Update Passphrase -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-key text-indigo-400"></i> Update Master Passphrase
@@ -260,7 +243,6 @@
                     </div>
 
                     <div class="space-y-5 sm:space-y-6">
-                        <!-- Encrypted Backup -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
@@ -279,7 +261,6 @@
                             </div>
                         </div>
 
-                        <!-- Category Manager -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <div class="flex items-center justify-between">
                                 <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -303,17 +284,17 @@
         <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 pt-2 pb-safe flex items-center justify-around"></nav>
     </div>
 
-    <!-- MODALS (Bottom-Sheet on Mobile, Centered Card on Desktop) -->
-    <!-- Account Modal -->
+    <!-- MODALS -->
+    <!-- Account Modal (Supports Multi-ETF Holdings for Brokerage) -->
     <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-md space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-lg space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
             <input type="hidden" id="account-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. MeDirect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <div>
@@ -348,8 +329,24 @@
                         <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
-                        <input type="text" id="acc-instrument" placeholder="e.g. iShares ETF or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Primary Investment Instrument / Assets</label>
+                        <input type="text" id="acc-instrument" placeholder="e.g. WPAB or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <!-- Optional Second ETF Holding for Combined Profit -->
+                    <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+                        <div class="text-[11px] font-semibold text-indigo-400 uppercase">Second ETF Holding (Optional — Combines Profits)</div>
+                        <input type="text" id="acc-etf2-name" placeholder="Second ETF ticker/label (e.g. XWPA)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">ETF #2 Cost Basis</label>
+                                <input type="number" step="0.01" id="acc-etf2-cost" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-slate-400 mb-1">ETF #2 Market Value</label>
+                                <input type="number" step="0.01" id="acc-etf2-val" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -563,15 +560,16 @@
 
         let vaultKey = null;
         let currentActiveTab = "overview";
+        let fluctuationStressMult = 1.0;
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
-            displayCurrency: "EUR", // Top header display currency override or normalization
-            activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
+            displayCurrency: "EUR",
+            activeWidgets: ["statsGrid", "investmentPlanner", "fluctuationWidget", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             selectedInvestmentAccountId: null,
             accounts: [
                 { id: "acc_1", name: "Checking Account", type: "Checking", currency: "EUR", balance: 0.00, apy: 0.00 },
                 { id: "acc_2", name: "Savings Account", type: "Savings", currency: "EUR", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00 }
+                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00, etf2Name: "", etf2Cost: 0.00, etf2Val: 0.00 }
             ],
             cashflows: [],
             plans: [],
@@ -582,7 +580,8 @@
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
-            { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance & rolling cost basis tracker with account switcher." },
+            { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance, multi-ETF combined profits & rolling cost basis." },
+            { id: "fluctuationWidget", name: "Account Fluctuations (Balance × Growth)", icon: "fa-wave-square", desc: "Tracks how accounts fluctuate dependently on balance size and growth rate." },
             { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting (up to 10 years)." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
@@ -824,12 +823,15 @@
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
             if (!vaultData.displayCurrency) vaultData.displayCurrency = "EUR";
-            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
+            if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "fluctuationWidget", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
                 if (a.currency === undefined) a.currency = "EUR";
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
                 if (a.instrument === undefined) a.instrument = "";
+                if (a.etf2Name === undefined) a.etf2Name = "";
+                if (a.etf2Cost === undefined) a.etf2Cost = 0;
+                if (a.etf2Val === undefined) a.etf2Val = 0;
             });
             const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
             if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
@@ -867,7 +869,6 @@
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
             vaultData.lastRolloverMonth = getCurrentYearMonth();
-            updateCurrencyPills();
             renderNavigationTabs();
             refreshAllViews();
         }
@@ -877,23 +878,6 @@
             const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
             const encryptedEnvelope = await encryptData(vaultKey, vaultData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
-        }
-
-        function updateCurrencyPills() {
-            const activeCurr = vaultData.displayCurrency || "EUR";
-            document.querySelectorAll(".curr-pill-btn").forEach(btn => {
-                const isSelected = btn.dataset.curr === activeCurr;
-                btn.className = isSelected
-                    ? "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm"
-                    : "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
-            });
-        }
-
-        async function changeGlobalDisplayCurrency(currCode) {
-            vaultData.displayCurrency = currCode;
-            updateCurrencyPills();
-            await persistVault();
-            refreshAllViews();
         }
 
         function lockVault() {
@@ -957,7 +941,6 @@
 
         function refreshAllViews() {
             document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getCurrentYearMonth()}`;
-            updateCurrencyPills();
             renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
@@ -987,6 +970,11 @@
             if (cf.freq === 'quarterly') return cf.amount / 3;
             if (cf.freq === 'annual') return cf.amount / 12;
             return 0;
+        }
+
+        function setFluctuationStress(mult) {
+            fluctuationStressMult = mult;
+            renderOverviewDashboard();
         }
 
         // --- DASHBOARD WIDGET SYSTEM ---
@@ -1135,7 +1123,7 @@
                     if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
                         vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
                     }
-                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '' };
+                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '', etf2Name: '', etf2Cost: 0, etf2Val: 0 };
                     
                     let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
@@ -1144,21 +1132,32 @@
                         }
                     });
 
+                    const hasSecondEtf = activeBrokerageAcc.etf2Name && activeBrokerageAcc.etf2Name.trim() !== "";
+                    const etf2Cost = hasSecondEtf ? (parseFloat(activeBrokerageAcc.etf2Cost) || 0) : 0;
+                    const etf2Val = hasSecondEtf ? (parseFloat(activeBrokerageAcc.etf2Val) || 0) : 0;
+
                     const basePrincipal = activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance;
-                    const totalRollingInvestedCapital = basePrincipal + monthlyTransferToBrokerage;
+                    const etf1RollingCost = basePrincipal + monthlyTransferToBrokerage;
+                    const etf1Valuation = hasSecondEtf ? Math.max(0, activeBrokerageAcc.balance - etf2Val) : activeBrokerageAcc.balance;
+
+                    const totalRollingInvestedCapital = etf1RollingCost + etf2Cost;
                     const brokerageValuation = activeBrokerageAcc.balance;
-                    const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
+                    const brokerageEarnings = brokerageValuation - totalRollingInvestedCapital;
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
+
                     const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
                     const hasTradableGraph = hasInstrument && isTradableEtfOrStock(activeBrokerageAcc.instrument);
                     const accCurr = activeBrokerageAcc.currency || "EUR";
+
+                    const etf1Profit = etf1Valuation - etf1RollingCost;
+                    const etf2Profit = etf2Val - etf2Cost;
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
-                                    <p class="text-xs text-slate-400">Select account below to review performance and rolling cost basis.</p>
+                                    <p class="text-xs text-slate-400">Select account below to review performance, combined ETF profits, and rolling cost basis.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
@@ -1232,32 +1231,117 @@
                                     `}
                                 </div>
 
-                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
+                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
                                     <div class="space-y-1">
-                                        <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                            <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
+                                        <div class="font-bold text-xs text-white flex items-center justify-between">
+                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${hasSecondEtf ? 'Combined ETFs Profit & Cost Basis' : 'Rolling Cost Basis & Profit Tracker'}</span>
+                                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-indigo-300 border border-slate-800">${accCurr}</span>
                                         </div>
-                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong> (<span class="text-indigo-300">${accCurr}</span>)</div>
+                                        <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
                                     </div>
                                     
                                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Cost</span>
                                             <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital, accCurr)}</div>
-                                            <div class="text-[10px] text-slate-500">Base + Transfers</div>
+                                            <div class="text-[10px] text-slate-500">Base + Transfers${hasSecondEtf ? ' + ETF #2' : ''}</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit</span>
-                                            <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">+${formatCurrency(brokerageEarnings, accCurr)}</div>
-                                            <div class="text-[10px] text-emerald-500 font-semibold">+${brokerageReturnPct}% Return</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Profit</span>
+                                            <div class="text-sm sm:text-base font-bold ${brokerageEarnings >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${brokerageEarnings >= 0 ? '+' : ''}${formatCurrency(brokerageEarnings, accCurr)}</div>
+                                            <div class="text-[10px] ${brokerageEarnings >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-semibold">${brokerageEarnings >= 0 ? '+' : ''}${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
+
+                                    ${hasSecondEtf ? `
+                                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-[11px]">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-slate-300 font-medium truncate">${activeBrokerageAcc.instrument || 'ETF #1'}</span>
+                                                <span class="${etf1Profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${etf1Profit >= 0 ? '+' : ''}${formatCurrency(etf1Profit, accCurr)}</span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-slate-300 font-medium truncate">${activeBrokerageAcc.etf2Name}</span>
+                                                <span class="${etf2Profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${etf2Profit >= 0 ? '+' : ''}${formatCurrency(etf2Profit, accCurr)}</span>
+                                            </div>
+                                        </div>
+                                    ` : ''}
 
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
                                         <span class="text-slate-300">Total Market Valuation:</span>
                                         <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation, accCurr)}</span>
                                     </div>
                                 </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (widgetId === "fluctuationWidget") {
+                    const totalBal = vaultData.accounts.reduce((s, a) => s + Math.max(0, a.balance), 0);
+                    const weightedGrowthDenominator = vaultData.accounts.reduce((s, a) => {
+                        const bal = Math.max(0, a.balance);
+                        const gFactor = 1 + ((a.apy || 0) / 100);
+                        return s + (bal * gFactor);
+                    }, 0);
+
+                    const accountMetrics = vaultData.accounts.map(a => {
+                        const bal = Math.max(0, a.balance);
+                        const apy = a.apy || 0;
+                        const gFactor = 1 + (apy / 100);
+                        const weightPct = weightedGrowthDenominator > 0 ? (((bal * gFactor) / weightedGrowthDenominator) * 100) : 0;
+                        // Monthly expected growth + volatility band scaled by balance and growth rate
+                        const monthlyGrowth = bal * ((apy / 100) / 12) * fluctuationStressMult;
+                        const volBandPct = (apy > 0 ? Math.min(18, Math.max(2.5, apy * 0.9)) : 1.0) * fluctuationStressMult;
+                        const monthlySwingAmt = bal * ((volBandPct / 100) / Math.sqrt(12));
+                        return { ...a, weightPct, monthlyGrowth, monthlySwingAmt, volBandPct };
+                    });
+
+                    const totalMonthlySwing = accountMetrics.reduce((s, m) => s + m.monthlySwingAmt, 0);
+                    const totalMonthlyGrowth = accountMetrics.reduce((s, m) => s + m.monthlyGrowth, 0);
+
+                    widgetInnerHtml = `
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-wave-square text-indigo-400"></i> Account Fluctuations (Balance × Growth)</h2>
+                                    <p class="text-xs text-slate-400">Tracks expected monthly movement weighted by each account's balance size and APY growth rate.</p>
+                                </div>
+                                <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1 self-start sm:self-auto">
+                                    <button onclick="setFluctuationStress(0.75)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${fluctuationStressMult === 0.75 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">Calm (0.75×)</button>
+                                    <button onclick="setFluctuationStress(1.0)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${fluctuationStressMult === 1.0 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">Base (1.0×)</button>
+                                    <button onclick="setFluctuationStress(1.5)" class="px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${fluctuationStressMult === 1.5 ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}">High (1.5×)</button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Weighted Capital Base</span>
+                                    <div class="text-base font-bold text-white">${formatCurrency(totalBal)}</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Est. Monthly Growth Drift</span>
+                                    <div class="text-base font-bold text-emerald-400">+${formatCurrency(totalMonthlyGrowth)}/mo</div>
+                                </div>
+                                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+                                    <span class="text-[11px] text-slate-400">Est. Monthly Swing Band</span>
+                                    <div class="text-base font-bold text-amber-400">±${formatCurrency(totalMonthlySwing)}/mo</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5 pt-1">
+                                ${accountMetrics.map(m => `
+                                    <div class="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
+                                        <div class="flex items-center justify-between text-xs gap-2">
+                                            <div class="font-semibold text-white truncate">${m.name} <span class="text-[10px] text-slate-400 font-normal">(${formatCurrency(m.balance, m.currency)} · ${m.apy}% APY)</span></div>
+                                            <div class="text-right shrink-0">
+                                                <span class="text-indigo-300 font-semibold">${m.weightPct.toFixed(1)}% weight</span>
+                                                <span class="text-slate-500 mx-1">·</span>
+                                                <span class="text-amber-400 font-medium">±${formatCurrency(m.monthlySwingAmt, m.currency)}/mo</span>
+                                            </div>
+                                        </div>
+                                        <div class="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                                            <div class="bg-indigo-500 h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.max(2, m.weightPct))}%"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     `;
@@ -1276,7 +1360,7 @@
                             <div class="space-y-3 pt-2">
                                 <div class="flex flex-wrap justify-between gap-1 text-xs text-slate-400">
                                     <span>Base: <strong class="text-white" id="sim-live-marker">--</strong></span>
-                                    <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
+                                    <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months (0.0 Years) Ahead</strong></span>
                                     <span>Target: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
                                 </div>
                                 <input type="range" id="sim-months-slider" min="0" max="120" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
@@ -1436,7 +1520,6 @@
             const seed = getInstrumentSeed(instrumentName);
 
             let labels = [], dataPoints = [], returnText = "";
-            let baseMultiplier = 1 + ((seed % 15) / 100);
 
             if (timeframe === '1M') {
                 labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
@@ -1592,7 +1675,7 @@
             charts.acc = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: vaultData.accounts.map(a => a.name),
+                    labels: vaultData.accounts.map(a => `${a.name} (${a.currency || 'EUR'})`),
                     datasets: [{ data: vaultData.accounts.map(a => a.balance), backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6'], borderWidth: 0 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } } }
@@ -1610,7 +1693,7 @@
                     labels: ['Income', 'Expenses', 'VAT Deductible'],
                     datasets: [{ data: [inc, exp, vatExp], backgroundColor: ['#10b981', '#f43f5e', '#38bdf8'], borderRadius: 8 }]
                 },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a38b' }, grid: { color: '#1e293b' } } } }
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: '#94a3b8' }, grid: { display: false } }, y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } } } }
             });
         }
 
@@ -1692,7 +1775,8 @@
                     });
                 }
                 const basePrinci = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
-                const totalRolling = basePrinci + monthlyTransfers;
+                const etf2Cost = acc.etf2Name ? (parseFloat(acc.etf2Cost) || 0) : 0;
+                const totalRolling = basePrinci + monthlyTransfers + etf2Cost;
                 const accCurr = acc.currency || "EUR";
 
                 return `
@@ -1702,7 +1786,7 @@
                                 <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
                                 <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">${accCurr}</span>
                                 ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
-                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
+                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}${acc.etf2Name ? ' + ' + acc.etf2Name : ''}</span>` : ''}
                             </div>
                             <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
                             ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling, accCurr)}</p>` : ''}
@@ -1737,6 +1821,9 @@
                 document.getElementById("acc-balance").value = acc.balance;
                 document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
                 document.getElementById("acc-instrument").value = acc.instrument || "";
+                document.getElementById("acc-etf2-name").value = acc.etf2Name || "";
+                document.getElementById("acc-etf2-cost").value = acc.etf2Cost || "";
+                document.getElementById("acc-etf2-val").value = acc.etf2Val || "";
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
@@ -1746,6 +1833,9 @@
                 document.getElementById("acc-balance").value = "";
                 document.getElementById("acc-principal").value = "";
                 document.getElementById("acc-instrument").value = "";
+                document.getElementById("acc-etf2-name").value = "";
+                document.getElementById("acc-etf2-cost").value = "";
+                document.getElementById("acc-etf2-val").value = "";
             }
             toggleAccountTypeFields();
             document.getElementById("account-modal").classList.remove("hidden");
@@ -1760,13 +1850,16 @@
             const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
             const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
             const instrument = document.getElementById("acc-instrument").value.trim();
+            const etf2Name = document.getElementById("acc-etf2-name").value.trim();
+            const etf2Cost = parseFloat(document.getElementById("acc-etf2-cost").value) || 0;
+            const etf2Val = parseFloat(document.getElementById("acc-etf2-val").value) || 0;
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument;
+                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument; acc.etf2Name = etf2Name; acc.etf2Cost = etf2Cost; acc.etf2Val = etf2Val;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, apy });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, etf2Name, etf2Cost, etf2Val, apy });
             }
             closeModal("account-modal");
             await persistVault();
@@ -2078,7 +2171,6 @@
 
         function openCategoryModal() {
             document.getElementById("cat-name").value = "";
-            document.getElementById("category-modal").classList.add("hidden"); // fixed modal toggle
             document.getElementById("category-modal").classList.remove("hidden");
         }
 
