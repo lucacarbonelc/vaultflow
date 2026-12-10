@@ -138,7 +138,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Balances update automatically based on exact payment schedules.</p>
+                        <p class="text-xs text-slate-400">Balances and rolling capital update automatically based on transfer start dates and payment schedules.</p>
                     </div>
                     <button onclick="openAccountModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
@@ -153,7 +153,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base text-white">Cash Flow & Allocation Rules</h2>
-                        <p class="text-xs text-slate-400">Quarterly items trigger every 3 months; annual items once a year.</p>
+                        <p class="text-xs text-slate-400">Set start and end dates on transfers to track cumulative rolling capital accurately.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -174,7 +174,7 @@
                                 <tr>
                                     <th class="pb-3 font-medium">Title</th>
                                     <th class="pb-3 font-medium">Type / Category</th>
-                                    <th class="pb-3 font-medium">Account Flow / Splits</th>
+                                    <th class="pb-3 font-medium">Account Flow / Window</th>
                                     <th class="pb-3 font-medium">Cadence / Frequency</th>
                                     <th class="pb-3 font-medium text-right">Amount</th>
                                     <th class="pb-3 font-medium text-right">Actions</th>
@@ -285,7 +285,7 @@
     </div>
 
     <!-- MODALS -->
-    <!-- Account Modal (Blended APY + Uniform Holding Tabs + "Add Another Holding") -->
+    <!-- Account Modal -->
     <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
         <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-xl space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
@@ -364,7 +364,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Monthly ETF Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -378,6 +378,23 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount</label>
                         <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Start Date & End Date (Especially for Transfers, also available on entries) -->
+                <div id="cf-date-range-fields" class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
+                    <div class="text-[11px] font-semibold text-indigo-400 flex items-center gap-1.5">
+                        <i class="fa-regular fa-calendar-days"></i> Transfer / Schedule Window
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">Start Date</label>
+                            <input type="date" id="cf-start-date" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] text-slate-400 mb-1">End Date (Optional)</label>
+                            <input type="date" id="cf-end-date" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                        </div>
                     </div>
                 </div>
 
@@ -551,7 +568,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v30";
+        const STORAGE_KEY = "vaultflow_encrypted_v31";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -592,6 +609,11 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         }
 
+        function getTodayIsoDate() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
         function parseYearMonth(ymStr) {
             const [y, m] = ymStr.split('-').map(Number);
             return { year: y, month: m };
@@ -602,6 +624,47 @@
             month++;
             if (month > 12) { month = 1; year++; }
             return `${year}-${String(month).padStart(2, '0')}`;
+        }
+
+        // --- DATE-AWARE TRANSFER & ROLLING CAPITAL ENGINE ---
+        function isEntryActiveOnDate(cf, isoDateStr) {
+            if (!cf) return false;
+            if (cf.startDate && isoDateStr < cf.startDate) return false;
+            if (cf.endDate && isoDateStr > cf.endDate) return false;
+            return true;
+        }
+
+        function getAccruedTransferAmountSinceStart(cf, referenceIsoDate = null) {
+            if (!cf || cf.type !== 'transfer') return 0;
+            const refDate = referenceIsoDate || getTodayIsoDate();
+            const amt = parseFloat(cf.amount) || 0;
+            if (amt === 0) return 0;
+
+            if (!cf.startDate) {
+                return getMonthlyEquivalent(cf);
+            }
+
+            if (refDate < cf.startDate) {
+                return 0;
+            }
+
+            const effectiveEnd = (cf.endDate && cf.endDate < refDate) ? cf.endDate : refDate;
+            const [sy, sm] = cf.startDate.split('-').map(Number);
+            const [ey, em] = effectiveEnd.split('-').map(Number);
+            const monthsDiff = Math.max(1, ((ey - sy) * 12) + (em - sm) + 1);
+
+            if (cf.freq === 'one-time') {
+                return amt;
+            } else if (cf.freq === 'monthly') {
+                return amt * monthsDiff;
+            } else if (cf.freq === 'weekly') {
+                return amt * (monthsDiff * 4.333);
+            } else if (cf.freq === 'quarterly') {
+                return amt * Math.max(1, Math.floor((monthsDiff - 1) / 3) + 1);
+            } else if (cf.freq === 'annual') {
+                return amt * Math.max(1, Math.floor((monthsDiff - 1) / 12) + 1);
+            }
+            return amt * monthsDiff;
         }
 
         // --- CRYPTOGRAPHY ---
@@ -805,10 +868,12 @@
 
         function applyCashFlowCycleMonthByMonth(accountsList, targetYM) {
             let { year: targetY, month: targetM } = parseYearMonth(targetYM);
+            const monthCheckDate = `${targetYM}-15`;
             let totalNetDelta = 0;
 
             vaultData.cashflows.forEach(cf => {
                 if (cf.freq === 'one-time') return;
+                if (!isEntryActiveOnDate(cf, monthCheckDate)) return;
                 if (cf.freq === 'monthly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
                 else if (cf.freq === 'weekly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 4.333);
                 else if (cf.freq === 'quarterly' && targetM % 3 === 0) totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
@@ -822,6 +887,10 @@
             if (!vaultData.displayCurrency) vaultData.displayCurrency = "EUR";
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
             vaultData.activeWidgets = vaultData.activeWidgets.filter(id => id !== "fluctuationWidget");
+            vaultData.cashflows.forEach(cf => {
+                if (cf.startDate === undefined) cf.startDate = "";
+                if (cf.endDate === undefined) cf.endDate = "";
+            });
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
                 if (a.currency === undefined) a.currency = "EUR";
@@ -946,7 +1015,7 @@
         }
 
         function refreshAllViews() {
-            document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getCurrentYearMonth()}`;
+            document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getTodayIsoDate()}`;
             renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
@@ -1317,19 +1386,21 @@
                     }
                     const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '', holdings: [] };
                     
-                    let monthlyTransferToBrokerage = 0;
+                    let accruedTransferCapital = 0;
                     vaultData.cashflows.forEach(cf => {
                         if (cf.type === 'transfer' && cf.toAccount === activeBrokerageAcc.id) {
-                            monthlyTransferToBrokerage += getMonthlyEquivalent(cf);
+                            accruedTransferCapital += getAccruedTransferAmountSinceStart(cf);
                         }
                     });
 
                     const holdingsArr = Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
                     const hasHoldingsList = holdingsArr.length > 0;
 
-                    const totalRollingInvestedCapital = hasHoldingsList
-                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0) + monthlyTransferToBrokerage
-                        : ((activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance) + monthlyTransferToBrokerage);
+                    const baseInitialCapital = hasHoldingsList
+                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0)
+                        : (activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance);
+
+                    const totalRollingInvestedCapital = baseInitialCapital + accruedTransferCapital;
 
                     const brokerageValuation = hasHoldingsList
                         ? holdingsArr.reduce((s, h) => s + (parseFloat(h.currentCapital) || 0), 0)
@@ -1357,7 +1428,7 @@
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
-                                    <p class="text-xs text-slate-400">Select account below to review combined holding performance and rolling cost basis.</p>
+                                    <p class="text-xs text-slate-400">Rolling capital updates automatically from transfer start dates up to ${getTodayIsoDate()}.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
@@ -1434,7 +1505,7 @@
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
                                     <div class="space-y-1">
                                         <div class="font-bold text-xs text-white flex items-center justify-between">
-                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${holdingsArr.length > 1 ? 'Combined Holdings Profit & Cost Basis' : 'Rolling Cost Basis & Profit Tracker'}</span>
+                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${holdingsArr.length > 1 ? 'Combined Holdings Profit & Rolling Capital' : 'Rolling Cost Basis & Profit Tracker'}</span>
                                             <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-indigo-300 border border-slate-800">${accCurr} · Blended ${blendedApy.toFixed(2)}%</span>
                                         </div>
                                         <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
@@ -1444,7 +1515,7 @@
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
                                             <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital, accCurr)}</div>
-                                            <div class="text-[10px] text-slate-500">Initial + Transfers</div>
+                                            <div class="text-[10px] text-slate-500 truncate">Initial ${formatCurrency(baseInitialCapital, accCurr)} + ${formatCurrency(accruedTransferCapital, accCurr)} from start date</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Profit</span>
@@ -1835,17 +1906,19 @@
 
         function renderAccounts() {
             document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => {
-                let monthlyTransfers = 0;
+                let accruedTransfers = 0;
                 if (acc.type === 'Brokerage' || acc.type === 'Savings') {
                     vaultData.cashflows.forEach(cf => {
-                        if (cf.type === 'transfer' && cf.toAccount === acc.id) monthlyTransfers += getMonthlyEquivalent(cf);
+                        if (cf.type === 'transfer' && cf.toAccount === acc.id) {
+                            accruedTransfers += getAccruedTransferAmountSinceStart(cf);
+                        }
                     });
                 }
                 const holdingsArr = Array.isArray(acc.holdings) ? acc.holdings : [];
                 const basePrinci = holdingsArr.length > 0
                     ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0)
                     : (acc.investedCapital !== undefined ? acc.investedCapital : acc.balance);
-                const totalRolling = basePrinci + monthlyTransfers;
+                const totalRolling = basePrinci + accruedTransfers;
                 const accCurr = acc.currency || "EUR";
                 const holdingNames = holdingsArr.length > 0
                     ? holdingsArr.map(h => h.name).filter(Boolean).join(", ")
@@ -1993,6 +2066,13 @@
             document.getElementById("split-options-wrapper").classList.toggle("hidden", !enabled);
         }
 
+        function formatDateWindowLabel(cf) {
+            if (!cf.startDate && !cf.endDate) return "";
+            if (cf.startDate && cf.endDate) return `${cf.startDate} → ${cf.endDate}`;
+            if (cf.startDate) return `From ${cf.startDate}`;
+            return `Until ${cf.endDate}`;
+        }
+
         function renderCashflow() {
             let netOperatingRunRate = 0;
             let desktopRowsHtml = "";
@@ -2003,18 +2083,19 @@
                 if (cf.type === 'income') netOperatingRunRate += monthlyEquivalent;
                 else if (cf.type === 'expense') netOperatingRunRate -= monthlyEquivalent;
 
+                const windowLabel = formatDateWindowLabel(cf);
                 let accountFlowLabel = "", accountFlowPlain = "", typeBadge = "", amountColor = "", sign = "";
                 if (cf.type === "transfer") {
                     const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
                     const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
                     accountFlowPlain = `${fromAcc ? fromAcc.name : '?'} → ${toAcc ? toAcc.name : '?'}`;
-                    accountFlowLabel = `<span class="text-sky-400 font-medium">${accountFlowPlain}</span>`;
+                    accountFlowLabel = `<span class="text-sky-400 font-medium">${accountFlowPlain}</span>${windowLabel ? `<div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${windowLabel}</div>` : ''}`;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 text-[10px]">Transfer</span>`;
                     amountColor = "text-sky-400"; sign = "→ ";
                 } else {
                     const acc = vaultData.accounts.find(a => a.id === cf.account);
                     accountFlowPlain = acc ? acc.name : 'Unassigned';
-                    accountFlowLabel = accountFlowPlain;
+                    accountFlowLabel = `${accountFlowPlain}${windowLabel ? `<div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${windowLabel}</div>` : ''}`;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
@@ -2046,6 +2127,7 @@
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                     ${typeBadge}
                                     <span class="text-[11px] text-slate-400 capitalize">${cf.freq}</span>
+                                    ${windowLabel ? `<span class="text-[10px] text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded">${windowLabel}</span>` : ''}
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -2091,6 +2173,8 @@
                 document.getElementById("cf-title").value = cf.title;
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
+                document.getElementById("cf-start-date").value = cf.startDate || "";
+                document.getElementById("cf-end-date").value = cf.endDate || "";
                 document.getElementById("cf-freq").value = cf.freq;
                 document.getElementById("cf-vat-enabled").checked = cf.vatEnabled || false;
                 document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
@@ -2109,6 +2193,8 @@
                 document.getElementById("cf-title").value = "";
                 document.getElementById("cf-type").value = "transfer";
                 document.getElementById("cf-amount").value = "";
+                document.getElementById("cf-start-date").value = getTodayIsoDate();
+                document.getElementById("cf-end-date").value = "";
                 document.getElementById("cf-vat-enabled").checked = false;
                 document.getElementById("cf-inc-vat-enabled").checked = false;
                 document.getElementById("cf-split-enabled").checked = false;
@@ -2125,11 +2211,13 @@
             const title = document.getElementById("cf-title").value;
             const type = document.getElementById("cf-type").value;
             const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
+            const startDate = document.getElementById("cf-start-date").value || "";
+            const endDate = document.getElementById("cf-end-date").value || "";
             const freq = document.getElementById("cf-freq").value;
             if (!title) return;
 
             let entryObj = { 
-                id: id || ("cf_" + Date.now()), title, type, amount, freq,
+                id: id || ("cf_" + Date.now()), title, type, amount, startDate, endDate, freq,
                 vatEnabled: document.getElementById("cf-vat-enabled").checked,
                 vatRate: parseFloat(document.getElementById("cf-vat-rate").value) || 21,
                 incVatEnabled: document.getElementById("cf-inc-vat-enabled").checked,
