@@ -97,7 +97,7 @@
             <!-- Controls Bar: Dashboard Customize + Desktop Lock -->
             <div class="flex items-center justify-end gap-2 w-full sm:w-auto">
                 <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2 shrink-0">
-                    <i class="fa-solid fa-sliders text-indigo-400"></i> <span id="customize-btn-text">Customize Dashboard</span>
+                    <i class="fa-solid fa-sliders text-indigo-400"></i> <span class="hidden sm:inline" id="customize-btn-text">Customize Dashboard</span>
                 </button>
                 <button onclick="lockVault()" title="Lock Vault Now" class="hidden sm:flex px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition items-center gap-2 shrink-0">
                     <i class="fa-solid fa-lock text-rose-400"></i> <span>Lock Vault</span>
@@ -285,9 +285,9 @@
     </div>
 
     <!-- MODALS -->
-    <!-- Account Modal (Supports Multi-ETF Holdings for Brokerage) -->
+    <!-- Account Modal (Uniform Holding Tabs + "Add Another Holding") -->
     <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-lg space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-xl space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
             <input type="hidden" id="account-edit-id">
@@ -315,38 +315,39 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">APY (%)</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Account APY (%)</label>
                         <input type="number" step="0.01" id="acc-apy" placeholder="6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation</label>
-                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                </div>
-                <div id="acc-principal-wrapper" class="hidden space-y-3">
+
+                <div id="acc-non-brokerage-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Current Capital</label>
+                        <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div id="acc-savings-principal-field" class="hidden">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Capital</label>
                         <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Primary Investment Instrument / Assets</label>
-                        <input type="text" id="acc-instrument" placeholder="e.g. WPAB or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Holdings Section (Brokerage): Identical Holding Tabs + "Add Another Holding" -->
+                <div id="acc-holdings-section" class="hidden space-y-3 pt-1">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <label class="block text-xs font-semibold text-white">Holdings / Instruments</label>
+                            <p class="text-[11px] text-slate-400">Each holding has its own name, initial capital, current capital, and APY (%).</p>
+                        </div>
+                        <button type="button" onclick="addHoldingRow()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                            <i class="fa-solid fa-plus text-[10px]"></i> Add Another Holding
+                        </button>
                     </div>
 
-                    <!-- Optional Second ETF Holding for Combined Profit -->
-                    <div class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
-                        <div class="text-[11px] font-semibold text-indigo-400 uppercase">Second ETF Holding (Optional — Combines Profits)</div>
-                        <input type="text" id="acc-etf2-name" placeholder="Second ETF ticker/label (e.g. XWPA)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[10px] text-slate-400 mb-1">ETF #2 Cost Basis</label>
-                                <input type="number" step="0.01" id="acc-etf2-cost" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] text-slate-400 mb-1">ETF #2 Market Value</label>
-                                <input type="number" step="0.01" id="acc-etf2-val" placeholder="0.00" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500">
-                            </div>
-                        </div>
+                    <div id="holdings-rows-container" class="space-y-2.5"></div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-400">Account Totals from Holdings:</span>
+                        <span id="holdings-summary-readout" class="font-semibold text-indigo-300">Initial: 0 · Current: 0 · Blended APY: 0%</span>
                     </div>
                 </div>
             </div>
@@ -553,7 +554,7 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v28";
+        const STORAGE_KEY = "vaultflow_encrypted_v29";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
@@ -569,7 +570,7 @@
             accounts: [
                 { id: "acc_1", name: "Checking Account", type: "Checking", currency: "EUR", balance: 0.00, apy: 0.00 },
                 { id: "acc_2", name: "Savings Account", type: "Savings", currency: "EUR", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00, etf2Name: "", etf2Cost: 0.00, etf2Val: 0.00 }
+                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00, holdings: [] }
             ],
             cashflows: [],
             plans: [],
@@ -829,9 +830,27 @@
                 if (a.currency === undefined) a.currency = "EUR";
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
                 if (a.instrument === undefined) a.instrument = "";
-                if (a.etf2Name === undefined) a.etf2Name = "";
-                if (a.etf2Cost === undefined) a.etf2Cost = 0;
-                if (a.etf2Val === undefined) a.etf2Val = 0;
+                if (!Array.isArray(a.holdings)) {
+                    a.holdings = [];
+                    if (a.type === 'Brokerage' && (a.instrument || a.etf2Name)) {
+                        if (a.instrument) {
+                            a.holdings.push({
+                                name: a.instrument,
+                                initialCapital: a.investedCapital || 0,
+                                currentCapital: a.etf2Name ? Math.max(0, a.balance - (a.etf2Val || 0)) : a.balance,
+                                apy: a.apy || 0
+                            });
+                        }
+                        if (a.etf2Name) {
+                            a.holdings.push({
+                                name: a.etf2Name,
+                                initialCapital: a.etf2Cost || 0,
+                                currentCapital: a.etf2Val || 0,
+                                apy: a.apy || 0
+                            });
+                        }
+                    }
+                }
             });
             const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
             if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
@@ -975,6 +994,97 @@
         function setFluctuationStress(mult) {
             fluctuationStressMult = mult;
             renderOverviewDashboard();
+        }
+
+        // --- HOLDINGS TAB BUILDER (IDENTICAL LAYOUT FOR EVERY HOLDING) ---
+        function renderHoldingRowHtml(holding = { name: "", initialCapital: "", currentCapital: "", apy: "" }, index = 0) {
+            return `
+                <div class="holding-tab-card bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5" data-holding-index="${index}">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wide">Holding #${index + 1}</span>
+                        <button type="button" onclick="removeHoldingRow(this)" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-0.5 rounded-lg hover:bg-rose-500/10 transition" title="Remove Holding">
+                            <i class="fa-solid fa-trash mr-1"></i> Remove
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Holding Name</label>
+                            <input type="text" class="h-name w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. iShares MSCI World ETF" value="${holding.name || ''}" oninput="recalculateHoldingsSummary()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">APY (%)</label>
+                            <input type="number" step="0.01" class="h-apy w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. 6.7" value="${holding.apy !== undefined ? holding.apy : ''}" oninput="recalculateHoldingsSummary()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Initial Capital</label>
+                            <input type="number" step="0.01" class="h-initial w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="0.00" value="${holding.initialCapital !== undefined ? holding.initialCapital : ''}" oninput="recalculateHoldingsSummary()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Current Capital</label>
+                            <input type="number" step="0.01" class="h-current w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="0.00" value="${holding.currentCapital !== undefined ? holding.currentCapital : ''}" oninput="recalculateHoldingsSummary()">
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function refreshHoldingIndices() {
+            const cards = document.querySelectorAll("#holdings-rows-container .holding-tab-card");
+            cards.forEach((card, idx) => {
+                card.dataset.holdingIndex = idx;
+                const badge = card.querySelector("span.uppercase");
+                if (badge) badge.innerText = `Holding #${idx + 1}`;
+            });
+            recalculateHoldingsSummary();
+        }
+
+        function addHoldingRow(initialObj = null) {
+            const container = document.getElementById("holdings-rows-container");
+            const currentCount = container.querySelectorAll(".holding-tab-card").length;
+            container.insertAdjacentHTML("beforeend", renderHoldingRowHtml(initialObj || { name: "", initialCapital: "", currentCapital: "", apy: "" }, currentCount));
+            recalculateHoldingsSummary();
+        }
+
+        function removeHoldingRow(btnEl) {
+            const card = btnEl.closest(".holding-tab-card");
+            if (card) card.remove();
+            refreshHoldingIndices();
+        }
+
+        function collectHoldingsFromModal() {
+            const cards = document.querySelectorAll("#holdings-rows-container .holding-tab-card");
+            const list = [];
+            cards.forEach(card => {
+                const name = card.querySelector(".h-name").value.trim();
+                const initialCapital = parseFloat(card.querySelector(".h-initial").value) || 0;
+                const currentCapital = parseFloat(card.querySelector(".h-current").value) || 0;
+                const apy = parseFloat(card.querySelector(".h-apy").value) || 0;
+                if (name || initialCapital > 0 || currentCapital > 0 || apy > 0) {
+                    list.push({ name: name || "Unnamed Holding", initialCapital, currentCapital, apy });
+                }
+            });
+            return list;
+        }
+
+        function recalculateHoldingsSummary() {
+            const readout = document.getElementById("holdings-summary-readout");
+            if (!readout) return;
+            const accCurr = document.getElementById("acc-currency").value || "EUR";
+            const holdings = collectHoldingsFromModal();
+            if (holdings.length === 0) {
+                readout.innerText = "No holding tabs added — using account fields above.";
+                return;
+            }
+            const totalInit = holdings.reduce((s, h) => s + h.initialCapital, 0);
+            const totalCurr = holdings.reduce((s, h) => s + h.currentCapital, 0);
+            const weightedApy = totalCurr > 0
+                ? (holdings.reduce((s, h) => s + (h.currentCapital * h.apy), 0) / totalCurr)
+                : (holdings.reduce((s, h) => s + h.apy, 0) / holdings.length);
+
+            document.getElementById("acc-balance").value = totalCurr.toFixed(2);
+            document.getElementById("acc-principal").value = totalInit.toFixed(2);
+            document.getElementById("acc-apy").value = weightedApy.toFixed(2);
+            readout.innerText = `Initial: ${formatCurrency(totalInit, accCurr)} · Current: ${formatCurrency(totalCurr, accCurr)} · Blended APY: ${weightedApy.toFixed(2)}%`;
         }
 
         // --- DASHBOARD WIDGET SYSTEM ---
@@ -1123,7 +1233,7 @@
                     if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
                         vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
                     }
-                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '', etf2Name: '', etf2Cost: 0, etf2Val: 0 };
+                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '', holdings: [] };
                     
                     let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
@@ -1132,32 +1242,34 @@
                         }
                     });
 
-                    const hasSecondEtf = activeBrokerageAcc.etf2Name && activeBrokerageAcc.etf2Name.trim() !== "";
-                    const etf2Cost = hasSecondEtf ? (parseFloat(activeBrokerageAcc.etf2Cost) || 0) : 0;
-                    const etf2Val = hasSecondEtf ? (parseFloat(activeBrokerageAcc.etf2Val) || 0) : 0;
+                    const holdingsArr = Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
+                    const hasHoldingsList = holdingsArr.length > 0;
 
-                    const basePrincipal = activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance;
-                    const etf1RollingCost = basePrincipal + monthlyTransferToBrokerage;
-                    const etf1Valuation = hasSecondEtf ? Math.max(0, activeBrokerageAcc.balance - etf2Val) : activeBrokerageAcc.balance;
+                    const totalRollingInvestedCapital = hasHoldingsList
+                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0) + monthlyTransferToBrokerage
+                        : ((activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance) + monthlyTransferToBrokerage);
 
-                    const totalRollingInvestedCapital = etf1RollingCost + etf2Cost;
-                    const brokerageValuation = activeBrokerageAcc.balance;
+                    const brokerageValuation = hasHoldingsList
+                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.currentCapital) || 0), 0)
+                        : activeBrokerageAcc.balance;
+
                     const brokerageEarnings = brokerageValuation - totalRollingInvestedCapital;
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
 
-                    const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
-                    const hasTradableGraph = hasInstrument && isTradableEtfOrStock(activeBrokerageAcc.instrument);
-                    const accCurr = activeBrokerageAcc.currency || "EUR";
+                    const primaryInstrumentLabel = hasHoldingsList
+                        ? holdingsArr.map(h => h.name).filter(Boolean).join(" + ")
+                        : (activeBrokerageAcc.instrument || "");
 
-                    const etf1Profit = etf1Valuation - etf1RollingCost;
-                    const etf2Profit = etf2Val - etf2Cost;
+                    const hasInstrument = primaryInstrumentLabel.trim() !== "";
+                    const hasTradableGraph = !hasHoldingsList && hasInstrument && isTradableEtfOrStock(primaryInstrumentLabel);
+                    const accCurr = activeBrokerageAcc.currency || "EUR";
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
-                                    <p class="text-xs text-slate-400">Select account below to review performance, combined ETF profits, and rolling cost basis.</p>
+                                    <p class="text-xs text-slate-400">Select account below to review performance, combined holdings profits, and rolling cost basis.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
@@ -1192,9 +1304,9 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? activeBrokerageAcc.instrument : 'No Instrument Assigned'}
+                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? primaryInstrumentLabel : 'No Instrument Assigned'}
                                             </div>
-                                            <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
+                                            <div class="text-[10px] text-slate-400">${hasHoldingsList ? 'Multi-Holding Breakdown' : 'Asset Performance Tracker'}</div>
                                         </div>
                                         ${hasTradableGraph ? `
                                             <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
@@ -1216,17 +1328,36 @@
                                             <span>Source: justETF / Live Market Data</span>
                                             <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
                                         </div>
+                                    ` : hasHoldingsList ? `
+                                        <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+                                            ${holdingsArr.map(h => {
+                                                const hInit = parseFloat(h.initialCapital) || 0;
+                                                const hCurr = parseFloat(h.currentCapital) || 0;
+                                                const hProfit = hCurr - hInit;
+                                                return `
+                                                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs gap-2">
+                                                        <div class="min-w-0">
+                                                            <div class="font-semibold text-white truncate">${h.name || 'Holding'}</div>
+                                                            <div class="text-[10px] text-slate-400">Init: ${formatCurrency(hInit, accCurr)} · Curr: ${formatCurrency(hCurr, accCurr)} · ${h.apy || 0}% APY</div>
+                                                        </div>
+                                                        <div class="text-right shrink-0 font-bold ${hProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}">
+                                                            ${hProfit >= 0 ? '+' : ''}${formatCurrency(hProfit, accCurr)}
+                                                        </div>
+                                                    </div>
+                                                `;
+                                            }).join('')}
+                                        </div>
                                     ` : hasInstrument ? `
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-chart-pie text-indigo-400 text-xl"></i>
-                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${activeBrokerageAcc.instrument}</span></div>
+                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${primaryInstrumentLabel}</span></div>
                                             <p class="text-[11px] text-slate-400">Because this is a multi-asset allocation rather than a tradable justETF fund ticker, live historical charts are hidden.</p>
                                         </div>
                                     ` : `
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
                                             <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
-                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name or justETF ticker.</p>
+                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to add holdings or specify an instrument.</p>
                                         </div>
                                     `}
                                 </div>
@@ -1234,7 +1365,7 @@
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
                                     <div class="space-y-1">
                                         <div class="font-bold text-xs text-white flex items-center justify-between">
-                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${hasSecondEtf ? 'Combined ETFs Profit & Cost Basis' : 'Rolling Cost Basis & Profit Tracker'}</span>
+                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${holdingsArr.length > 1 ? 'Combined Holdings Profit & Cost Basis' : 'Rolling Cost Basis & Profit Tracker'}</span>
                                             <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-indigo-300 border border-slate-800">${accCurr}</span>
                                         </div>
                                         <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
@@ -1242,9 +1373,9 @@
                                     
                                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Cost</span>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
                                             <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital, accCurr)}</div>
-                                            <div class="text-[10px] text-slate-500">Base + Transfers${hasSecondEtf ? ' + ETF #2' : ''}</div>
+                                            <div class="text-[10px] text-slate-500">Initial + Transfers</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Profit</span>
@@ -1252,19 +1383,6 @@
                                             <div class="text-[10px] ${brokerageEarnings >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-semibold">${brokerageEarnings >= 0 ? '+' : ''}${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
-
-                                    ${hasSecondEtf ? `
-                                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-[11px]">
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-slate-300 font-medium truncate">${activeBrokerageAcc.instrument || 'ETF #1'}</span>
-                                                <span class="${etf1Profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${etf1Profit >= 0 ? '+' : ''}${formatCurrency(etf1Profit, accCurr)}</span>
-                                            </div>
-                                            <div class="flex items-center justify-between">
-                                                <span class="text-slate-300 font-medium truncate">${activeBrokerageAcc.etf2Name}</span>
-                                                <span class="${etf2Profit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold">${etf2Profit >= 0 ? '+' : ''}${formatCurrency(etf2Profit, accCurr)}</span>
-                                            </div>
-                                        </div>
-                                    ` : ''}
 
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
                                         <span class="text-slate-300">Total Market Valuation:</span>
@@ -1287,7 +1405,6 @@
                         const apy = a.apy || 0;
                         const gFactor = 1 + (apy / 100);
                         const weightPct = weightedGrowthDenominator > 0 ? (((bal * gFactor) / weightedGrowthDenominator) * 100) : 0;
-                        // Monthly expected growth + volatility band scaled by balance and growth rate
                         const monthlyGrowth = bal * ((apy / 100) / 12) * fluctuationStressMult;
                         const volBandPct = (apy > 0 ? Math.min(18, Math.max(2.5, apy * 0.9)) : 1.0) * fluctuationStressMult;
                         const monthlySwingAmt = bal * ((volBandPct / 100) / Math.sqrt(12));
@@ -1482,7 +1599,8 @@
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
 
             const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
-            if (activeBrokerageAcc && activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)) {
+            const holdingsArr = activeBrokerageAcc && Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
+            if (activeBrokerageAcc && holdingsArr.length === 0 && activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)) {
                 renderEtfPerformanceChart('1M');
             }
             runSimulation();
@@ -1774,10 +1892,15 @@
                         if (cf.type === 'transfer' && cf.toAccount === acc.id) monthlyTransfers += getMonthlyEquivalent(cf);
                     });
                 }
-                const basePrinci = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
-                const etf2Cost = acc.etf2Name ? (parseFloat(acc.etf2Cost) || 0) : 0;
-                const totalRolling = basePrinci + monthlyTransfers + etf2Cost;
+                const holdingsArr = Array.isArray(acc.holdings) ? acc.holdings : [];
+                const basePrinci = holdingsArr.length > 0
+                    ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0)
+                    : (acc.investedCapital !== undefined ? acc.investedCapital : acc.balance);
+                const totalRolling = basePrinci + monthlyTransfers;
                 const accCurr = acc.currency || "EUR";
+                const holdingNames = holdingsArr.length > 0
+                    ? holdingsArr.map(h => h.name).filter(Boolean).join(", ")
+                    : (acc.instrument || "");
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
@@ -1786,7 +1909,7 @@
                                 <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
                                 <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">${accCurr}</span>
                                 ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
-                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[160px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}${acc.etf2Name ? ' + ' + acc.etf2Name : ''}</span>` : ''}
+                                ${holdingNames ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[180px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${holdingNames}</span>` : ''}
                             </div>
                             <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
                             ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling, accCurr)}</p>` : ''}
@@ -1805,12 +1928,18 @@
 
         function toggleAccountTypeFields() {
             const type = document.getElementById("acc-type").value;
-            const principalWrapper = document.getElementById("acc-principal-wrapper");
-            principalWrapper.classList.toggle("hidden", type !== "Brokerage" && type !== "Savings");
+            const isBrokerage = type === "Brokerage";
+            const isSavings = type === "Savings";
+            document.getElementById("acc-holdings-section").classList.toggle("hidden", !isBrokerage);
+            document.getElementById("acc-non-brokerage-fields").classList.toggle("hidden", isBrokerage);
+            document.getElementById("acc-savings-principal-field").classList.toggle("hidden", !isSavings);
         }
 
         function openAccountModal(id = null) {
             document.getElementById("account-edit-id").value = id || "";
+            const holdingsContainer = document.getElementById("holdings-rows-container");
+            holdingsContainer.innerHTML = "";
+
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
                 document.getElementById("account-modal-title").innerText = "Edit Account";
@@ -1820,10 +1949,20 @@
                 document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
                 document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
-                document.getElementById("acc-instrument").value = acc.instrument || "";
-                document.getElementById("acc-etf2-name").value = acc.etf2Name || "";
-                document.getElementById("acc-etf2-cost").value = acc.etf2Cost || "";
-                document.getElementById("acc-etf2-val").value = acc.etf2Val || "";
+
+                const hList = Array.isArray(acc.holdings) ? acc.holdings : [];
+                if (hList.length > 0) {
+                    hList.forEach((h, idx) => {
+                        holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml(h, idx));
+                    });
+                } else if (acc.type === "Brokerage") {
+                    holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml({
+                        name: acc.instrument || "",
+                        initialCapital: acc.investedCapital !== undefined ? acc.investedCapital : "",
+                        currentCapital: acc.balance || "",
+                        apy: acc.apy || ""
+                    }, 0));
+                }
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
@@ -1832,12 +1971,10 @@
                 document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
                 document.getElementById("acc-principal").value = "";
-                document.getElementById("acc-instrument").value = "";
-                document.getElementById("acc-etf2-name").value = "";
-                document.getElementById("acc-etf2-cost").value = "";
-                document.getElementById("acc-etf2-val").value = "";
+                holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml({ name: "", initialCapital: "", currentCapital: "", apy: "" }, 0));
             }
             toggleAccountTypeFields();
+            recalculateHoldingsSummary();
             document.getElementById("account-modal").classList.remove("hidden");
         }
 
@@ -1846,20 +1983,31 @@
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
             const currency = document.getElementById("acc-currency").value;
-            const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
-            const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
-            const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
-            const instrument = document.getElementById("acc-instrument").value.trim();
-            const etf2Name = document.getElementById("acc-etf2-name").value.trim();
-            const etf2Cost = parseFloat(document.getElementById("acc-etf2-cost").value) || 0;
-            const etf2Val = parseFloat(document.getElementById("acc-etf2-val").value) || 0;
+            let apy = parseFloat(document.getElementById("acc-apy").value) || 0;
+            let balance = parseFloat(document.getElementById("acc-balance").value) || 0;
+            let investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
+            let holdings = [];
+            let instrument = "";
+
+            if (type === "Brokerage") {
+                holdings = collectHoldingsFromModal();
+                if (holdings.length > 0) {
+                    investedCapital = holdings.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0);
+                    balance = holdings.reduce((s, h) => s + (parseFloat(h.currentCapital) || 0), 0);
+                    apy = balance > 0
+                        ? Number((holdings.reduce((s, h) => s + ((parseFloat(h.currentCapital) || 0) * (parseFloat(h.apy) || 0)), 0) / balance).toFixed(2))
+                        : Number((holdings.reduce((s, h) => s + (parseFloat(h.apy) || 0), 0) / holdings.length).toFixed(2));
+                    instrument = holdings.map(h => h.name).filter(Boolean).join(", ");
+                }
+            }
+
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument; acc.etf2Name = etf2Name; acc.etf2Cost = etf2Cost; acc.etf2Val = etf2Val;
+                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument; acc.holdings = holdings;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, etf2Name, etf2Cost, etf2Val, apy });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, holdings, apy });
             }
             closeModal("account-modal");
             await persistVault();
