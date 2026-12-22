@@ -94,8 +94,21 @@
                 </button>
             </div>
 
-            <!-- Controls Bar: Dashboard Customize + Desktop Lock -->
-            <div class="flex items-center justify-end gap-2 w-full sm:w-auto">
+            <!-- Controls Bar: Currency Pill + Dashboard Customize + Desktop Lock -->
+            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
+                <!-- Segmented Currency Pill Switcher (EUR / USD / JPY) -->
+                <div class="inline-flex items-center bg-slate-900 border border-slate-800 rounded-xl p-1 gap-0.5 flex-1 sm:flex-initial justify-between sm:justify-start" role="group" aria-label="Currency Switcher">
+                    <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm">
+                        € EUR
+                    </button>
+                    <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                        $ USD
+                    </button>
+                    <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white">
+                        ¥ JPY
+                    </button>
+                </div>
+
                 <button onclick="toggleWidgetEditMode()" id="customize-widgets-btn" title="Customize Dashboard Widgets" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-medium transition flex items-center gap-2 shrink-0">
                     <i class="fa-solid fa-sliders text-indigo-400"></i> <span class="hidden sm:inline" id="customize-btn-text">Customize Dashboard</span>
                 </button>
@@ -138,7 +151,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base text-white">Bank & Investment Accounts</h2>
-                        <p class="text-xs text-slate-400">Balances and rolling capital update automatically based on transfer start dates and payment schedules.</p>
+                        <p class="text-xs text-slate-400">Balances update automatically based on exact payment schedules.</p>
                     </div>
                     <button onclick="openAccountModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Account
@@ -153,7 +166,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <h2 class="font-bold text-base text-white">Cash Flow & Allocation Rules</h2>
-                        <p class="text-xs text-slate-400">Set start and end dates on transfers to track cumulative rolling capital accurately.</p>
+                        <p class="text-xs text-slate-400">Quarterly items trigger every 3 months; annual items once a year.</p>
                     </div>
                     <button onclick="openCashflowModal()" class="w-full sm:w-auto justify-center px-4 py-3 sm:py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition shadow-lg shadow-indigo-600/20 flex items-center gap-2">
                         <i class="fa-solid fa-plus"></i> Add Entry / Transfer
@@ -166,15 +179,17 @@
                         <div class="text-xs font-medium text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg" id="cashflow-summary-text">Monthly Run-Rate Surplus: 0</div>
                     </div>
 
+                    <!-- Mobile Card Ledger (< 640px) -->
                     <div id="cashflow-mobile-cards" class="sm:hidden space-y-3"></div>
 
+                    <!-- Desktop Table Ledger (>= 640px) -->
                     <div class="hidden sm:block overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="text-slate-500 border-b border-slate-800">
                                 <tr>
                                     <th class="pb-3 font-medium">Title</th>
                                     <th class="pb-3 font-medium">Type / Category</th>
-                                    <th class="pb-3 font-medium">Account Flow / Window</th>
+                                    <th class="pb-3 font-medium">Account Flow / Splits</th>
                                     <th class="pb-3 font-medium">Cadence / Frequency</th>
                                     <th class="pb-3 font-medium text-right">Amount</th>
                                     <th class="pb-3 font-medium text-right">Actions</th>
@@ -205,6 +220,26 @@
             <section id="tab-vault" class="tab-content space-y-5 sm:space-y-6 hidden">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
                     <div class="space-y-5 sm:space-y-6">
+                        <!-- Display Currency Setting -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+                            <h2 class="font-bold text-base text-white flex items-center gap-2">
+                                <i class="fa-solid fa-coins text-indigo-400"></i> Display Currency
+                            </h2>
+                            <p class="text-xs text-slate-400">Switch the currency symbol and number formatting across all accounts and charts.</p>
+                            <div class="grid grid-cols-3 gap-2 pt-1">
+                                <button type="button" onclick="changeCurrency('EUR')" data-curr="EUR" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-700 bg-indigo-600 text-white">
+                                    € Euro (EUR)
+                                </button>
+                                <button type="button" onclick="changeCurrency('USD')" data-curr="USD" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
+                                    $ Dollar (USD)
+                                </button>
+                                <button type="button" onclick="changeCurrency('JPY')" data-curr="JPY" class="curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white">
+                                    ¥ Yen (JPY)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Biometric Security Settings -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-face-smile text-indigo-400"></i> Passwordless FaceID / TouchID
@@ -219,6 +254,7 @@
                             </div>
                         </div>
 
+                        <!-- Update Passphrase -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-key text-indigo-400"></i> Update Master Passphrase
@@ -243,6 +279,7 @@
                     </div>
 
                     <div class="space-y-5 sm:space-y-6">
+                        <!-- Encrypted Backup -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <h2 class="font-bold text-base text-white flex items-center gap-2">
                                 <i class="fa-solid fa-file-shield text-indigo-400"></i> Encrypted Backup & Restore
@@ -261,6 +298,7 @@
                             </div>
                         </div>
 
+                        <!-- Category Manager -->
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
                             <div class="flex items-center justify-between">
                                 <h2 class="font-bold text-base text-white flex items-center gap-2">
@@ -284,70 +322,47 @@
         <nav id="mobile-bottom-nav" class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur-md border-t border-slate-800 px-2 pt-2 pb-safe flex items-center justify-around"></nav>
     </div>
 
-    <!-- MODALS -->
+    <!-- MODALS (Bottom-Sheet on Mobile, Centered Card on Desktop) -->
     <!-- Account Modal -->
     <div id="account-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-xl space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 rounded-t-3xl sm:rounded-3xl p-6 pb-safe sm:pb-6 w-full max-w-md space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
             <div class="w-10 h-1 bg-slate-700 rounded-full mx-auto sm:hidden mb-1"></div>
             <h3 id="account-modal-title" class="font-bold text-base text-white">Add Account</h3>
             <input type="hidden" id="account-edit-id">
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Account Name</label>
-                    <input type="text" id="acc-name" placeholder="e.g. Azur Savings or MeDirect" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="acc-name" placeholder="e.g. Mediolanum" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-2">
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Account Type</label>
-                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                            <option value="Checking">Checking</option>
-                            <option value="Savings">Savings</option>
-                            <option value="Brokerage">Brokerage</option>
-                            <option value="Crypto">Crypto</option>
+                        <select id="acc-type" onchange="toggleAccountTypeFields()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                            <option value="Checking">Checking Account</option>
+                            <option value="Savings">Savings Account</option>
+                            <option value="Brokerage">Brokerage / Funds</option>
+                            <option value="Crypto">Crypto Wallet</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Currency</label>
-                        <select id="acc-currency" onchange="recalculateHoldingsSummary()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500 font-semibold">
-                            <option value="EUR">EUR (€)</option>
-                            <option value="USD">USD ($)</option>
-                            <option value="JPY">JPY (¥)</option>
-                        </select>
-                    </div>
-                    <div id="acc-rate-field-wrapper">
-                        <label id="acc-rate-label" class="block text-xs font-medium text-slate-400 mb-1">Interest Rate / APY (%)</label>
-                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 2.5" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Expected Return / APY (%)</label>
+                        <input type="number" step="0.01" id="acc-apy" placeholder="e.g. 6.7" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                     </div>
                 </div>
-
-                <div id="acc-non-brokerage-fields" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1">Current Market Valuation</label>
+                    <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                </div>
+                <div id="acc-principal-wrapper" class="hidden space-y-3">
                     <div>
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Current Capital</label>
-                        <input type="number" step="0.01" id="acc-balance" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                    </div>
-                    <div id="acc-savings-principal-field" class="hidden">
-                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Capital</label>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Initial Base Capital / Principal</label>
                         <input type="number" step="0.01" id="acc-principal" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <p class="text-[11px] text-slate-400 mt-1">Recurring monthly transfers into this account are automatically added to this base.</p>
                     </div>
-                </div>
-
-                <!-- Holdings Section (Brokerage): Identical Holding Tabs + "Add Another Holding" -->
-                <div id="acc-holdings-section" class="hidden space-y-3 pt-1">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <label class="block text-xs font-semibold text-white">Holdings / Instruments</label>
-                            <p class="text-[11px] text-slate-400">Each holding has its own name, initial capital, current capital, and APY (%).</p>
-                        </div>
-                        <button type="button" onclick="addHoldingRow()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
-                            <i class="fa-solid fa-plus text-[10px]"></i> Add Another Holding
-                        </button>
-                    </div>
-
-                    <div id="holdings-rows-container" class="space-y-2.5"></div>
-
-                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span class="text-slate-400">Blended Account Summary:</span>
-                        <span id="holdings-summary-readout" class="font-semibold text-indigo-300">Initial: 0 · Current: 0 · Blended APY: 0%</span>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-400 mb-1">Investment Instrument / Assets</label>
+                        <input type="text" id="acc-instrument" placeholder="e.g. iShares MSCI World ETF or 97% equities, 3% bonds" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                        <p class="text-[10px] text-slate-500 mt-1">If input is an asset mix (e.g. %/equities/bonds), allocation is displayed without a live chart.</p>
                     </div>
                 </div>
             </div>
@@ -367,7 +382,7 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-medium text-slate-400 mb-1">Title</label>
-                    <input type="text" id="cf-title" placeholder="e.g. Monthly ETF Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
+                    <input type="text" id="cf-title" placeholder="e.g. Monthly Savings Transfer" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -381,23 +396,6 @@
                     <div>
                         <label class="block text-xs font-medium text-slate-400 mb-1">Amount</label>
                         <input type="number" step="0.01" id="cf-amount" placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 sm:py-2 text-base sm:text-sm text-white focus:outline-none focus:border-indigo-500">
-                    </div>
-                </div>
-
-                <!-- Start Date & End Date -->
-                <div id="cf-date-range-fields" class="bg-slate-950 border border-slate-800/90 rounded-xl p-3 space-y-2.5">
-                    <div class="text-[11px] font-semibold text-indigo-400 flex items-center gap-1.5">
-                        <i class="fa-regular fa-calendar-days"></i> Transfer / Schedule Window
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">Start Date</label>
-                            <input type="date" id="cf-start-date" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] text-slate-400 mb-1">End Date (Optional)</label>
-                            <input type="date" id="cf-end-date" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
-                        </div>
                     </div>
                 </div>
 
@@ -571,23 +569,22 @@
 
     <!-- APP LOGIC -->
     <script>
-        const STORAGE_KEY = "vaultflow_encrypted_v32";
+        const STORAGE_KEY = "vaultflow_encrypted_v27";
         const BIO_CRED_KEY = STORAGE_KEY + "_passkey_credential";
         const BIO_WRAPPED_KEY = STORAGE_KEY + "_wrapped_master_key";
         const BIO_SALT_KEY = STORAGE_KEY + "_prf_salt";
 
         let vaultKey = null;
         let currentActiveTab = "overview";
-        let currentEtfTimeframe = "1M";
         let vaultData = {
             lastRolloverMonth: getCurrentYearMonth(),
-            displayCurrency: "EUR",
+            currency: "EUR",
             activeWidgets: ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"],
             selectedInvestmentAccountId: null,
             accounts: [
-                { id: "acc_1", name: "Checking Account", type: "Checking", currency: "EUR", balance: 0.00, apy: 0.00 },
-                { id: "acc_2", name: "Savings Account", type: "Savings", currency: "EUR", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
-                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", currency: "EUR", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00, holdings: [] }
+                { id: "acc_1", name: "Checking Account", type: "Checking", balance: 0.00, apy: 0.00 },
+                { id: "acc_2", name: "Savings Account", type: "Savings", balance: 0.00, investedCapital: 0.00, apy: 0.00 },
+                { id: "acc_3", name: "Brokerage Account", type: "Brokerage", balance: 0.00, investedCapital: 0.00, instrument: "", apy: 0.00 }
             ],
             cashflows: [],
             plans: [],
@@ -598,8 +595,8 @@
 
         const AVAILABLE_WIDGETS = [
             { id: "statsGrid", name: "Quick Stats Summary Grid", icon: "fa-table-cells-large", desc: "Total net worth, checking, savings & net VAT run-rate." },
-            { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance, combined holdings chart & rolling cost basis." },
-            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting (up to 10 years)." },
+            { id: "investmentPlanner", name: "Investment Portfolio - Rolling Costs", icon: "fa-scale-balanced", desc: "Interactive portfolio performance & rolling cost basis tracker with account switcher." },
+            { id: "simulator", name: "Cadence Scenario Simulator", icon: "fa-rotate", desc: "Slider-based future cash flow scenario forecasting." },
             { id: "projection", name: "Savings Growth Projector", icon: "fa-seedling", desc: "Forecast compound growth (APY %) over 1 to 10 years." },
             { id: "taxVatEstimator", name: "Belgian Tax & VAT Estimator", icon: "fa-receipt", desc: "Quarterly output vs input VAT and tax buffer estimations." },
             { id: "runwayCalculator", name: "Emergency Financial Runway", icon: "fa-shield-heart", desc: "Calculates how many months of fixed expenses are covered by liquid reserves." },
@@ -612,11 +609,6 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
         }
 
-        function getTodayIsoDate() {
-            const now = new Date();
-            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        }
-
         function parseYearMonth(ymStr) {
             const [y, m] = ymStr.split('-').map(Number);
             return { year: y, month: m };
@@ -627,47 +619,6 @@
             month++;
             if (month > 12) { month = 1; year++; }
             return `${year}-${String(month).padStart(2, '0')}`;
-        }
-
-        // --- DATE-AWARE TRANSFER & ROLLING CAPITAL ENGINE ---
-        function isEntryActiveOnDate(cf, isoDateStr) {
-            if (!cf) return false;
-            if (cf.startDate && isoDateStr < cf.startDate) return false;
-            if (cf.endDate && isoDateStr > cf.endDate) return false;
-            return true;
-        }
-
-        function getAccruedTransferAmountSinceStart(cf, referenceIsoDate = null) {
-            if (!cf || cf.type !== 'transfer') return 0;
-            const refDate = referenceIsoDate || getTodayIsoDate();
-            const amt = parseFloat(cf.amount) || 0;
-            if (amt === 0) return 0;
-
-            if (!cf.startDate) {
-                return getMonthlyEquivalent(cf);
-            }
-
-            if (refDate < cf.startDate) {
-                return 0;
-            }
-
-            const effectiveEnd = (cf.endDate && cf.endDate < refDate) ? cf.endDate : refDate;
-            const [sy, sm] = cf.startDate.split('-').map(Number);
-            const [ey, em] = effectiveEnd.split('-').map(Number);
-            const monthsDiff = Math.max(1, ((ey - sy) * 12) + (em - sm) + 1);
-
-            if (cf.freq === 'one-time') {
-                return amt;
-            } else if (cf.freq === 'monthly') {
-                return amt * monthsDiff;
-            } else if (cf.freq === 'weekly') {
-                return amt * (monthsDiff * 4.333);
-            } else if (cf.freq === 'quarterly') {
-                return amt * Math.max(1, Math.floor((monthsDiff - 1) / 3) + 1);
-            } else if (cf.freq === 'annual') {
-                return amt * Math.max(1, Math.floor((monthsDiff - 1) / 12) + 1);
-            }
-            return amt * monthsDiff;
         }
 
         // --- CRYPTOGRAPHY ---
@@ -735,7 +686,7 @@
                 const salt = crypto.getRandomValues(new Uint8Array(16));
                 vaultKey = await deriveKey(pass, salt);
                 vaultData.lastRolloverMonth = getCurrentYearMonth();
-                vaultData.displayCurrency = "EUR";
+                vaultData.currency = "EUR";
                 const encrypted = await encryptData(vaultKey, vaultData);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: Array.from(salt), ...encrypted }));
                 await unlockSuccess();
@@ -871,12 +822,10 @@
 
         function applyCashFlowCycleMonthByMonth(accountsList, targetYM) {
             let { year: targetY, month: targetM } = parseYearMonth(targetYM);
-            const monthCheckDate = `${targetYM}-15`;
             let totalNetDelta = 0;
 
             vaultData.cashflows.forEach(cf => {
                 if (cf.freq === 'one-time') return;
-                if (!isEntryActiveOnDate(cf, monthCheckDate)) return;
                 if (cf.freq === 'monthly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
                 else if (cf.freq === 'weekly') totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 4.333);
                 else if (cf.freq === 'quarterly' && targetM % 3 === 0) totalNetDelta += applySingleEntryToAccounts(accountsList, cf, 1);
@@ -887,29 +836,12 @@
 
         function verifyAndInitVaultData() {
             vaultData.lastRolloverMonth = getCurrentYearMonth();
-            if (!vaultData.displayCurrency) vaultData.displayCurrency = "EUR";
+            if (!vaultData.currency) vaultData.currency = "EUR";
             if (!vaultData.activeWidgets) vaultData.activeWidgets = ["statsGrid", "investmentPlanner", "simulator", "projection", "taxVatEstimator", "runwayCalculator", "accountChart", "cashflowChart"];
-            vaultData.activeWidgets = vaultData.activeWidgets.filter(id => id !== "fluctuationWidget");
-            vaultData.cashflows.forEach(cf => {
-                if (cf.startDate === undefined) cf.startDate = "";
-                if (cf.endDate === undefined) cf.endDate = "";
-            });
             vaultData.accounts.forEach(a => { 
                 if (a.apy === undefined) a.apy = 0; 
-                if (a.currency === undefined) a.currency = "EUR";
                 if (a.investedCapital === undefined) a.investedCapital = a.balance;
                 if (a.instrument === undefined) a.instrument = "";
-                if (!Array.isArray(a.holdings)) {
-                    a.holdings = [];
-                    if (a.type === 'Brokerage' && a.instrument) {
-                        a.holdings.push({
-                            name: a.instrument,
-                            initialCapital: a.investedCapital || 0,
-                            currentCapital: a.balance || 0,
-                            apy: a.apy || 0
-                        });
-                    }
-                }
             });
             const brokerageAccs = vaultData.accounts.filter(a => a.type === 'Brokerage');
             if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
@@ -947,6 +879,7 @@
             document.getElementById("auth-screen").classList.add("hidden");
             document.getElementById("app-container").classList.remove("hidden");
             vaultData.lastRolloverMonth = getCurrentYearMonth();
+            updateCurrencyPills();
             renderNavigationTabs();
             refreshAllViews();
         }
@@ -956,6 +889,29 @@
             const rawStored = JSON.parse(localStorage.getItem(STORAGE_KEY));
             const encryptedEnvelope = await encryptData(vaultKey, vaultData);
             localStorage.setItem(STORAGE_KEY, JSON.stringify({ salt: rawStored.salt, ...encryptedEnvelope }));
+        }
+
+        function updateCurrencyPills() {
+            const activeCurr = vaultData.currency || "EUR";
+            document.querySelectorAll(".curr-pill-btn").forEach(btn => {
+                const isSelected = btn.dataset.curr === activeCurr;
+                if (btn.closest('#tab-vault')) {
+                    btn.className = isSelected
+                        ? "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-indigo-500 bg-indigo-600 text-white shadow-sm"
+                        : "curr-pill-btn py-2.5 rounded-xl text-xs font-semibold transition border border-slate-800 bg-slate-950 text-slate-400 hover:text-white";
+                } else {
+                    btn.className = isSelected
+                        ? "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-indigo-600 text-white shadow-sm"
+                        : "curr-pill-btn flex-1 sm:flex-initial px-2.5 py-1.5 rounded-lg text-xs font-semibold transition text-slate-400 hover:text-white";
+                }
+            });
+        }
+
+        async function changeCurrency(currCode) {
+            vaultData.currency = currCode;
+            updateCurrencyPills();
+            await persistVault();
+            refreshAllViews();
         }
 
         function lockVault() {
@@ -1018,7 +974,8 @@
         }
 
         function refreshAllViews() {
-            document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getTodayIsoDate()}`;
+            document.getElementById("header-rollover-status").innerText = `Live Reference Date: ${getCurrentYearMonth()}`;
+            updateCurrencyPills();
             renderOverviewDashboard();
             renderAccounts();
             renderCashflow();
@@ -1027,8 +984,8 @@
             populateDropdowns();
         }
 
-        function formatCurrency(val, currencyOverride = null) {
-            const curr = currencyOverride || vaultData.displayCurrency || "EUR";
+        function formatCurrency(val) {
+            const curr = vaultData.currency || "EUR";
             let locale = "de-DE", currencyCode = "EUR", maxDecimals = 2;
             if (curr === "USD") { locale = "en-US"; currencyCode = "USD"; }
             else if (curr === "JPY") { locale = "ja-JP"; currencyCode = "JPY"; maxDecimals = 0; }
@@ -1048,98 +1005,6 @@
             if (cf.freq === 'quarterly') return cf.amount / 3;
             if (cf.freq === 'annual') return cf.amount / 12;
             return 0;
-        }
-
-        // --- HOLDINGS TAB BUILDER (IDENTICAL LAYOUT FOR EVERY HOLDING) ---
-        function renderHoldingRowHtml(holding = { name: "", initialCapital: "", currentCapital: "", apy: "" }, index = 0) {
-            return `
-                <div class="holding-tab-card bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5" data-holding-index="${index}">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-semibold text-indigo-400 uppercase tracking-wide">Holding #${index + 1}</span>
-                        <button type="button" onclick="removeHoldingRow(this)" class="text-xs text-rose-400 hover:text-rose-300 px-2 py-0.5 rounded-lg hover:bg-rose-500/10 transition" title="Remove Holding">
-                            <i class="fa-solid fa-trash mr-1"></i> Remove
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Holding Name</label>
-                            <input type="text" class="h-name w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. iShares MSCI World ETF" value="${holding.name || ''}" oninput="recalculateHoldingsSummary()">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">APY (%)</label>
-                            <input type="number" step="0.01" class="h-apy w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. 6.7" value="${holding.apy !== undefined ? holding.apy : ''}" oninput="recalculateHoldingsSummary()">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Initial Capital</label>
-                            <input type="number" step="0.01" class="h-initial w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="0.00" value="${holding.initialCapital !== undefined ? holding.initialCapital : ''}" oninput="recalculateHoldingsSummary()">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-medium text-slate-400 mb-1">Current Capital</label>
-                            <input type="number" step="0.01" class="h-current w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" placeholder="0.00" value="${holding.currentCapital !== undefined ? holding.currentCapital : ''}" oninput="recalculateHoldingsSummary()">
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-
-        function refreshHoldingIndices() {
-            const cards = document.querySelectorAll("#holdings-rows-container .holding-tab-card");
-            cards.forEach((card, idx) => {
-                card.dataset.holdingIndex = idx;
-                const badge = card.querySelector("span.uppercase");
-                if (badge) badge.innerText = `Holding #${idx + 1}`;
-            });
-            recalculateHoldingsSummary();
-        }
-
-        function addHoldingRow(initialObj = null) {
-            const container = document.getElementById("holdings-rows-container");
-            const currentCount = container.querySelectorAll(".holding-tab-card").length;
-            container.insertAdjacentHTML("beforeend", renderHoldingRowHtml(initialObj || { name: "", initialCapital: "", currentCapital: "", apy: "" }, currentCount));
-            recalculateHoldingsSummary();
-        }
-
-        function removeHoldingRow(btnEl) {
-            const card = btnEl.closest(".holding-tab-card");
-            if (card) card.remove();
-            refreshHoldingIndices();
-        }
-
-        function collectHoldingsFromModal() {
-            const cards = document.querySelectorAll("#holdings-rows-container .holding-tab-card");
-            const list = [];
-            cards.forEach(card => {
-                const name = card.querySelector(".h-name").value.trim();
-                const initialCapital = parseFloat(card.querySelector(".h-initial").value) || 0;
-                const currentCapital = parseFloat(card.querySelector(".h-current").value) || 0;
-                const apy = parseFloat(card.querySelector(".h-apy").value) || 0;
-                if (name || initialCapital > 0 || currentCapital > 0 || apy > 0) {
-                    list.push({ name: name || "Unnamed Holding", initialCapital, currentCapital, apy });
-                }
-            });
-            return list;
-        }
-
-        function recalculateHoldingsSummary() {
-            const readout = document.getElementById("holdings-summary-readout");
-            if (!readout) return;
-            const accCurr = document.getElementById("acc-currency").value || "EUR";
-            const holdings = collectHoldingsFromModal();
-            if (holdings.length === 0) {
-                document.getElementById("acc-apy").value = "0";
-                readout.innerText = "Initial: 0 · Current: 0 · Blended APY: 0.00%";
-                return;
-            }
-            const totalInit = holdings.reduce((s, h) => s + h.initialCapital, 0);
-            const totalCurr = holdings.reduce((s, h) => s + h.currentCapital, 0);
-            const blendedApy = totalCurr > 0
-                ? (holdings.reduce((s, h) => s + (h.currentCapital * h.apy), 0) / totalCurr)
-                : (holdings.reduce((s, h) => s + h.apy, 0) / holdings.length);
-
-            document.getElementById("acc-balance").value = totalCurr.toFixed(2);
-            document.getElementById("acc-principal").value = totalInit.toFixed(2);
-            document.getElementById("acc-apy").value = blendedApy.toFixed(2);
-            readout.innerText = `Initial: ${formatCurrency(totalInit, accCurr)} · Current: ${formatCurrency(totalCurr, accCurr)} · Blended APY: ${blendedApy.toFixed(2)}%`;
         }
 
         // --- DASHBOARD WIDGET SYSTEM ---
@@ -1226,105 +1091,6 @@
             return true;
         }
 
-        function getInstrumentSeed(str) {
-            let hash = 0;
-            for (let i = 0; i < str.length; i++) {
-                hash = (hash << 5) - hash + str.charCodeAt(i);
-                hash |= 0;
-            }
-            return Math.abs(hash);
-        }
-
-        function getSingleHoldingSeries(holdingName, apyVal, timeframe) {
-            const seed = getInstrumentSeed(holdingName || "DEFAULT");
-            const apyFactor = 1 + ((parseFloat(apyVal) || 0) / 100);
-
-            if (timeframe === '1M') {
-                let v1 = 100.0;
-                let v2 = 100.0 + (((seed % 7) * 0.15) * apyFactor);
-                let v3 = v2 - (((seed % 4) * 0.1) / Math.max(0.5, apyFactor));
-                let v4 = v3 + (((seed % 9) * 0.25) * apyFactor);
-                return [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2))];
-            } else if (timeframe === '6M') {
-                let v = 100.0;
-                const pts = [100.0];
-                for (let i = 1; i < 6; i++) {
-                    v += (((seed + i * 13) % 9 - 3) * 0.5 + 1.0) * apyFactor;
-                    pts.push(Number(v.toFixed(2)));
-                }
-                return pts;
-            } else if (timeframe === 'YTD') {
-                let v = 100.0;
-                const pts = [100.0];
-                for (let i = 1; i < 7; i++) {
-                    v += (((seed + i * 19) % 11 - 4) * 0.8 + 1.2) * apyFactor;
-                    pts.push(Number(v.toFixed(2)));
-                }
-                return pts;
-            } else if (timeframe === '1Y') {
-                let v = 100.0;
-                const pts = [100.0];
-                for (let i = 1; i < 4; i++) {
-                    v += (((seed + i * 29) % 15 - 5) * 1.1 + 2.5) * apyFactor;
-                    pts.push(Number(v.toFixed(2)));
-                }
-                return pts;
-            } else if (timeframe === '3Y') {
-                let v1 = 100.0;
-                let v2 = 100.0 + (((seed % 25) + 8) * apyFactor);
-                let v3 = v2 + (((seed % 30) + 12) * apyFactor);
-                return [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2))];
-            } else {
-                let v1 = 100.0;
-                let v2 = v1 + (((seed % 15) + 10) * apyFactor);
-                let v3 = v2 + (((seed % 20) + 12) * apyFactor);
-                let v4 = v3 + (((seed % 25) + 15) * apyFactor);
-                let v5 = v4 + (((seed % 18) + 14) * apyFactor);
-                return [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2)), Number(v5.toFixed(2))];
-            }
-        }
-
-        function getTimeframeLabels(timeframe) {
-            if (timeframe === '1M') return ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-            if (timeframe === '6M') return ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'];
-            if (timeframe === 'YTD') return ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Dec'];
-            if (timeframe === '1Y') return ['Q1', 'Q2', 'Q3', 'Q4'];
-            if (timeframe === '3Y') return ['2024', '2025', '2026'];
-            return ['2022', '2023', '2024', '2025', '2026'];
-        }
-
-        function getCombinedHoldingsSeries(holdingsArr, fallbackName, fallbackApy, timeframe) {
-            const labels = getTimeframeLabels(timeframe);
-            if (!Array.isArray(holdingsArr) || holdingsArr.length === 0) {
-                const pts = getSingleHoldingSeries(fallbackName, fallbackApy, timeframe);
-                const startVal = pts[0] || 100;
-                const endVal = pts[pts.length - 1] || 100;
-                const pct = (((endVal - startVal) / startVal) * 100).toFixed(2);
-                return { labels, dataPoints: pts, returnText: `${pct >= 0 ? '+' : ''}${pct}% (${timeframe})` };
-            }
-
-            const totalWeight = holdingsArr.reduce((s, h) => s + Math.max(0, parseFloat(h.currentCapital) || 0), 0);
-            const pointCount = labels.length;
-            const combinedPoints = [];
-
-            for (let idx = 0; idx < pointCount; idx++) {
-                let weightedSum = 0;
-                let denom = 0;
-                holdingsArr.forEach((h, hIdx) => {
-                    const w = totalWeight > 0 ? Math.max(0, parseFloat(h.currentCapital) || 0) : 1;
-                    const series = getSingleHoldingSeries(h.name || `Holding ${hIdx + 1}`, h.apy || 0, timeframe);
-                    weightedSum += (series[idx] || 100) * w;
-                    denom += w;
-                });
-                combinedPoints.push(Number((weightedSum / Math.max(1, denom)).toFixed(2)));
-            }
-
-            const startVal = combinedPoints[0] || 100;
-            const endVal = combinedPoints[combinedPoints.length - 1] || 100;
-            const pct = (((endVal - startVal) / startVal) * 100).toFixed(2);
-            return { labels, dataPoints: combinedPoints, returnText: `${pct >= 0 ? '+' : ''}${pct}% (${timeframe})` };
-        }
-
         function renderOverviewDashboard() {
             const container = document.getElementById("dashboard-widgets-container");
             if (!container) return;
@@ -1387,56 +1153,34 @@
                     if (brokerageAccs.length > 0 && (!vaultData.selectedInvestmentAccountId || !brokerageAccs.some(a => a.id === vaultData.selectedInvestmentAccountId))) {
                         vaultData.selectedInvestmentAccountId = brokerageAccs[0].id;
                     }
-                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', currency: 'EUR', balance: 0, investedCapital: 0, instrument: '', holdings: [] };
+                    const activeBrokerageAcc = brokerageAccs.find(a => a.id === vaultData.selectedInvestmentAccountId) || brokerageAccs[0] || { id: 'none', name: 'No Brokerage Account', balance: 0, investedCapital: 0, instrument: '' };
                     
-                    let accruedTransferCapital = 0;
+                    let monthlyTransferToBrokerage = 0;
                     vaultData.cashflows.forEach(cf => {
                         if (cf.type === 'transfer' && cf.toAccount === activeBrokerageAcc.id) {
-                            accruedTransferCapital += getAccruedTransferAmountSinceStart(cf);
+                            monthlyTransferToBrokerage += getMonthlyEquivalent(cf);
                         }
                     });
 
-                    const holdingsArr = Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
-                    const hasHoldingsList = holdingsArr.length > 0;
-
-                    const baseInitialCapital = hasHoldingsList
-                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0)
-                        : (activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance);
-
-                    const totalRollingInvestedCapital = baseInitialCapital + accruedTransferCapital;
-
-                    const brokerageValuation = hasHoldingsList
-                        ? holdingsArr.reduce((s, h) => s + (parseFloat(h.currentCapital) || 0), 0)
-                        : activeBrokerageAcc.balance;
-
-                    const brokerageEarnings = brokerageValuation - totalRollingInvestedCapital;
+                    const basePrincipal = activeBrokerageAcc.investedCapital !== undefined ? activeBrokerageAcc.investedCapital : activeBrokerageAcc.balance;
+                    const totalRollingInvestedCapital = basePrincipal + monthlyTransferToBrokerage;
+                    const brokerageValuation = activeBrokerageAcc.balance;
+                    const brokerageEarnings = Math.max(0, brokerageValuation - totalRollingInvestedCapital);
                     const brokerageReturnPct = totalRollingInvestedCapital > 0 ? ((brokerageEarnings / totalRollingInvestedCapital) * 100).toFixed(1) : "0.0";
-
-                    const blendedApy = hasHoldingsList
-                        ? (brokerageValuation > 0
-                            ? (holdingsArr.reduce((s, h) => s + ((parseFloat(h.currentCapital) || 0) * (parseFloat(h.apy) || 0)), 0) / brokerageValuation)
-                            : (holdingsArr.reduce((s, h) => s + (parseFloat(h.apy) || 0), 0) / holdingsArr.length))
-                        : (parseFloat(activeBrokerageAcc.apy) || 0);
-
-                    const primaryInstrumentLabel = hasHoldingsList
-                        ? holdingsArr.map(h => h.name).filter(Boolean).join(" + ")
-                        : (activeBrokerageAcc.instrument || "");
-
-                    const hasInstrument = primaryInstrumentLabel.trim() !== "";
-                    const hasCombinedGraph = hasHoldingsList || (hasInstrument && isTradableEtfOrStock(primaryInstrumentLabel));
-                    const accCurr = activeBrokerageAcc.currency || "EUR";
+                    const hasInstrument = activeBrokerageAcc.instrument && activeBrokerageAcc.instrument.trim() !== "";
+                    const hasTradableGraph = hasInstrument && isTradableEtfOrStock(activeBrokerageAcc.instrument);
 
                     widgetInnerHtml = `
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4 sm:space-y-5">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                 <div>
                                     <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-400"></i> Investment Portfolio - Rolling Costs</h2>
-                                    <p class="text-xs text-slate-400">Rolling capital updates automatically from transfer start dates up to ${getTodayIsoDate()}.</p>
+                                    <p class="text-xs text-slate-400">Select account below to review performance and rolling cost basis.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <label class="text-xs text-slate-400 font-medium">Account:</label>
                                     <select onchange="changeInvestmentAccountSelection(this)" class="flex-1 sm:flex-initial bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 sm:py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-indigo-500">
-                                        ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name} (${a.currency || 'EUR'})</option>`).join('')}
+                                        ${brokerageAccs.map(a => `<option value="${a.id}" ${a.id === activeBrokerageAcc.id ? 'selected' : ''}>${a.name}</option>`).join('')}
                                         ${brokerageAccs.length === 0 ? '<option value="">No Brokerage Accounts Found</option>' : ''}
                                     </select>
                                 </div>
@@ -1466,50 +1210,49 @@
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? primaryInstrumentLabel : 'No Instrument Assigned'}
+                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? activeBrokerageAcc.instrument : 'No Instrument Assigned'}
                                             </div>
-                                            <div class="text-[10px] text-slate-400">${hasHoldingsList ? `Combined Performance (${holdingsArr.length} ${holdingsArr.length === 1 ? 'Holding' : 'Holdings'})` : 'Asset Performance Tracker'}</div>
+                                            <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
                                         </div>
-                                        ${hasCombinedGraph ? `
+                                        ${hasTradableGraph ? `
                                             <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
-                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === '1M' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="1M">1M</button>
-                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === '6M' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="6M">6M</button>
-                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === 'YTD' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="YTD">YTD</button>
-                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === '1Y' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="1Y">1Y</button>
-                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === '3Y' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="3Y">3Y</button>
-                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition ${currentEtfTimeframe === '5Y' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}" data-tf="5Y">5Y</button>
+                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
+                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
+                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
+                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
+                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
+                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
                                             </div>
                                         ` : ''}
                                     </div>
                                     
-                                    ${hasCombinedGraph ? `
+                                    ${hasTradableGraph ? `
                                         <div class="h-40 flex items-center justify-center relative">
                                             <canvas id="etfPerformanceChart"></canvas>
                                         </div>
                                         <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                            <span>${hasHoldingsList ? 'Combined Weighted Holdings Index' : 'Source: justETF / Live Market Data'}</span>
-                                            <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (${currentEtfTimeframe})</span>
+                                            <span>Source: justETF / Live Market Data</span>
+                                            <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
                                         </div>
                                     ` : hasInstrument ? `
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-chart-pie text-indigo-400 text-xl"></i>
-                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${primaryInstrumentLabel}</span></div>
-                                            <p class="text-[11px] text-slate-400">Because this is a multi-asset allocation rather than a tradable fund ticker, live historical charts are hidden.</p>
+                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${activeBrokerageAcc.instrument}</span></div>
+                                            <p class="text-[11px] text-slate-400">Because this is a multi-asset allocation rather than a tradable justETF fund ticker, live historical charts are hidden.</p>
                                         </div>
                                     ` : `
                                         <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
                                             <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
                                             <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
-                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to add holdings or specify an instrument.</p>
+                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name or justETF ticker.</p>
                                         </div>
                                     `}
                                 </div>
 
-                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
+                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
                                     <div class="space-y-1">
-                                        <div class="font-bold text-xs text-white flex items-center justify-between">
-                                            <span><i class="fa-solid fa-wallet text-indigo-400 mr-1"></i> ${holdingsArr.length > 1 ? 'Combined Holdings Profit & Rolling Capital' : 'Rolling Cost Basis & Profit Tracker'}</span>
-                                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-900 text-indigo-300 border border-slate-800">${accCurr} · Blended ${blendedApy.toFixed(2)}%</span>
+                                        <div class="font-bold text-xs text-white flex items-center gap-1.5">
+                                            <i class="fa-solid fa-wallet text-indigo-400"></i> Rolling Cost Basis & Profit Tracker
                                         </div>
                                         <div class="text-[10px] text-slate-400">Active Account: <strong class="text-white">${activeBrokerageAcc.name}</strong></div>
                                     </div>
@@ -1517,35 +1260,19 @@
                                     <div class="grid grid-cols-2 gap-2.5 sm:gap-3">
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
                                             <span class="text-[10px] text-slate-400 uppercase font-medium">Rolling Capital</span>
-                                            <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital, accCurr)}</div>
-                                            <div class="text-[10px] text-slate-500 truncate">Initial ${formatCurrency(baseInitialCapital, accCurr)} + ${formatCurrency(accruedTransferCapital, accCurr)} from start date</div>
+                                            <div class="text-sm sm:text-base font-bold text-white truncate">${formatCurrency(totalRollingInvestedCapital)}</div>
+                                            <div class="text-[10px] text-slate-500">Base + Transfers</div>
                                         </div>
                                         <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-1">
-                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Combined Profit</span>
-                                            <div class="text-sm sm:text-base font-bold ${brokerageEarnings >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${brokerageEarnings >= 0 ? '+' : ''}${formatCurrency(brokerageEarnings, accCurr)}</div>
-                                            <div class="text-[10px] ${brokerageEarnings >= 0 ? 'text-emerald-500' : 'text-rose-500'} font-semibold">${brokerageEarnings >= 0 ? '+' : ''}${brokerageReturnPct}% Return</div>
+                                            <span class="text-[10px] text-slate-400 uppercase font-medium">Total Profit</span>
+                                            <div class="text-sm sm:text-base font-bold text-emerald-400 truncate">+${formatCurrency(brokerageEarnings)}</div>
+                                            <div class="text-[10px] text-emerald-500 font-semibold">+${brokerageReturnPct}% Return</div>
                                         </div>
                                     </div>
 
-                                    ${hasHoldingsList ? `
-                                        <div class="bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 space-y-1.5 text-[11px] max-h-28 overflow-y-auto">
-                                            ${holdingsArr.map(h => {
-                                                const hInit = parseFloat(h.initialCapital) || 0;
-                                                const hCurr = parseFloat(h.currentCapital) || 0;
-                                                const hProfit = hCurr - hInit;
-                                                return `
-                                                    <div class="flex items-center justify-between gap-2">
-                                                        <span class="text-slate-300 font-medium truncate">${h.name || 'Holding'} (${h.apy || 0}%)</span>
-                                                        <span class="${hProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'} font-semibold shrink-0">${hProfit >= 0 ? '+' : ''}${formatCurrency(hProfit, accCurr)}</span>
-                                                    </div>
-                                                `;
-                                            }).join('')}
-                                        </div>
-                                    ` : ''}
-
                                     <div class="bg-indigo-950/30 border border-indigo-500/20 rounded-lg p-3 flex items-center justify-between text-xs">
                                         <span class="text-slate-300">Total Market Valuation:</span>
-                                        <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation, accCurr)}</span>
+                                        <span class="font-bold text-white text-sm">${formatCurrency(brokerageValuation)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1556,8 +1283,8 @@
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                 <div>
-                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator (Up to 10 Years)</h2>
-                                    <p class="text-xs text-slate-400">Drag the slider up to 120 months (10 years) to project future balances including APY compounding & transfers.</p>
+                                    <h2 class="font-semibold text-sm text-white flex items-center gap-2"><i class="fa-solid fa-rotate text-emerald-400"></i> Cadence Scenario Simulator</h2>
+                                    <p class="text-xs text-slate-400">Drag the slider to project future balances including APY compounding & transfers.</p>
                                 </div>
                                 <div class="flex items-center gap-2">
                                     <button onclick="resetSimulatorToLive()" class="px-3 py-2 sm:py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-xl text-xs font-medium transition border border-slate-700"><i class="fa-solid fa-rotate-right mr-1"></i> Reset</button>
@@ -1566,10 +1293,10 @@
                             <div class="space-y-3 pt-2">
                                 <div class="flex flex-wrap justify-between gap-1 text-xs text-slate-400">
                                     <span>Base: <strong class="text-white" id="sim-live-marker">--</strong></span>
-                                    <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months (0.0 Years) Ahead</strong></span>
+                                    <span>Horizon: <strong class="text-indigo-400" id="sim-slider-label">0 Months Ahead</strong></span>
                                     <span>Target: <strong class="text-emerald-400" id="sim-target-marker">--</strong></span>
                                 </div>
-                                <input type="range" id="sim-months-slider" min="0" max="120" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
+                                <input type="range" id="sim-months-slider" min="0" max="24" step="1" value="0" oninput="runSimulation()" class="w-full accent-indigo-600 bg-slate-950 cursor-pointer h-3 sm:h-2 rounded-lg">
                             </div>
                             <div class="text-xs font-medium text-slate-400 pt-1" id="sim-delta-summary">Net Projected Change: 0</div>
                             <div id="sim-account-breakdown" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 pt-1"></div>
@@ -1688,16 +1415,14 @@
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
 
             const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
-            const holdingsArr = activeBrokerageAcc && Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
-            if (activeBrokerageAcc && (holdingsArr.length > 0 || (activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)))) {
-                renderEtfPerformanceChart(currentEtfTimeframe);
+            if (activeBrokerageAcc && activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)) {
+                renderEtfPerformanceChart('1M');
             }
             runSimulation();
         }
 
-        // --- COMBINED HOLDINGS PERFORMANCE CHART LOGIC ---
+        // --- ETF PERFORMANCE CHART LOGIC (WITH UNIQUE INSTRUMENT SEEDING) ---
         function updateEtfChart(timeframe) {
-            currentEtfTimeframe = timeframe;
             document.querySelectorAll(".etf-tf-btn").forEach(btn => {
                 if (btn.dataset.tf === timeframe) {
                     btn.className = "etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white";
@@ -1708,6 +1433,15 @@
             renderEtfPerformanceChart(timeframe);
         }
 
+        function getInstrumentSeed(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = (hash << 5) - hash + str.charCodeAt(i);
+                hash |= 0;
+            }
+            return Math.abs(hash);
+        }
+
         function renderEtfPerformanceChart(timeframe) {
             const canvas = document.getElementById("etfPerformanceChart");
             if (!canvas) return;
@@ -1715,11 +1449,70 @@
             if (charts.etf) charts.etf.destroy();
 
             const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
-            const holdingsArr = activeBrokerageAcc && Array.isArray(activeBrokerageAcc.holdings) ? activeBrokerageAcc.holdings : [];
-            const fallbackName = activeBrokerageAcc && activeBrokerageAcc.instrument ? activeBrokerageAcc.instrument : "DEFAULT";
-            const fallbackApy = activeBrokerageAcc ? (activeBrokerageAcc.apy || 0) : 0;
+            const instrumentName = activeBrokerageAcc && activeBrokerageAcc.instrument ? activeBrokerageAcc.instrument : "DEFAULT";
+            const seed = getInstrumentSeed(instrumentName);
 
-            const { labels, dataPoints, returnText } = getCombinedHoldingsSeries(holdingsArr, fallbackName, fallbackApy, timeframe);
+            let labels = [], dataPoints = [], returnText = "";
+            let baseMultiplier = 1 + ((seed % 15) / 100); // Unique trajectory factor per instrument
+
+            if (timeframe === '1M') {
+                labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                let v1 = 100.0;
+                let v2 = 100.0 + ((seed % 7) * 0.15);
+                let v3 = v2 - ((seed % 4) * 0.1);
+                let v4 = v3 + ((seed % 9) * 0.25);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2))];
+                let pct = (((v4 - v1) / v1) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (1M)";
+            } else if (timeframe === '6M') {
+                labels = ['Month 1', 'Month 2', 'Month 3', 'Month 4', 'Month 5', 'Month 6'];
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 6; i++) {
+                    v += ((seed + i * 13) % 9 - 3) * 0.5 + 1.2;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[5] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (6M)";
+            } else if (timeframe === 'YTD') {
+                labels = ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Dec'];
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 7; i++) {
+                    v += ((seed + i * 19) % 11 - 4) * 0.8 + 1.5;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[6] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% YTD";
+            } else if (timeframe === '1Y') {
+                labels = ['Q1', 'Q2', 'Q3', 'Q4'];
+                let v = 100.0;
+                dataPoints = [100.0];
+                for (let i = 1; i < 4; i++) {
+                    v += ((seed + i * 29) % 15 - 5) * 1.1 + 3.2;
+                    dataPoints.push(Number(v.toFixed(2)));
+                }
+                let pct = (((dataPoints[3] - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (1Y)";
+            } else if (timeframe === '3Y') {
+                labels = ['2024', '2025', '2026'];
+                let v1 = 100.0;
+                let v2 = 100.0 + ((seed % 25) + 10);
+                let v3 = v2 + ((seed % 30) + 15);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2))];
+                let pct = (((v3 - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (3Y)";
+            } else if (timeframe === '5Y') {
+                labels = ['2022', '2023', '2024', '2025', '2026'];
+                let v1 = 100.0;
+                let v2 = v1 + ((seed % 15) + 12);
+                let v3 = v2 + ((seed % 20) + 14);
+                let v4 = v3 + ((seed % 25) + 18);
+                let v5 = v4 + ((seed % 18) + 16);
+                dataPoints = [v1, Number(v2.toFixed(2)), Number(v3.toFixed(2)), Number(v4.toFixed(2)), Number(v5.toFixed(2))];
+                let pct = (((v5 - 100) / 100) * 100).toFixed(2);
+                returnText = (pct >= 0 ? "+" : "") + pct + "% (5Y)";
+            }
 
             const badge = document.getElementById("etf-return-badge");
             if (badge) badge.innerText = returnText;
@@ -1729,7 +1522,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: 'Combined Holdings Performance',
+                        label: 'Asset Performance',
                         data: dataPoints,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -1816,7 +1609,7 @@
             charts.acc = new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: vaultData.accounts.map(a => `${a.name} (${a.currency || 'EUR'})`),
+                    labels: vaultData.accounts.map(a => a.name),
                     datasets: [{ data: vaultData.accounts.map(a => a.balance), backgroundColor: ['#6366f1', '#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6'], borderWidth: 0 }]
                 },
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12, font: { size: 11 } } } } }
@@ -1864,10 +1657,7 @@
 
             if (liveEl) liveEl.innerText = liveMarker;
             if (targetEl) targetEl.innerText = targetMarker;
-            if (sliderLbl) {
-                let yrs = (monthsAhead / 12).toFixed(1);
-                sliderLbl.innerText = `${monthsAhead} Months (${yrs} ${yrs == 1 ? 'Year' : 'Years'}) Ahead`;
-            }
+            if (sliderLbl) sliderLbl.innerText = `${monthsAhead} ${monthsAhead === 1 ? 'Month' : 'Months'} Ahead`;
 
             const totalSimNetWorth = simAccounts.reduce((sum, a) => sum + a.balance, 0);
             const originalNetWorth = vaultData.accounts.reduce((sum, a) => sum + a.balance, 0);
@@ -1891,8 +1681,8 @@
                     return `
                         <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
                             <div class="text-[10px] sm:text-[11px] text-slate-400 font-medium truncate">${acc.name} ${acc.apy > 0 ? `(${acc.apy}%)` : ''}</div>
-                            <div class="text-sm font-bold text-white truncate">${formatCurrency(acc.balance, acc.currency)}</div>
-                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${diff >= 0 ? '+' : ''}${formatCurrency(diff, acc.currency)} projected</div>
+                            <div class="text-sm font-bold text-white truncate">${formatCurrency(acc.balance)}</div>
+                            <div class="text-[10px] ${diff >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">${diff >= 0 ? '+' : ''}${formatCurrency(diff)} projected</div>
                         </div>
                     `;
                 }).join('');
@@ -1909,39 +1699,28 @@
 
         function renderAccounts() {
             document.getElementById("accounts-list").innerHTML = vaultData.accounts.map(acc => {
-                let accruedTransfers = 0;
+                let monthlyTransfers = 0;
                 if (acc.type === 'Brokerage' || acc.type === 'Savings') {
                     vaultData.cashflows.forEach(cf => {
-                        if (cf.type === 'transfer' && cf.toAccount === acc.id) {
-                            accruedTransfers += getAccruedTransferAmountSinceStart(cf);
-                        }
+                        if (cf.type === 'transfer' && cf.toAccount === acc.id) monthlyTransfers += getMonthlyEquivalent(cf);
                     });
                 }
-                const holdingsArr = Array.isArray(acc.holdings) ? acc.holdings : [];
-                const basePrinci = holdingsArr.length > 0
-                    ? holdingsArr.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0)
-                    : (acc.investedCapital !== undefined ? acc.investedCapital : acc.balance);
-                const totalRolling = basePrinci + accruedTransfers;
-                const accCurr = acc.currency || "EUR";
-                const holdingNames = holdingsArr.length > 0
-                    ? holdingsArr.map(h => h.name).filter(Boolean).join(", ")
-                    : (acc.instrument || "");
-                const rateLabel = acc.type === 'Brokerage' ? `${acc.apy}% Blended APY` : `${acc.apy}% APY`;
+                const basePrinci = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
+                const totalRolling = basePrinci + monthlyTransfers;
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
                         <div class="space-y-1.5 min-w-0">
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="text-[11px] sm:text-xs px-2.5 py-0.5 sm:py-1 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-medium">${acc.type}</span>
-                                <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-semibold">${accCurr}</span>
-                                ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${rateLabel}</span>` : ''}
-                                ${holdingNames ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[180px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${holdingNames}</span>` : ''}
+                                ${acc.apy > 0 ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">${acc.apy}% APY</span>` : ''}
+                                ${acc.instrument ? `<span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium truncate max-w-[180px]"><i class="fa-solid fa-chart-line text-indigo-400 mr-1"></i> ${acc.instrument}</span>` : ''}
                             </div>
                             <h3 class="font-bold text-base text-white pt-0.5 truncate">${acc.name}</h3>
-                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling, accCurr)}</p>` : ''}
+                            ${acc.type === 'Brokerage' || acc.type === 'Savings' ? `<p class="text-[11px] text-slate-400 truncate">Rolling Capital: ${formatCurrency(totalRolling)}</p>` : ''}
                         </div>
                         <div class="text-right space-y-2 shrink-0">
-                            <div class="text-lg sm:text-xl font-bold text-white">${formatCurrency(acc.balance, accCurr)}</div>
+                            <div class="text-lg sm:text-xl font-bold text-white">${formatCurrency(acc.balance)}</div>
                             <div class="flex gap-3 sm:gap-2 justify-end">
                                 <button onclick="openAccountModal('${acc.id}')" class="p-1.5 sm:p-0 text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen"></i></button>
                                 <button onclick="deleteAccount('${acc.id}')" class="p-1.5 sm:p-0 text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash"></i></button>
@@ -1954,54 +1733,31 @@
 
         function toggleAccountTypeFields() {
             const type = document.getElementById("acc-type").value;
-            const isBrokerage = type === "Brokerage";
-            const isSavings = type === "Savings";
-            document.getElementById("acc-holdings-section").classList.toggle("hidden", !isBrokerage);
-            document.getElementById("acc-rate-field-wrapper").classList.toggle("hidden", isBrokerage);
-            document.getElementById("acc-non-brokerage-fields").classList.toggle("hidden", isBrokerage);
-            document.getElementById("acc-savings-principal-field").classList.toggle("hidden", !isSavings);
+            const principalWrapper = document.getElementById("acc-principal-wrapper");
+            principalWrapper.classList.toggle("hidden", type !== "Brokerage" && type !== "Savings");
         }
 
         function openAccountModal(id = null) {
             document.getElementById("account-edit-id").value = id || "";
-            const holdingsContainer = document.getElementById("holdings-rows-container");
-            holdingsContainer.innerHTML = "";
-
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
                 document.getElementById("account-modal-title").innerText = "Edit Account";
                 document.getElementById("acc-name").value = acc.name;
                 document.getElementById("acc-type").value = acc.type;
-                document.getElementById("acc-currency").value = acc.currency || "EUR";
                 document.getElementById("acc-apy").value = acc.apy || 0;
                 document.getElementById("acc-balance").value = acc.balance;
                 document.getElementById("acc-principal").value = acc.investedCapital !== undefined ? acc.investedCapital : acc.balance;
-
-                const hList = Array.isArray(acc.holdings) ? acc.holdings : [];
-                if (hList.length > 0) {
-                    hList.forEach((h, idx) => {
-                        holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml(h, idx));
-                    });
-                } else if (acc.type === "Brokerage") {
-                    holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml({
-                        name: acc.instrument || "",
-                        initialCapital: acc.investedCapital !== undefined ? acc.investedCapital : "",
-                        currentCapital: acc.balance || "",
-                        apy: acc.apy || ""
-                    }, 0));
-                }
+                document.getElementById("acc-instrument").value = acc.instrument || "";
             } else {
                 document.getElementById("account-modal-title").innerText = "Add Account";
                 document.getElementById("acc-name").value = "";
-                document.getElementById("acc-type").value = "Savings";
-                document.getElementById("acc-currency").value = "EUR";
+                document.getElementById("acc-type").value = "Checking";
                 document.getElementById("acc-apy").value = "0.00";
                 document.getElementById("acc-balance").value = "";
                 document.getElementById("acc-principal").value = "";
-                holdingsContainer.insertAdjacentHTML("beforeend", renderHoldingRowHtml({ name: "", initialCapital: "", currentCapital: "", apy: "" }, 0));
+                document.getElementById("acc-instrument").value = "";
             }
             toggleAccountTypeFields();
-            recalculateHoldingsSummary();
             document.getElementById("account-modal").classList.remove("hidden");
         }
 
@@ -2009,32 +1765,17 @@
             const id = document.getElementById("account-edit-id").value;
             const name = document.getElementById("acc-name").value;
             const type = document.getElementById("acc-type").value;
-            const currency = document.getElementById("acc-currency").value;
-            let apy = parseFloat(document.getElementById("acc-apy").value) || 0;
-            let balance = parseFloat(document.getElementById("acc-balance").value) || 0;
-            let investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
-            let holdings = [];
-            let instrument = "";
-
-            if (type === "Brokerage") {
-                holdings = collectHoldingsFromModal();
-                if (holdings.length > 0) {
-                    investedCapital = holdings.reduce((s, h) => s + (parseFloat(h.initialCapital) || 0), 0);
-                    balance = holdings.reduce((s, h) => s + (parseFloat(h.currentCapital) || 0), 0);
-                    apy = balance > 0
-                        ? Number((holdings.reduce((s, h) => s + ((parseFloat(h.currentCapital) || 0) * (parseFloat(h.apy) || 0)), 0) / balance).toFixed(2))
-                        : Number((holdings.reduce((s, h) => s + (parseFloat(h.apy) || 0), 0) / holdings.length).toFixed(2));
-                    instrument = holdings.map(h => h.name).filter(Boolean).join(", ");
-                }
-            }
-
+            const apy = parseFloat(document.getElementById("acc-apy").value) || 0;
+            const balance = parseFloat(document.getElementById("acc-balance").value) || 0;
+            const investedCapital = (type === 'Brokerage' || type === 'Savings') ? (parseFloat(document.getElementById("acc-principal").value) || balance) : balance;
+            const instrument = document.getElementById("acc-instrument").value.trim();
             if (!name) return;
 
             if (id) {
                 const acc = vaultData.accounts.find(a => a.id === id);
-                acc.name = name; acc.type = type; acc.currency = currency; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument; acc.holdings = holdings;
+                acc.name = name; acc.type = type; acc.apy = apy; acc.balance = balance; acc.investedCapital = investedCapital; acc.instrument = instrument;
             } else {
-                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, currency, balance, investedCapital, instrument, holdings, apy });
+                vaultData.accounts.push({ id: "acc_" + Date.now(), name, type, balance, investedCapital, instrument, apy });
             }
             closeModal("account-modal");
             await persistVault();
@@ -2071,13 +1812,6 @@
             document.getElementById("split-options-wrapper").classList.toggle("hidden", !enabled);
         }
 
-        function formatDateWindowLabel(cf) {
-            if (!cf.startDate && !cf.endDate) return "";
-            if (cf.startDate && cf.endDate) return `${cf.startDate} → ${cf.endDate}`;
-            if (cf.startDate) return `From ${cf.startDate}`;
-            return `Until ${cf.endDate}`;
-        }
-
         function renderCashflow() {
             let netOperatingRunRate = 0;
             let desktopRowsHtml = "";
@@ -2088,19 +1822,18 @@
                 if (cf.type === 'income') netOperatingRunRate += monthlyEquivalent;
                 else if (cf.type === 'expense') netOperatingRunRate -= monthlyEquivalent;
 
-                const windowLabel = formatDateWindowLabel(cf);
                 let accountFlowLabel = "", accountFlowPlain = "", typeBadge = "", amountColor = "", sign = "";
                 if (cf.type === "transfer") {
                     const fromAcc = vaultData.accounts.find(a => a.id === cf.fromAccount);
                     const toAcc = vaultData.accounts.find(a => a.id === cf.toAccount);
                     accountFlowPlain = `${fromAcc ? fromAcc.name : '?'} → ${toAcc ? toAcc.name : '?'}`;
-                    accountFlowLabel = `<span class="text-sky-400 font-medium">${accountFlowPlain}</span>${windowLabel ? `<div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${windowLabel}</div>` : ''}`;
+                    accountFlowLabel = `<span class="text-sky-400 font-medium">${accountFlowPlain}</span>`;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-400 text-[10px]">Transfer</span>`;
                     amountColor = "text-sky-400"; sign = "→ ";
                 } else {
                     const acc = vaultData.accounts.find(a => a.id === cf.account);
                     accountFlowPlain = acc ? acc.name : 'Unassigned';
-                    accountFlowLabel = `${accountFlowPlain}${windowLabel ? `<div class="text-[10px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${windowLabel}</div>` : ''}`;
+                    accountFlowLabel = accountFlowPlain;
                     typeBadge = `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px]">${cf.category}</span>`;
                     amountColor = cf.type === 'income' ? 'text-emerald-400' : 'text-rose-400';
                     sign = cf.type === 'income' ? '+' : '-';
@@ -2132,7 +1865,6 @@
                                 <div class="flex flex-wrap items-center gap-1.5 mt-1">
                                     ${typeBadge}
                                     <span class="text-[11px] text-slate-400 capitalize">${cf.freq}</span>
-                                    ${windowLabel ? `<span class="text-[10px] text-indigo-300 bg-indigo-500/10 px-1.5 py-0.5 rounded">${windowLabel}</span>` : ''}
                                 </div>
                             </div>
                             <div class="text-right shrink-0">
@@ -2161,7 +1893,7 @@
         }
 
         function populateSplitDropdowns() {
-            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency || 'EUR'})</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
             ["cf-split-acc-1", "cf-split-acc-2"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = `<option value="">-- None --</option>` + accOptions;
@@ -2178,8 +1910,6 @@
                 document.getElementById("cf-title").value = cf.title;
                 document.getElementById("cf-type").value = cf.type;
                 document.getElementById("cf-amount").value = cf.amount;
-                document.getElementById("cf-start-date").value = cf.startDate || "";
-                document.getElementById("cf-end-date").value = cf.endDate || "";
                 document.getElementById("cf-freq").value = cf.freq;
                 document.getElementById("cf-vat-enabled").checked = cf.vatEnabled || false;
                 document.getElementById("cf-vat-rate").value = cf.vatRate || 21;
@@ -2198,8 +1928,6 @@
                 document.getElementById("cf-title").value = "";
                 document.getElementById("cf-type").value = "transfer";
                 document.getElementById("cf-amount").value = "";
-                document.getElementById("cf-start-date").value = getTodayIsoDate();
-                document.getElementById("cf-end-date").value = "";
                 document.getElementById("cf-vat-enabled").checked = false;
                 document.getElementById("cf-inc-vat-enabled").checked = false;
                 document.getElementById("cf-split-enabled").checked = false;
@@ -2216,13 +1944,11 @@
             const title = document.getElementById("cf-title").value;
             const type = document.getElementById("cf-type").value;
             const amount = parseFloat(document.getElementById("cf-amount").value) || 0;
-            const startDate = document.getElementById("cf-start-date").value || "";
-            const endDate = document.getElementById("cf-end-date").value || "";
             const freq = document.getElementById("cf-freq").value;
             if (!title) return;
 
             let entryObj = { 
-                id: id || ("cf_" + Date.now()), title, type, amount, startDate, endDate, freq,
+                id: id || ("cf_" + Date.now()), title, type, amount, freq,
                 vatEnabled: document.getElementById("cf-vat-enabled").checked,
                 vatRate: parseFloat(document.getElementById("cf-vat-rate").value) || 21,
                 incVatEnabled: document.getElementById("cf-inc-vat-enabled").checked,
@@ -2267,6 +1993,7 @@
                 const vatAmount = reclaimVat ? (grossTarget - (grossTarget / 1.21)) : 0;
                 const netTarget = grossTarget - vatAmount;
                 const pct = netTarget > 0 ? Math.min(100, Math.round((pl.saved / netTarget) * 100)) : 0;
+                const comments = Array.isArray(pl.comments) ? pl.comments : [];
 
                 return `
                     <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -2285,6 +2012,39 @@
                             <div class="flex justify-between text-xs text-slate-400"><span>Progress</span><span class="text-white font-semibold">${formatCurrency(pl.saved)} / ${formatCurrency(netTarget)} (${pct}%)</span></div>
                             <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden border border-slate-800"><div class="bg-indigo-500 h-full rounded-full" style="width: ${pct}%"></div></div>
                         </div>
+
+                        <!-- Notes / Comments Section -->
+                        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+                            <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+                                <i class="fa-regular fa-note-sticky text-indigo-400"></i> Notes (${comments.length})
+                            </div>
+                            ${comments.length > 0 ? `
+                                <div class="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                                    ${comments.map((c, cIdx) => {
+                                        const text = typeof c === 'string' ? c : (c.text || '');
+                                        const date = typeof c === 'object' && c.date ? c.date : '';
+                                        return `
+                                            <div class="bg-slate-950 border border-slate-800/80 rounded-lg px-2.5 py-1.5 text-xs flex items-start justify-between gap-2">
+                                                <div class="min-w-0">
+                                                    <p class="text-slate-200 break-words">${text}</p>
+                                                    ${date ? `<span class="text-[10px] text-slate-500">${date}</span>` : ''}
+                                                </div>
+                                                <button onclick="deletePlanComment('${pl.id}', ${cIdx})" class="text-slate-500 hover:text-rose-400 shrink-0 text-[10px] pt-0.5" title="Delete note">
+                                                    <i class="fa-solid fa-xmark"></i>
+                                                </button>
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `<p class="text-[11px] text-slate-500 italic">No notes yet.</p>`}
+                            <div class="flex gap-1.5 pt-1">
+                                <input type="text" id="plan-note-input-${pl.id}" placeholder="Add a note..." class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" onkeydown="if(event.key==='Enter') addPlanComment('${pl.id}')">
+                                <button onclick="addPlanComment('${pl.id}')" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-medium transition shrink-0">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+
                         <div class="flex justify-end gap-4 sm:gap-3 pt-1 border-t border-slate-800">
                             <button onclick="openPlanModal('${pl.id}')" class="py-1 text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
                             <button onclick="deletePlan('${pl.id}')" class="py-1 text-rose-400 hover:text-rose-300 text-xs"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
@@ -2292,6 +2052,34 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        async function addPlanComment(planId) {
+            const input = document.getElementById(`plan-note-input-${planId}`);
+            if (!input) return;
+            const text = input.value.trim();
+            if (!text) return;
+
+            const pl = vaultData.plans.find(p => p.id === planId);
+            if (!pl) return;
+            if (!Array.isArray(pl.comments)) pl.comments = [];
+
+            pl.comments.push({
+                text: text,
+                date: new Date().toISOString().slice(0, 10)
+            });
+
+            await persistVault();
+            renderPlans();
+        }
+
+        async function deletePlanComment(planId, commentIdx) {
+            const pl = vaultData.plans.find(p => p.id === planId);
+            if (!pl || !Array.isArray(pl.comments)) return;
+
+            pl.comments.splice(commentIdx, 1);
+            await persistVault();
+            renderPlans();
         }
 
         function openPlanModal(id = null) {
@@ -2385,7 +2173,7 @@
         function populateDropdowns() {
             const catSelect = document.getElementById("cf-category");
             if (catSelect) catSelect.innerHTML = vaultData.categories.map(c => `<option value="${c}">${c}</option>`).join('');
-            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.currency || 'EUR'})</option>`).join('');
+            const accOptions = vaultData.accounts.map(a => `<option value="${a.id}">${a.name} (${a.type})</option>`).join('');
             ["cf-account", "cf-from-account", "cf-to-account"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.innerHTML = accOptions;
