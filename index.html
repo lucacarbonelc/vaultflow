@@ -294,7 +294,7 @@
                     </div>
 
                     <!-- Two Embedded Charts -->
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-4">
                         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
                             <h3 class="font-semibold text-sm text-white">Quoted vs. Actual Hours</h3>
                             <div class="h-60 flex items-center justify-center"><canvas id="wsHoursChart"></canvas></div>
@@ -1522,48 +1522,7 @@
                             </div>
                             
                             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-3 flex flex-col justify-between">
-                                    <div class="flex flex-wrap items-center justify-between gap-2">
-                                        <div>
-                                            <div class="font-bold text-xs text-white flex items-center gap-1.5">
-                                                <i class="fa-solid fa-chart-line text-emerald-400"></i> ${hasInstrument ? activeBrokerageAcc.instrument : 'No Instrument Assigned'}
-                                            </div>
-                                            <div class="text-[10px] text-slate-400">Asset Performance Tracker</div>
-                                        </div>
-                                        ${hasTradableGraph ? `
-                                            <div class="flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1" id="etf-timeframes">
-                                                <button onclick="updateEtfChart('1M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition bg-indigo-600 text-white" data-tf="1M">1M</button>
-                                                <button onclick="updateEtfChart('6M')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="6M">6M</button>
-                                                <button onclick="updateEtfChart('YTD')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="YTD">YTD</button>
-                                                <button onclick="updateEtfChart('1Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="1Y">1Y</button>
-                                                <button onclick="updateEtfChart('3Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="3Y">3Y</button>
-                                                <button onclick="updateEtfChart('5Y')" class="etf-tf-btn px-2 py-1 sm:py-0.5 rounded text-[10px] font-medium transition text-slate-400 hover:text-white" data-tf="5Y">5Y</button>
-                                            </div>
-                                        ` : ''}
-                                    </div>
-                                    
-                                    ${hasTradableGraph ? `
-                                        <div class="h-40 flex items-center justify-center relative">
-                                            <canvas id="etfPerformanceChart"></canvas>
-                                        </div>
-                                        <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-                                            <span>Source: justETF / Live Market Data</span>
-                                            <span id="etf-return-badge" class="font-bold text-emerald-400">+1.08% (1M)</span>
-                                        </div>
-                                    ` : hasInstrument ? `
-                                        <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
-                                            <i class="fa-solid fa-chart-pie text-indigo-400 text-xl"></i>
-                                            <div class="text-xs font-semibold text-white">Asset Mix Allocation: <span class="text-emerald-400">${activeBrokerageAcc.instrument}</span></div>
-                                            <p class="text-[11px] text-slate-400">Because this is a multi-asset allocation rather than a tradable justETF fund ticker, live historical charts are hidden.</p>
-                                        </div>
-                                    ` : `
-                                        <div class="h-44 flex flex-col items-center justify-center text-center p-4 space-y-2 bg-slate-900/50 rounded-xl border border-dashed border-slate-800">
-                                            <i class="fa-solid fa-circle-exclamation text-amber-400 text-xl"></i>
-                                            <div class="text-xs font-semibold text-white">No Investment Instrument Defined</div>
-                                            <p class="text-[11px] text-slate-400">Edit this account in the Accounts tab to specify an asset name or justETF ticker.</p>
-                                        </div>
-                                    `}
-                                </div>
+
 
                                 <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
                                     <div class="space-y-1">
@@ -1730,10 +1689,7 @@
             });
             renderOverviewCashflowChart(monthlyInc, monthlyExp, monthlyVatExp);
 
-            const activeBrokerageAcc = vaultData.accounts.find(a => a.id === vaultData.selectedInvestmentAccountId && a.type === 'Brokerage');
-            if (activeBrokerageAcc && activeBrokerageAcc.instrument && isTradableEtfOrStock(activeBrokerageAcc.instrument)) {
-                renderEtfPerformanceChart('1M');
-            }
+
             runSimulation();
         }
 
